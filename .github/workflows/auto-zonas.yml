@@ -12,6 +12,8 @@ jobs:
       contents: write
     steps:
       - uses: actions/checkout@v4
+        with:
+          token: ${{ secrets.GH_PAT }}
 
       - name: Fetch price data from Twelve Data
         run: |
@@ -222,4 +224,5 @@ jobs:
           git add zones.json
           TIMESTAMP=$(python3 -c "import json; print(json.load(open('zones.json'))['updated'])")
           git commit -m "auto: zonas+macro $TIMESTAMP" || echo "noop — sin cambios"
-          git push
+          git remote set-url origin https://x-access-token:${{ secrets.GH_PAT }}@github.com/dialejabuca-dotcom/xauusd-autozone1.git
+          git push origin main
