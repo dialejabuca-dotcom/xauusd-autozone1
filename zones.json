@@ -1,5 +1,1 @@
-{
-  "updated": "2026-11-30T03:48:07Z",
-  "sesgo": "BAJISTA",
-  "zones": []
-}
+{"updated":"2026-11-30T03:50:57Z","sesgo":"LATERAL","sesgo_semanal":"BAJISTA","macro_contexto":{"sesgo_semanal":"BAJISTA","sesgo_semanal_fuerza":"FUERTE","zona_precio":"PREMIUM","pdh":3661.59,"pdl":3650.7,"asian_high":3703.98,"asian_low":3647.14,"rango_high":3703.98,"rango_low":3546.21,"rango_mid":3625.09,"updated":"2026-11-30T03:50:57Z"},"precio_actual":3665.66,"high_48h":3703.98,"low_48h":3647.14,"zones":[{"type":"SHORT","zh":3693.53,"zl":3654.43,"sl":3732.64,"t1":3595.77},{"type":"LONG","zh":3659.65,"zl":3654.56,"sl":3649.46,"t1":3667.29}]}
