@@ -1,0 +1,168 @@
+{
+  "schema_version": "2.0",
+  "updated": "2026-12-02T14:00:00Z",
+  "updated_by": "MANUAL_INIT",
+  "next_update": "2026-12-07T22:00:00Z",
+
+  "_comment": "Actualizar cada domingo 17:00 COL cuando abre mercado. AUTO-ZONAS llena campos técnicos cada hora.",
+
+  "semana": {
+    "del": "2026-12-02",
+    "al": "2026-12-05",
+    "numero": 49
+  },
+
+  "precio_referencia": {
+    "spot": 3678.0,
+    "as_of": "2026-12-02T13:50:00Z",
+    "dxy": 0,
+    "dxy_as_of": "",
+    "_nota": "DXY se llena cada domingo — correlación inversa: DXY alto = XAU presionado"
+  },
+
+  "sesgo_macro": {
+    "valor": "ALCISTA",
+    "fuerza": "MODERADO",
+    "razon": "Fed pausó subidas, inflación bajando gradualmente, demanda física oro fuerte (China/India). Riesgo geopolítico elevado soporta gold.",
+    "conflictos": "DXY rebotando desde soporte — puede presionar XAU corto plazo",
+    "ultima_revision": "2026-12-01",
+    "revisar_si": "NFP o CPI sorprende significativamente al alza → USD fuerte → reconsiderar sesgo"
+  },
+
+  "fed_stance": {
+    "tasa_actual": "4.75-5.00%",
+    "proximo_fomc": "2026-12-09",
+    "expectativa_mercado": "PAUSA",
+    "dot_plot_sesgo": "DOVISH_LEVE",
+    "comentarios_recientes": "Powell: inflación avanzando hacia 2%, mercado laboral robusto pero enfriando",
+    "impacto_xau": "POSITIVO — tasas estables o bajando = costo oportunidad de oro baja",
+    "_nota": "Actualizar tras cada FOMC. Hawk = negativo para XAU. Dove = positivo."
+  },
+
+  "dxy_contexto": {
+    "nivel": 0,
+    "tendencia": "DESCONOCIDA",
+    "soporte_clave": 103.5,
+    "resistencia_clave": 106.0,
+    "correlacion_xau": "INVERSA_FUERTE",
+    "regla": "DXY > 106 = presión bajista XAU. DXY < 103 = soporte alcista XAU.",
+    "_nota": "Llenar cada domingo con valor DXY de TradingView (DX1!)"
+  },
+
+  "inflacion_usa": {
+    "cpi_ultimo": {
+      "mes": "Octubre 2026",
+      "valor_yoy": 0,
+      "vs_forecast": "DESCONOCIDO",
+      "reaccion_xau": "DESCONOCIDA",
+      "_nota": "Llenar tras cada publicación CPI"
+    },
+    "pce_ultimo": {
+      "mes": "Octubre 2026",
+      "valor_yoy": 0,
+      "vs_forecast": "DESCONOCIDO"
+    },
+    "tendencia": "BAJANDO_GRADUAL",
+    "impacto_xau": "Si CPI > forecast = USD sube = XAU baja. Si CPI < forecast = USD baja = XAU sube."
+  },
+
+  "mercado_laboral": {
+    "nfp_ultimo": {
+      "mes": "Noviembre 2026",
+      "valor": 0,
+      "forecast": 200000,
+      "vs_forecast": "DESCONOCIDO",
+      "reaccion_xau": "DESCONOCIDA",
+      "_nota": "Llenar tras NFP del viernes. NFP fuerte = USD sube = XAU presionado. NFP débil = XAU sube."
+    },
+    "jolts_ultimo": {
+      "mes": "Octubre 2026",
+      "valor": 0,
+      "forecast": 0,
+      "vs_forecast": "DESCONOCIDO",
+      "reaccion_xau": "DESCONOCIDA",
+      "_nota": "JOLTS = vacantes de empleo. JOLTS alto = mercado laboral fuerte = Fed más hawkish = XAU presionado"
+    },
+    "desempleo_actual": 0,
+    "tendencia": "ESTABLE_ENFRIANDO"
+  },
+
+  "ism_manufacturero": {
+    "ultimo": {
+      "mes": "Noviembre 2026",
+      "valor": 0,
+      "forecast": 0,
+      "vs_forecast": "DESCONOCIDO",
+      "umbral_expansion": 50,
+      "reaccion_xau": "DESCONOCIDA",
+      "_nota": "ISM > 50 = expansión = USD puede subir. ISM < 50 = contracción = riesgo aversion = XAU puede subir"
+    }
+  },
+
+  "ism_servicios": {
+    "ultimo": {
+      "mes": "Noviembre 2026",
+      "valor": 0,
+      "forecast": 0,
+      "vs_forecast": "DESCONOCIDO",
+      "_nota": "ISM Servicios más importante que Manufacturero para USD. > 50 = bullish USD."
+    }
+  },
+
+  "geopolitica": {
+    "nivel_riesgo": "MODERADO_ALTO",
+    "factores_activos": [
+      "Tensiones Medio Oriente — demanda refugio",
+      "Incertidumbre política USA post-elecciones"
+    ],
+    "impacto_xau": "POSITIVO — riesgo geopolítico alto soporta demanda de refugio en oro",
+    "_nota": "Actualizar si hay escalada o desescalada significativa"
+  },
+
+  "flujos_etf": {
+    "gld_holdings": 0,
+    "tendencia_7d": "DESCONOCIDA",
+    "_nota": "GLD holdings altos = institucionales comprando. Fuente: World Gold Council weekly. Llenar domingos."
+  },
+
+  "niveles_tecnicos_clave": {
+    "resistencias": [
+      {"nivel": 3700, "tipo": "PSICOLOGICO", "fuerza": "FUERTE"},
+      {"nivel": 3750, "tipo": "EXTENSION_FIB", "fuerza": "MODERADO"},
+      {"nivel": 3800, "tipo": "TARGET_INSTITUCIONAL", "fuerza": "FUERTE"}
+    ],
+    "soportes": [
+      {"nivel": 3600, "tipo": "PSICOLOGICO", "fuerza": "FUERTE"},
+      {"nivel": 3571, "tipo": "SWING_LOW_RECIENTE", "fuerza": "FUERTE"},
+      {"nivel": 3500, "tipo": "PSICOLOGICO", "fuerza": "FUERTE"}
+    ],
+    "rango_semanal_esperado": {
+      "high": 3720,
+      "low": 3600,
+      "_nota": "ATR semanal XAUUSD aprox $60-120. Actualizar cada domingo."
+    }
+  },
+
+  "reglas_macro_trading": {
+    "entrar_long_si": [
+      "sesgo_macro = ALCISTA",
+      "DXY en resistencia o cayendo",
+      "CPI o NFP por debajo del forecast (USD débil)",
+      "precio en DISCOUNT (zona < midpoint semanal)",
+      "Fed dovish o neutral"
+    ],
+    "entrar_short_si": [
+      "sesgo_macro = BAJISTA",
+      "DXY en soporte o subiendo",
+      "CPI o NFP por encima del forecast (USD fuerte)",
+      "precio en PREMIUM (zona > midpoint semanal)",
+      "Fed hawkish sorpresa"
+    ],
+    "no_operar_si": [
+      "NFP en próximas 2 horas",
+      "FOMC en próximas 2 horas",
+      "CPI en próximas 2 horas",
+      "sesgo_macro CONFLICTO (alcista técnico + bajista macro o viceversa) sin confirmación clara"
+    ]
+  }
+}

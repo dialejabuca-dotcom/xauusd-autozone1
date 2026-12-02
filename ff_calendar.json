@@ -1,1 +1,141 @@
-{"updated":"2026-12-01T18:29:26Z","source":"alertachart.com + fedratecalc.com via websearch","note":"HIGH IMPACT USD only. Times in UTC. Updated weekly by FF_CALENDAR scheduled task.","events":[{"title":"Non-Farm Employment Change","country":"USD","date":"2026-12-04","time":"13:30","impact":"High","category":"NFP"},{"title":"FOMC Rate Decision","country":"USD","date":"2026-12-09","time":"19:00","impact":"High","category":"FOMC"},{"title":"CPI m/m","country":"USD","date":"2026-12-10","time":"13:30","impact":"High","category":"CPI"},{"title":"Core CPI m/m","country":"USD","date":"2026-12-10","time":"13:30","impact":"High","category":"CPI"},{"title":"PPI m/m","country":"USD","date":"2026-12-15","time":"13:30","impact":"High","category":"PPI"},{"title":"Core PPI m/m","country":"USD","date":"2026-12-15","time":"13:30","impact":"High","category":"PPI"},{"title":"GDP q/q (3rd estimate)","country":"USD","date":"2026-12-23","time":"13:30","impact":"High","category":"GDP"},{"title":"Non-Farm Employment Change","country":"USD","date":"2027-01-08","time":"13:30","impact":"High","category":"NFP"},{"title":"CPI m/m","country":"USD","date":"2027-01-13","time":"13:30","impact":"High","category":"CPI"},{"title":"Core CPI m/m","country":"USD","date":"2027-01-13","time":"13:30","impact":"High","category":"CPI"},{"title":"FOMC Rate Decision","country":"USD","date":"2027-01-27","time":"19:00","impact":"High","category":"FOMC"}]}
+{
+  "updated": "2026-12-01T18:29:26Z",
+  "source": "alertachart.com + fedratecalc.com via websearch",
+  "note": "HIGH IMPACT USD only + ISM + JOLTS. Times in UTC. Updated weekly by FF_CALENDAR scheduled task.",
+  "events": [
+    {
+      "title": "Non-Farm Employment Change",
+      "country": "USD",
+      "date": "2026-12-04",
+      "time": "13:30",
+      "impact": "High",
+      "category": "NFP"
+    },
+    {
+      "title": "FOMC Rate Decision",
+      "country": "USD",
+      "date": "2026-12-09",
+      "time": "19:00",
+      "impact": "High",
+      "category": "FOMC"
+    },
+    {
+      "title": "CPI m/m",
+      "country": "USD",
+      "date": "2026-12-10",
+      "time": "13:30",
+      "impact": "High",
+      "category": "CPI"
+    },
+    {
+      "title": "Core CPI m/m",
+      "country": "USD",
+      "date": "2026-12-10",
+      "time": "13:30",
+      "impact": "High",
+      "category": "CPI"
+    },
+    {
+      "title": "PPI m/m",
+      "country": "USD",
+      "date": "2026-12-15",
+      "time": "13:30",
+      "impact": "High",
+      "category": "PPI"
+    },
+    {
+      "title": "Core PPI m/m",
+      "country": "USD",
+      "date": "2026-12-15",
+      "time": "13:30",
+      "impact": "High",
+      "category": "PPI"
+    },
+    {
+      "title": "GDP q/q (3rd estimate)",
+      "country": "USD",
+      "date": "2026-12-23",
+      "time": "13:30",
+      "impact": "High",
+      "category": "GDP"
+    },
+    {
+      "title": "Non-Farm Employment Change",
+      "country": "USD",
+      "date": "2027-01-08",
+      "time": "13:30",
+      "impact": "High",
+      "category": "NFP"
+    },
+    {
+      "title": "CPI m/m",
+      "country": "USD",
+      "date": "2027-01-13",
+      "time": "13:30",
+      "impact": "High",
+      "category": "CPI"
+    },
+    {
+      "title": "Core CPI m/m",
+      "country": "USD",
+      "date": "2027-01-13",
+      "time": "13:30",
+      "impact": "High",
+      "category": "CPI"
+    },
+    {
+      "title": "FOMC Rate Decision",
+      "country": "USD",
+      "date": "2027-01-27",
+      "time": "19:00",
+      "impact": "High",
+      "category": "FOMC"
+    },
+    {
+      "title": "ISM Manufacturing PMI",
+      "country": "USD",
+      "date": "2026-12-01",
+      "time": "15:00",
+      "impact": "High",
+      "category": "ISM_MANUFACTURERO",
+      "forecast": 47.5,
+      "actual": 0,
+      "vs_forecast": "DESCONOCIDO",
+      "_nota": "Publicado primer dia habil del mes. >50 expansion, <50 contraccion"
+    },
+    {
+      "title": "JOLTs Job Openings",
+      "country": "USD",
+      "date": "2026-12-03",
+      "time": "15:00",
+      "impact": "High",
+      "category": "JOLTS",
+      "forecast": 7800000,
+      "actual": 0,
+      "vs_forecast": "DESCONOCIDO",
+      "_nota": "Vacantes de empleo. Alto = mercado laboral fuerte = Fed hawkish potencial = XAU presionado"
+    },
+    {
+      "title": "ISM Services PMI",
+      "country": "USD",
+      "date": "2026-12-03",
+      "time": "15:00",
+      "impact": "High",
+      "category": "ISM_SERVICIOS",
+      "forecast": 55.3,
+      "actual": 0,
+      "vs_forecast": "DESCONOCIDO",
+      "_nota": "El mas importante para USD. >50 expansion = bullish USD"
+    }
+  ],
+  "categorias": {
+    "NFP": "Non-Farm Payrolls. Fuerte = USD sube = XAU baja. Debil = XAU sube.",
+    "CPI": "Inflacion USA. CPI > forecast = USD hawkish = XAU presionado. < forecast = XAU sube.",
+    "FOMC": "Fed rate decision. Hawk sorpresa = XAU cae. Dove = XAU sube.",
+    "PPI": "Inflacion productor. Similar impacto al CPI pero menor magnitud.",
+    "GDP": "PIB USA. GDP fuerte = USD fuerte. GDP debil = riesgo aversion = XAU puede subir.",
+    "ISM_MANUFACTURERO": "PMI Manufacturero. <50 = contraccion = riesgo aversion = positivo para XAU.",
+    "ISM_SERVICIOS": "PMI Servicios. Mas importante que manufacturero. >50 = bullish USD = negativo XAU.",
+    "JOLTS": "Vacantes de empleo USA. Alto = mercado laboral tenso = Fed puede subir tasas = negativo XAU."
+  }
+}
