@@ -295,7 +295,11 @@ judas = (price_now > rec_max*1.001 and m5_closes[0] < m5_opens[0]) or \
 judas_pts = 20 if judas else 0
 
 # ── PASO 8: CHoCH ────────────────────────────────────────────────
-FRESHNESS_LIMIT = 12
+# v16.0: Cada run saca el MEJOR CHoCH posible con las velas que tiene.
+# No espera — el próximo run en 15 min tendrá velas nuevas.
+# Frescura gradual: ≤6v=FRESCO(+30) | ≤12v=CONFIRMADO(+20) | ≤24v=PRESENTE(+10)
+# validar_estructura = bonus de calidad (+5), nunca requisito para detectar CHoCH.
+CHOCH_VENTANA = 24  # 2h de historia M5 — cada run analiza todo lo que tiene
 
 def validar_estructura(tipo, choch_idx):
     inicio=choch_idx; fin=min(choch_idx+8, len(m5_lows)-1)
@@ -306,18 +310,28 @@ def validar_estructura(tipo, choch_idx):
         sh=[m5_highs[i] for i in range(inicio+1,fin) if i+1<len(m5_highs) and m5_highs[i]>m5_highs[i-1] and m5_highs[i]>m5_highs[i+1]]
         return (len(sh)>=2 and sh[0]<sh[1]), "LH" if (len(sh)>=2 and sh[0]<sh[1]) else "NO_LH"
 
+# Buscar el CHoCH más reciente (mejor frescura) en la ventana completa
 choch_short=False; velas_s=99; estr_s=False
-for i in range(1,min(len(m5_lows)-1, FRESHNESS_LIMIT+1)):
+for i in range(1, min(len(m5_lows)-1, CHOCH_VENTANA+1)):
     if m5_lows[i]<m5_lows[i-1] and m5_lows[i]<m5_lows[i+1] and price_now<m5_lows[i]*0.9995:
         choch_short=True; velas_s=i; estr_s,_=validar_estructura('SHORT',i); break
 
 choch_long=False; velas_l=99; estr_l=False
-for i in range(1,min(len(m5_highs)-1, FRESHNESS_LIMIT+1)):
+for i in range(1, min(len(m5_highs)-1, CHOCH_VENTANA+1)):
     if m5_highs[i]>m5_highs[i-1] and m5_highs[i]>m5_highs[i+1] and price_now>m5_highs[i]*1.0005:
         choch_long=True; velas_l=i; estr_l,_=validar_estructura('LONG',i); break
 
-choch_short_fresco = choch_short and estr_s
-choch_long_fresco  = choch_long  and estr_l
+# Frescura gradual — siempre el mejor CHoCH disponible en este run
+# choch_*_fresco = True → score +30 (velas ≤6)
+# choch_*_confirmado = True → score +20 (velas ≤12)
+# choch_*_presente = True → score +10 (velas ≤24)
+choch_short_fresco    = choch_short and velas_s <= 6
+choch_short_confirmado = choch_short and not choch_short_fresco and velas_s <= 12
+choch_short_presente  = choch_short and not choch_short_fresco and not choch_short_confirmado
+
+choch_long_fresco     = choch_long and velas_l <= 6
+choch_long_confirmado  = choch_long and not choch_long_fresco and velas_l <= 12
+choch_long_presente   = choch_long and not choch_long_fresco and not choch_long_confirmado
 
 # ── PASO 9: RED FOLDER ───────────────────────────────────────────
 try:
@@ -370,11 +384,17 @@ for z in active_zones:
     if h4_alineado:   score += 15
     elif h4_contra:   score -= 10  # señal más débil, pero no bloqueador
 
+    # CHoCH scoring gradual — el MEJOR disponible en este run
     choch = choch_short_fresco if tipo=='SHORT' else choch_long_fresco
+    choch_confirmado = choch_short_confirmado if tipo=='SHORT' else choch_long_confirmado
+    choch_presente   = choch_short_presente   if tipo=='SHORT' else choch_long_presente
     velas = velas_s if tipo=='SHORT' else velas_l
-    estr = estr_s if tipo=='SHORT' else estr_l
-    if choch: score+=30
-    elif (tipo=='SHORT' and choch_short and velas_s<=FRESHNESS_LIMIT) or (tipo=='LONG' and choch_long and velas_l<=FRESHNESS_LIMIT): score+=15
+    estr  = estr_s  if tipo=='SHORT' else estr_l
+    if choch:            score += 30  # ≤6 velas: FRESCO — entrada limpia
+    elif choch_confirmado: score += 20  # ≤12 velas: CONFIRMADO — estructura establecida
+    elif choch_presente:   score += 10  # ≤24 velas: PRESENTE — señal débil, próximo run puede mejorar
+    # Bonus estructura HL/LH validada (+5) — calidad, no requisito
+    if (choch or choch_confirmado) and estr: score += 5
 
     score+=kz_pts; score+=judas_pts; score+=score_pat
 
@@ -470,7 +490,10 @@ for z in active_zones:
         score_entrar_sin_choch = 85
     else:
         score_entrar_sin_choch = 75
-    puede_entrar = score>=score_entrar_min and rr_ok and not red_hard and not patron_bloquea and (choch or score>=score_entrar_sin_choch)
+    # ENTRAR: CHoCH fresco o confirmado (≤12v) cuenta como CHoCH válido para entrada
+    # CHoCH presente (≤24v) solo cuenta si score es muy alto (sin_choch_min)
+    choch_valido_entrada = choch or choch_confirmado
+    puede_entrar = score>=score_entrar_min and rr_ok and not red_hard and not patron_bloquea and (choch_valido_entrada or score>=score_entrar_sin_choch)
 
     if score > best_score:
         best_score = score
@@ -479,7 +502,8 @@ for z in active_zones:
             'score':score,'score_entrar_min':score_entrar_min,
             'entrada':entrada,'sl_calc':sl_calc,'riesgo':riesgo,
             't1':t1,'rr':rr,'rr_ok':rr_ok,'lotes':lotes,
-            'choch':choch,'velas':velas,'estr':estr,
+            'choch':choch,'choch_confirmado':choch_confirmado,'choch_presente':choch_presente,
+            'choch_valido_entrada':choch_valido_entrada,'velas':velas,'estr':estr,
             'pat_line':pat_line,'puede_entrar':puede_entrar,
             'patron_bloquea':patron_bloquea,
             'score_entrar_sin_choch':score_entrar_sin_choch,
@@ -515,13 +539,19 @@ if best_signal:
     eql_str = " 📐"+" ".join(eql_flags) if eql_flags else ""
     # v15.0: H4 en push
     h4_str = f" H4:{s['sesgo_h4']}" if s['sesgo_h4'] != 'NEUTRO' else ""
+    # v16.0: CHoCH frescura en push — el trader sabe qué tan limpia es la señal
+    _velas = s.get('velas', 99)
+    if s.get('choch'):           choch_str = f"CHoCH✅{_velas}v"
+    elif s.get('choch_confirmado'): choch_str = f"CHoCH🟡{_velas}v"
+    elif s.get('choch_presente'):   choch_str = f"CHoCH⬜{_velas}v"
+    else:                           choch_str = "CHoCH❌"
 
     if puede:
         tipo_emoji = "🔴 SHORT" if t=="SHORT" else "🟢 LONG"
         push_needed = True
         push_title = f"⚡ {tipo_emoji} XAUUSD — ENTRAR"
         push_message = (
-            f"{hora_col} COL | Score {score}/{score_min}{judas_str}{eql_str}{warn_str}\n"
+            f"{hora_col} COL | Score {score}/{score_min} | {choch_str}{judas_str}{eql_str}{warn_str}\n"
             f"Zona: {zl:.0f}–{zh:.0f} | H1:{sesgo_h1}{h4_str} | Sem:{sesgo_semanal}\n"
             f"Entrada: {entrada:.2f} | SL: {s['sl_calc']:.2f} | T1: {t1:.2f}\n"
             f"RR: {rr:.1f}x | Lotes: {lotes} | KZ: {kz_name}{kz_emoji}\n"
@@ -532,14 +562,15 @@ if best_signal:
         tipo_emoji = "🔴" if t=="SHORT" else "🟢"
         razon = []
         _sin_choch_min = s.get('score_entrar_sin_choch', 75)
-        if not s['choch'] and score < _sin_choch_min: razon.append(f"CHoCH pendiente (o Score≥{_sin_choch_min})")
+        if not s.get('choch_valido_entrada') and score < _sin_choch_min:
+            razon.append(f"{choch_str} (o Score≥{_sin_choch_min})")
         if not rr >= 1.8: razon.append(f"RR {rr:.1f}x<1.8")
         if score < score_min: razon.append(f"Score {score}<{score_min}")
         if s['patron_bloquea']: razon.append("Patrón bloquea")
         razon_str = " | ".join(razon) if razon else "Esperar confirmación"
         push_title = f"👀 {tipo_emoji} ZONA_ALCANZADA {t} — Monitorear"
         push_message = (
-            f"{hora_col} COL | Score {score}{judas_str}{eql_str}{warn_str}\n"
+            f"{hora_col} COL | Score {score} | {choch_str}{judas_str}{eql_str}{warn_str}\n"
             f"Zona: {zl:.0f}–{zh:.0f} | Precio: {price_now:.2f}\n"
             f"Esperando: {razon_str}\n"
             f"KZ: {kz_name}{kz_emoji} | H1:{sesgo_h1}{h4_str} | Sem:{sesgo_semanal}\n"
