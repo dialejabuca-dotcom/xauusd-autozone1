@@ -1,5 +1,10 @@
 #!/usr/bin/env python3
-"""MONITOR XAUUSD v14.5 — ejecutado desde GitHub por scheduled tasks"""
+"""MONITOR XAUUSD v15.0 — ejecutado desde GitHub por scheduled tasks
+   CAMBIOS v15.0:
+   - PDH/PDL score: zonas ya tienen pdh/pdl, ahora se usa en el score
+   - H4 sesgo: fetch 4h para confirmar dirección macro
+   - Asian range: si precio rompe asian_high/asian_low en KZ = confluencia extra
+"""
 import json, subprocess, base64, sys
 import os
 from datetime import datetime, timezone, timedelta
@@ -29,10 +34,6 @@ def gh_put(path, data, sha, msg):
 now_utc = datetime.now(timezone.utc)
 hour_utc = now_utc.hour + now_utc.minute/60
 dow = now_utc.weekday()  # 0=lun 6=dom
-# Sábado = 5 en Python. Mercado: Dom 22h UTC - Vie 22h UTC
-market_open = not (dow == 5 or (dow == 4 and hour_utc >= 22) or (dow == 6 and hour_utc < 22))
-# Corregir: dom=6 en Python
-# Dom(6)>=22 abierto, Sab(5) cerrado, Vie(4)>=22 cerrado
 market_open = not (dow == 5 or (dow == 4 and hour_utc >= 22))
 if dow == 6:
     market_open = hour_utc >= 22
@@ -56,23 +57,40 @@ def fetch_td(interval, outputsize, retries=3):
         code = d.get('code', 0)
         msg = d.get('message', '')
         if code == 429 or 'limit' in msg.lower():
-            wait = 8 * (attempt + 1)  # 8s, 16s, 24s
+            wait = 8 * (attempt + 1)
             print(f"TD 429 ({interval}) intento {attempt+1}/{retries} — espera {wait}s")
             _time.sleep(wait)
         else:
-            # Error no-429: guardar y abortar con push de alerta
             with open('/tmp/monitor_result.json', 'w') as f:
                 json.dump({'push_needed': False, 'td_error': msg, 'td_code': code}, f)
             print(f"TD ERROR {code}: {msg}")
             sys.exit(1)
-    # Agotados reintentos
     with open('/tmp/monitor_result.json', 'w') as f:
         json.dump({'push_needed': False, 'td_error': f'429 rate limit tras {retries} intentos'}, f)
     print(f"TD 429 agotado en {interval} — salida silenciosa")
-    sys.exit(0)  # salida 0 = no crash, el trigger no manda push de alerta
+    sys.exit(0)
 
 m5 = fetch_td('5min', 40)
 h1 = fetch_td('1h', 30)
+
+# v15.0: H4 — sesgo macro extra (1 fetch adicional)
+h4_raw = fetch_td('4h', 10)
+h4_closes = [float(v['close']) for v in h4_raw]
+h4_highs  = [float(v['high'])  for v in h4_raw]
+h4_lows   = [float(v['low'])   for v in h4_raw]
+
+# Sesgo H4: comparar últimos 2 cierres H4 (simple y robusto)
+sesgo_h4 = 'NEUTRO'
+if len(h4_closes) >= 4:
+    # HH/HL = alcista, LH/LL = bajista
+    hh = h4_highs[0] > h4_highs[1] and h4_highs[1] > h4_highs[2]
+    hl = h4_lows[0] > h4_lows[1] and h4_lows[1] > h4_lows[2]
+    lh = h4_highs[0] < h4_highs[1] and h4_highs[1] < h4_highs[2]
+    ll = h4_lows[0] < h4_lows[1] and h4_lows[1] < h4_lows[2]
+    if (hh or hl) and not (lh or ll): sesgo_h4 = 'ALCISTA'
+    elif (lh or ll) and not (hh or hl): sesgo_h4 = 'BAJISTA'
+    else: sesgo_h4 = 'NEUTRO'
+
 price_now = float(m5[0]['close'])
 m5_opens=[float(v['open']) for v in m5]; m5_highs=[float(v['high']) for v in m5]
 m5_lows=[float(v['low']) for v in m5]; m5_closes=[float(v['close']) for v in m5]
@@ -81,11 +99,15 @@ h1_lows=[float(v['low']) for v in h1]; h1_closes=[float(v['close']) for v in h1]
 
 # ── PASO 3: ZONAS ─────────────────────────────────────────────────
 zones, _ = gh_get('zones.json')
-# v14.2: leer sesgo_semanal desde zones.json
 sesgo_semanal = zones.get('sesgo_semanal', 'AMBIGUO')
 
-# ── v14.3: DETECTAR EQL, COMPRESIÓN Y JUDAS SWEEP EXTENDIDO ──────
-# EQL: 3+ lows tocando mismo nivel (±3 pips) en últimas 10 velas M5
+# v15.0: PDH/PDL y Asian range desde zones.json
+pdh = float(zones.get('pdh', 0))
+pdl = float(zones.get('pdl', 0))
+asian_high = float(zones.get('asian_high', 0))
+asian_low  = float(zones.get('asian_low', 0))
+
+# v14.3: DETECTAR EQL, COMPRESIÓN Y JUDAS SWEEP EXTENDIDO
 def detectar_eql(lows, ventana=24, tolerancia=5.0):
     """Detecta Equal Lows: acumulación de stops en un nivel"""
     if len(lows) < ventana: return False, 0, 0
@@ -94,23 +116,20 @@ def detectar_eql(lows, ventana=24, tolerancia=5.0):
     toques = sum(1 for l in muestra if abs(l - min_low) <= tolerancia)
     return toques >= 3, toques, min_low
 
-# COMPRESIÓN: rango promedio < 6 pips en últimas 6 velas M5
 def detectar_compresion(highs, lows, ventana=6, umbral_pips=6.0):
     """Detecta consolidación/acumulación institucional por rango decreciente"""
     if len(highs) < ventana: return False, 0
-    rangos = [highs[i] - lows[i] for i in range(1, ventana+1)]  # excluir vela actual
+    rangos = [highs[i] - lows[i] for i in range(1, ventana+1)]
     rango_prom = sum(rangos) / len(rangos)
     return rango_prom <= umbral_pips, round(rango_prom, 1)
 
-# JUDAS SWEEP BAJO ZONA: precio fue debajo del borde inferior y volvió (en últimas 15 velas M5)
 def detectar_judas_bajo_zona(lows, closes, zl, ventana=25):
     """Detecta si el precio barrió stops bajo la zona y revirtió"""
     if len(lows) < ventana: return False, 0
-    min_low_reciente = min(lows[1:ventana])  # excluir vela actual
+    min_low_reciente = min(lows[1:ventana])
     precio_actual = closes[0]
-    # El precio tocó debajo de zl Y ahora está por encima
     fue_bajo = min_low_reciente < zl
-    revirtio = precio_actual > zl * 0.9985  # volvió cerca o dentro de zona
+    revirtio = precio_actual > zl * 0.9985
     return fue_bajo and revirtio, round(zl - min_low_reciente, 1) if fue_bajo else 0
 
 eql_detectado, eql_toques, eql_nivel = detectar_eql(m5_lows)
@@ -122,7 +141,6 @@ for z in zones.get('zones', zones if isinstance(zones, list) else []):
     zl = float(z.get('zl', z.get('low', 0)))
     if zh == 0: continue
     dist = min(abs(price_now-zh)/zh, abs(price_now-zl)/zl)
-    # v14.3: ampliar búsqueda a 2% cuando hay EQL (en lugar de 1.5%)
     umbral_dist = 0.020 if eql_detectado else 0.015
     if zl <= price_now <= zh or dist <= umbral_dist:
         z['zh'] = zh; z['zl'] = zl
@@ -140,7 +158,6 @@ try:
         edad = (now_utc - ts).total_seconds() / 60
         if edad <= 35:
             print(f"SIGNAL ACTIVA ({edad:.0f}min) - re-push y stop")
-            # El trigger manejará el push — salida con código especial
             with open('/tmp/signal_activa.json','w') as f:
                 json.dump({'activa': True, 'edad': edad, 'signal': sig}, f)
             sys.exit(2)
@@ -163,8 +180,6 @@ def swing_lows_crono(lows, ventana=18):
 sh1_global = swing_highs_crono(h1_highs, min(len(h1_closes),20))
 sl1_global = swing_lows_crono(h1_lows, min(len(h1_closes),20))
 sesgo_h1 = 'NEUTRO'
-if len(sh1_global)>=2 and sh1_global[0][1] < sh1_global[1][1]: sesgo_h1 = 'BAJISTA'
-if len(sl1_global)>=2 and sl1_global[0][1] > sl1_global[1][1]: sesgo_h1 = 'ALCISTA'
 if len(sh1_global)>=2 and len(sl1_global)>=2:
     lh = sh1_global[0][1] < sh1_global[1][1]
     hl = sl1_global[0][1] > sl1_global[1][1]
@@ -245,7 +260,7 @@ def detectar_patrones(m5_opens,m5_highs,m5_lows,m5_closes,h1_highs,h1_lows,price
     if n5>=10:
         rh=max(m5_highs[1:11]); rl=min(m5_lows[1:11]); rr=rh-rl
         if rr>10:
-            ih=min(range(10), key=lambda i: abs(m5_highs[i]-rh)); il=min(range(10), key=lambda i: abs(m5_lows[i]-rl))  # v14.4: fix ValueError float .index()
+            ih=min(range(10), key=lambda i: abs(m5_highs[i]-rh)); il=min(range(10), key=lambda i: abs(m5_lows[i]-rl))
             if 2<ih<8 and m5_closes[0]<rh-0.5*rr: patrones.append({"n":"AMD Baj","t":"SHORT","f":"FUERTE","e":-10 if tipo_signal=="LONG" else +8})
             if 2<il<8 and m5_closes[0]>rl+0.5*rr: patrones.append({"n":"AMD Alc","t":"LONG","f":"FUERTE","e":+8 if tipo_signal=="LONG" else -10})
     nr50=round(price_now/50)*50; nr100=round(price_now/100)*100
@@ -280,10 +295,7 @@ judas = (price_now > rec_max*1.001 and m5_closes[0] < m5_opens[0]) or \
 judas_pts = 20 if judas else 0
 
 # ── PASO 8: CHoCH ────────────────────────────────────────────────
-# v14.4: FRESHNESS_LIMIT dinámico = ventana exacta entre runs del mismo tipo (cada 60 min = 12 velas M5)
-# El :02 revisa M5 desde el :02 anterior, el :15 desde el :15 anterior, etc.
-# 60 min / 5 min = 12 velas = máxima antigüedad válida para CHoCH en este sistema
-FRESHNESS_LIMIT = 12  # v14.4: era 6 (30 min) → ahora 12 (60 min = 1 ciclo completo entre runs)
+FRESHNESS_LIMIT = 12
 
 def validar_estructura(tipo, choch_idx):
     inicio=choch_idx; fin=min(choch_idx+8, len(m5_lows)-1)
@@ -294,7 +306,6 @@ def validar_estructura(tipo, choch_idx):
         sh=[m5_highs[i] for i in range(inicio+1,fin) if i+1<len(m5_highs) and m5_highs[i]>m5_highs[i-1] and m5_highs[i]>m5_highs[i+1]]
         return (len(sh)>=2 and sh[0]<sh[1]), "LH" if (len(sh)>=2 and sh[0]<sh[1]) else "NO_LH"
 
-# v14.4: buscar CHoCH en ventana de FRESHNESS_LIMIT velas (= 1 ciclo entre runs = 60 min)
 choch_short=False; velas_s=99; estr_s=False
 for i in range(1,min(len(m5_lows)-1, FRESHNESS_LIMIT+1)):
     if m5_lows[i]<m5_lows[i-1] and m5_lows[i]<m5_lows[i+1] and price_now<m5_lows[i]*0.9995:
@@ -305,7 +316,6 @@ for i in range(1,min(len(m5_highs)-1, FRESHNESS_LIMIT+1)):
     if m5_highs[i]>m5_highs[i-1] and m5_highs[i]>m5_highs[i+1] and price_now>m5_highs[i]*1.0005:
         choch_long=True; velas_l=i; estr_l,_=validar_estructura('LONG',i); break
 
-# "fresco" = dentro de la ventana del run actual (siempre true si se detectó, ya que la búsqueda está acotada)
 choch_short_fresco = choch_short and estr_s
 choch_long_fresco  = choch_long  and estr_l
 
@@ -337,9 +347,7 @@ for z in active_zones:
     zh = z['zh']; zl = z['zl']; zone_size = zh - zl
     tipo = z.get('tipo', 'SHORT' if price_now > (zh+zl)/2 else 'LONG')
 
-    # v14.3: detectar Judas Sweep bajo zona (específico para LONG)
     judas_bajo_zona, pips_bajo = detectar_judas_bajo_zona(m5_lows, m5_closes, zl) if tipo=='LONG' else (False, 0)
-    judas_sobre_zona, pips_sobre = False, 0  # para SHORT (futuro)
 
     patrones, score_pat, patron_bloquea = detectar_patrones(
         m5_opens, m5_highs, m5_lows, m5_closes, h1_highs, h1_lows, price_now, tipo)
@@ -350,11 +358,17 @@ for z in active_zones:
     if zl<=price_now<=zh: score+=35
     elif dist_pct<=0.003: score+=20
     elif dist_pct<=0.015: score+=10
-    elif dist_pct<=0.020 and eql_detectado: score+=8  # v14.3: zona expandida a 2% con EQL
+    elif dist_pct<=0.020 and eql_detectado: score+=8
 
-    # v14.2: +20 si H1 alineado con zona, +10 adicional si semanal también alineado
+    # Sesgo H1 + semanal (como antes)
     if (tipo=='LONG' and sesgo_h1=='ALCISTA') or (tipo=='SHORT' and sesgo_h1=='BAJISTA'): score+=20
     if (tipo=='LONG' and sesgo_semanal=='ALCISTA') or (tipo=='SHORT' and sesgo_semanal=='BAJISTA'): score+=10
+
+    # v15.0: H4 sesgo — +15 si alineado, -10 si contra (lee mercado, no bloquea)
+    h4_alineado = (tipo=='LONG' and sesgo_h4=='ALCISTA') or (tipo=='SHORT' and sesgo_h4=='BAJISTA')
+    h4_contra   = (tipo=='LONG' and sesgo_h4=='BAJISTA') or (tipo=='SHORT' and sesgo_h4=='ALCISTA')
+    if h4_alineado:   score += 15
+    elif h4_contra:   score -= 10  # señal más débil, pero no bloqueador
 
     choch = choch_short_fresco if tipo=='SHORT' else choch_long_fresco
     velas = velas_s if tipo=='SHORT' else velas_l
@@ -363,6 +377,43 @@ for z in active_zones:
     elif (tipo=='SHORT' and choch_short and velas_s<=FRESHNESS_LIMIT) or (tipo=='LONG' and choch_long and velas_l<=FRESHNESS_LIMIT): score+=15
 
     score+=kz_pts; score+=judas_pts; score+=score_pat
+
+    # v15.0: PDH/PDL confluencia — si zona está cerca de PDH (SHORT) o PDL (LONG)
+    pdh_pts = 0; pdl_pts = 0
+    if pdh > 0 and tipo == 'SHORT':
+        dist_pdh = abs(zh - pdh) / pdh
+        if dist_pdh <= 0.003:   pdh_pts = 15  # zona exactamente en PDH
+        elif dist_pdh <= 0.008: pdh_pts = 10  # zona cerca de PDH
+        if pdh_pts > 0: score += pdh_pts
+    if pdl > 0 and tipo == 'LONG':
+        dist_pdl = abs(zl - pdl) / pdl
+        if dist_pdl <= 0.003:   pdl_pts = 15  # zona exactamente en PDL
+        elif dist_pdl <= 0.008: pdl_pts = 10  # zona cerca de PDL
+        if pdl_pts > 0: score += pdl_pts
+
+    # v15.0: Asian range — ruptura de rango en KZ = confluencia institucional
+    asian_pts = 0
+    asian_break_msg = ""
+    if asian_high > 0 and asian_low > 0:
+        # LONG: precio fue a asian_low, ahora recupera → Judas de sesión Asia completado
+        if tipo == 'LONG' and price_now < asian_high and price_now > asian_low * 0.998:
+            if min(m5_lows[1:10]) < asian_low:  # tocó abajo del rango asiático
+                asian_pts = 12
+                asian_break_msg = "🌙AsiaBreak"
+        # SHORT: precio fue a asian_high, ahora rechaza → Judas de sesión Asia completado
+        if tipo == 'SHORT' and price_now > asian_low and price_now < asian_high * 1.002:
+            if max(m5_highs[1:10]) > asian_high:
+                asian_pts = 12
+                asian_break_msg = "🌙AsiaBreak"
+        # London KZ rompiendo por encima de asian_high en LONG = breakout de sesión = +8
+        if tipo == 'LONG' and en_killzone and kz_name in ('London','NY') and price_now > asian_high:
+            asian_pts = max(asian_pts, 8)
+            asian_break_msg = "🌙AsiaHigh"
+        # London KZ rompiendo por debajo de asian_low en SHORT
+        if tipo == 'SHORT' and en_killzone and kz_name in ('London','NY') and price_now < asian_low:
+            asian_pts = max(asian_pts, 8)
+            asian_break_msg = "🌙AsiaLow"
+    score += asian_pts
 
     # v14.3: BONUS EQL + Compresión + Judas Sweep extendido
     eql_bonus = 0
@@ -374,13 +425,18 @@ for z in active_zones:
         eql_bonus += 10
         eql_flags.append(f"COMP{rango_prom_m5}p")
     if judas_bajo_zona and tipo == 'LONG':
-        eql_bonus += 10  # extra sobre los +20 del Judas general
+        eql_bonus += 10
         eql_flags.append(f"JudasBajo{pips_bajo:.0f}p")
-    # Cap bonus EQL a +30 para no distorsionar el sistema
+    if asian_break_msg:
+        eql_flags.append(asian_break_msg)
+    if pdh_pts > 0:
+        eql_flags.append(f"PDH{pdh:.0f}")
+    if pdl_pts > 0:
+        eql_flags.append(f"PDL{pdl:.0f}")
     eql_bonus = min(eql_bonus, 30)
     score += eql_bonus
 
-    # v14.2: Jerarquía correcta — semanal > H1
+    # Thresholds por jerarquía semanal (v14.2+) + H4 (v15.0)
     contra_semanal = (sesgo_semanal != 'AMBIGUO') and (
         (tipo=='LONG'  and sesgo_semanal=='BAJISTA') or
         (tipo=='SHORT' and sesgo_semanal=='ALCISTA')
@@ -394,6 +450,9 @@ for z in active_zones:
         score_entrar_min = 75
     else:
         score_entrar_min = 65
+    # v15.0: H4 contra semanal sube threshold +5 (lee mejor el contexto)
+    if h4_contra and not contra_semanal:
+        score_entrar_min += 5
 
     if zone_size<=15: entrada=zh if tipo=='SHORT' else zl; sl_calc=zh+8 if tipo=='SHORT' else zl-8
     elif zone_size<=35:
@@ -425,10 +484,14 @@ for z in active_zones:
             'patron_bloquea':patron_bloquea,
             'score_entrar_sin_choch':score_entrar_sin_choch,
             'contra_semanal':contra_semanal,'h1_alineado_zona':h1_alineado_zona,
-            # v14.3 nuevos campos
+            # v14.3
             'eql_detectado':eql_detectado,'eql_toques':eql_toques,'eql_nivel':eql_nivel,
             'compresion_detectada':compresion_detectada,'rango_prom_m5':rango_prom_m5,
-            'judas_bajo_zona':judas_bajo_zona,'eql_flags':eql_flags,'eql_bonus':eql_bonus
+            'judas_bajo_zona':judas_bajo_zona,'eql_flags':eql_flags,'eql_bonus':eql_bonus,
+            # v15.0
+            'sesgo_h4':sesgo_h4,'h4_alineado':h4_alineado,'h4_contra':h4_contra,
+            'pdh':pdh,'pdl':pdl,'pdh_pts':pdh_pts,'pdl_pts':pdl_pts,
+            'asian_high':asian_high,'asian_low':asian_low,'asian_pts':asian_pts,'asian_break_msg':asian_break_msg
         }
 
 # ── PASO 11: OUTPUT PARA EL TRIGGER ──────────────────────────────
@@ -448,9 +511,10 @@ if best_signal:
     judas_str = " 🃏Judas" if judas else ""
     warn_str = f" {warn_msg}" if warn_msg else ""
     red_str = " 🚫HARD_BLOCK" if red_hard else ""
-    # v14.3: añadir EQL y compresión en push
     eql_flags = s.get('eql_flags', [])
     eql_str = " 📐"+" ".join(eql_flags) if eql_flags else ""
+    # v15.0: H4 en push
+    h4_str = f" H4:{s['sesgo_h4']}" if s['sesgo_h4'] != 'NEUTRO' else ""
 
     if puede:
         tipo_emoji = "🔴 SHORT" if t=="SHORT" else "🟢 LONG"
@@ -458,7 +522,7 @@ if best_signal:
         push_title = f"⚡ {tipo_emoji} XAUUSD — ENTRAR"
         push_message = (
             f"{hora_col} COL | Score {score}/{score_min}{judas_str}{eql_str}{warn_str}\n"
-            f"Zona: {zl:.0f}–{zh:.0f} | Sesgo H1: {sesgo_h1}\n"
+            f"Zona: {zl:.0f}–{zh:.0f} | H1:{sesgo_h1}{h4_str} | Sem:{sesgo_semanal}\n"
             f"Entrada: {entrada:.2f} | SL: {s['sl_calc']:.2f} | T1: {t1:.2f}\n"
             f"RR: {rr:.1f}x | Lotes: {lotes} | KZ: {kz_name}{kz_emoji}\n"
             f"{pat}"
@@ -478,7 +542,7 @@ if best_signal:
             f"{hora_col} COL | Score {score}{judas_str}{eql_str}{warn_str}\n"
             f"Zona: {zl:.0f}–{zh:.0f} | Precio: {price_now:.2f}\n"
             f"Esperando: {razon_str}\n"
-            f"KZ: {kz_name}{kz_emoji} | H1: {sesgo_h1} | Semanal: {sesgo_semanal}\n"
+            f"KZ: {kz_name}{kz_emoji} | H1:{sesgo_h1}{h4_str} | Sem:{sesgo_semanal}\n"
             f"{pat}"
         )
 
@@ -488,6 +552,7 @@ result = {
     'push_message': push_message,
     'price_now': price_now,
     'sesgo_h1': sesgo_h1,
+    'sesgo_h4': sesgo_h4,
     'hora_utc': now_utc.strftime("%H:%M"),
     'kz_name': kz_name,
     'kz_pts': kz_pts,
@@ -503,4 +568,3 @@ with open('/tmp/monitor_result.json', 'w') as f:
     json.dump(result, f)
 
 print(json.dumps(result))
-
