@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""MONITOR XAUUSD v14.4 — ejecutado desde GitHub por scheduled tasks"""
+"""MONITOR XAUUSD v14.4b — ejecutado desde GitHub por scheduled tasks"""
 import json, subprocess, base64, sys
 import os
 from datetime import datetime, timezone, timedelta
@@ -219,7 +219,7 @@ def detectar_patrones(m5_opens,m5_highs,m5_lows,m5_closes,h1_highs,h1_lows,price
     if n5>=10:
         rh=max(m5_highs[1:11]); rl=min(m5_lows[1:11]); rr=rh-rl
         if rr>10:
-            ih=m5_highs[:10].index(rh); il=m5_lows[:10].index(rl)
+            ih=min(range(10), key=lambda i: abs(m5_highs[i]-rh)); il=min(range(10), key=lambda i: abs(m5_lows[i]-rl))  # v14.4: fix ValueError float .index()
             if 2<ih<8 and m5_closes[0]<rh-0.5*rr: patrones.append({"n":"AMD Baj","t":"SHORT","f":"FUERTE","e":-10 if tipo_signal=="LONG" else +8})
             if 2<il<8 and m5_closes[0]>rl+0.5*rr: patrones.append({"n":"AMD Alc","t":"LONG","f":"FUERTE","e":+8 if tipo_signal=="LONG" else -10})
     nr50=round(price_now/50)*50; nr100=round(price_now/100)*100
