@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""MONITOR XAUUSD v14.2 — ejecutado desde GitHub por scheduled tasks"""
+"""MONITOR XAUUSD v14.3 — ejecutado desde GitHub por scheduled tasks"""
 import json, subprocess, base64, sys
 import os
 from datetime import datetime, timezone, timedelta
@@ -57,13 +57,48 @@ h1_lows=[float(v['low']) for v in h1]; h1_closes=[float(v['close']) for v in h1]
 zones, _ = gh_get('zones.json')
 # v14.2: leer sesgo_semanal desde zones.json
 sesgo_semanal = zones.get('sesgo_semanal', 'AMBIGUO')
+
+# ── v14.3: DETECTAR EQL, COMPRESIÓN Y JUDAS SWEEP EXTENDIDO ──────
+# EQL: 3+ lows tocando mismo nivel (±3 pips) en últimas 10 velas M5
+def detectar_eql(lows, ventana=24, tolerancia=5.0):
+    """Detecta Equal Lows: acumulación de stops en un nivel"""
+    if len(lows) < ventana: return False, 0, 0
+    muestra = lows[:ventana]
+    min_low = min(muestra)
+    toques = sum(1 for l in muestra if abs(l - min_low) <= tolerancia)
+    return toques >= 3, toques, min_low
+
+# COMPRESIÓN: rango promedio < 6 pips en últimas 6 velas M5
+def detectar_compresion(highs, lows, ventana=6, umbral_pips=6.0):
+    """Detecta consolidación/acumulación institucional por rango decreciente"""
+    if len(highs) < ventana: return False, 0
+    rangos = [highs[i] - lows[i] for i in range(1, ventana+1)]  # excluir vela actual
+    rango_prom = sum(rangos) / len(rangos)
+    return rango_prom <= umbral_pips, round(rango_prom, 1)
+
+# JUDAS SWEEP BAJO ZONA: precio fue debajo del borde inferior y volvió (en últimas 15 velas M5)
+def detectar_judas_bajo_zona(lows, closes, zl, ventana=25):
+    """Detecta si el precio barrió stops bajo la zona y revirtió"""
+    if len(lows) < ventana: return False, 0
+    min_low_reciente = min(lows[1:ventana])  # excluir vela actual
+    precio_actual = closes[0]
+    # El precio tocó debajo de zl Y ahora está por encima
+    fue_bajo = min_low_reciente < zl
+    revirtio = precio_actual > zl * 0.9985  # volvió cerca o dentro de zona
+    return fue_bajo and revirtio, round(zl - min_low_reciente, 1) if fue_bajo else 0
+
+eql_detectado, eql_toques, eql_nivel = detectar_eql(m5_lows)
+compresion_detectada, rango_prom_m5 = detectar_compresion(m5_highs, m5_lows)
+
 active_zones = []
 for z in zones.get('zones', zones if isinstance(zones, list) else []):
     zh = float(z.get('zh', z.get('high', 0)))
     zl = float(z.get('zl', z.get('low', 0)))
     if zh == 0: continue
     dist = min(abs(price_now-zh)/zh, abs(price_now-zl)/zl)
-    if zl <= price_now <= zh or dist <= 0.015:
+    # v14.3: ampliar búsqueda a 2% cuando hay EQL (en lugar de 1.5%)
+    umbral_dist = 0.020 if eql_detectado else 0.015
+    if zl <= price_now <= zh or dist <= umbral_dist:
         z['zh'] = zh; z['zl'] = zl
         active_zones.append(z)
 
@@ -134,85 +169,55 @@ def detectar_patrones(m5_opens,m5_highs,m5_lows,m5_closes,h1_highs,h1_lows,price
             patrones.append({"n":"Doble Suelo H1","t":"LONG","f":"FUERTE","e":+12 if tipo_signal=="LONG" else -15})
     # A3 Triple Techo H1
     if len(sh1)>=3:
-        vals=[sh1[i][1] for i in range(3)]; diffs=[abs(vals[i]-vals[j])/max(vals[i],vals[j]) for i,j in [(0,1),(1,2),(0,2)]]
-        if all(d<SIM for d in diffs): patrones.append({"n":"Triple Techo H1","t":"SHORT","f":"MUY_FUERTE","e":-20 if tipo_signal=="LONG" else +15})
+        v1,v2,v3=sh1[0][1],sh1[1][1],sh1[2][1]; d12=abs(v1-v2)/max(v1,v2); d13=abs(v1-v3)/max(v1,v3)
+        if d12<SIM and d13<SIM and price_now<min(v1,v2,v3)*0.999:
+            patrones.append({"n":"Triple Techo H1","t":"SHORT","f":"MUY_FUERTE","e":-25 if tipo_signal=="LONG" else +20})
     # A4 Triple Suelo H1
     if len(sl1)>=3:
-        vals=[sl1[i][1] for i in range(3)]; diffs=[abs(vals[i]-vals[j])/max(vals[i],vals[j]) for i,j in [(0,1),(1,2),(0,2)]]
-        if all(d<SIM for d in diffs): patrones.append({"n":"Triple Suelo H1","t":"LONG","f":"MUY_FUERTE","e":+15 if tipo_signal=="LONG" else -20})
-    # A5 CyH H1
-    if len(sh1)>=3:
-        h1v,h2v,h3v=sh1[2][1],sh1[1][1],sh1[0][1]
-        if h2v>h1v*1.001 and h2v>h3v*1.001 and abs(h1v-h3v)/max(h1v,h3v)<0.008:
-            patrones.append({"n":"CyH H1","t":"SHORT","f":"MUY_FUERTE","e":-18 if tipo_signal=="LONG" else +14})
-    # A6 CyH Invertido H1
-    if len(sl1)>=3:
-        s1v,s2v,s3v=sl1[2][1],sl1[1][1],sl1[0][1]
-        if s2v<s1v*0.999 and s2v<s3v*0.999 and abs(s1v-s3v)/max(s1v,s3v)<0.008:
-            patrones.append({"n":"CyH Inv H1","t":"LONG","f":"MUY_FUERTE","e":+14 if tipo_signal=="LONG" else -18})
-    # A7 Cuña Ascendente H1
-    if len(sh1)>=2 and len(sl1)>=2:
-        if sh1[0][1]-sh1[1][1]>0 and sl1[0][1]-sl1[1][1]>(sh1[0][1]-sh1[1][1])*1.3:
-            patrones.append({"n":"Cuña Asc H1","t":"SHORT","f":"FUERTE","e":-10 if tipo_signal=="LONG" else +8})
-    # A8 Cuña Descendente H1
-    if len(sh1)>=2 and len(sl1)>=2:
-        if sh1[1][1]-sh1[0][1]>0 and sl1[1][1]-sl1[0][1]>0 and sh1[1][1]-sh1[0][1]>(sl1[1][1]-sl1[0][1])*1.3:
-            patrones.append({"n":"Cuña Desc H1","t":"LONG","f":"FUERTE","e":+8 if tipo_signal=="LONG" else -10})
-    # A9 MSB H1
-    if sl1 and price_now<sl1[0][1]*0.998: patrones.append({"n":"MSB Bajista H1","t":"SHORT","f":"MUY_FUERTE","e":-20 if tipo_signal=="LONG" else +15})
-    if sh1 and price_now>sh1[0][1]*1.002: patrones.append({"n":"MSB Alcista H1","t":"LONG","f":"MUY_FUERTE","e":+15 if tipo_signal=="LONG" else -20})
-    # B1-B15 Velas M5
+        v1,v2,v3=sl1[0][1],sl1[1][1],sl1[2][1]; d12=abs(v1-v2)/max(v1,v2); d13=abs(v1-v3)/max(v1,v3)
+        if d12<SIM and d13<SIM and price_now>max(v1,v2,v3)*1.001:
+            patrones.append({"n":"Triple Suelo H1","t":"LONG","f":"MUY_FUERTE","e":+20 if tipo_signal=="LONG" else -25})
+    # B1 Martillo M5
+    if n5>=1:
+        i=1; bdy=body(i,m5_opens,m5_closes); rg=rng(i,m5_highs,m5_lows); wd=wick_dn(i,m5_lows,m5_opens,m5_closes); wu=wick_up(i,m5_highs,m5_opens,m5_closes)
+        if rg>0 and wd>=2*bdy and wu<0.3*rg and bdy<0.4*rg:
+            patrones.append({"n":"Martillo M5","t":"LONG","f":"FUERTE","e":+10 if tipo_signal=="LONG" else -8})
+    # B2 Estrella Fugaz M5
+    if n5>=1:
+        i=1; bdy=body(i,m5_opens,m5_closes); rg=rng(i,m5_highs,m5_lows); wu=wick_up(i,m5_highs,m5_opens,m5_closes); wd=wick_dn(i,m5_lows,m5_opens,m5_closes)
+        if rg>0 and wu>=2*bdy and wd<0.3*rg and bdy<0.4*rg:
+            patrones.append({"n":"EstrelaFugaz M5","t":"SHORT","f":"FUERTE","e":-8 if tipo_signal=="LONG" else +10})
+    # B3 Engulfing Alcista M5
+    if n5>=2:
+        if is_bear(2,m5_opens,m5_closes) and is_bull(1,m5_opens,m5_closes) and m5_closes[1]>m5_opens[2] and m5_opens[1]<m5_closes[2]:
+            patrones.append({"n":"Engulfing Alc M5","t":"LONG","f":"FUERTE","e":+12 if tipo_signal=="LONG" else -10})
+    # B4 Engulfing Bajista M5
+    if n5>=2:
+        if is_bull(2,m5_opens,m5_closes) and is_bear(1,m5_opens,m5_closes) and m5_opens[1]>m5_closes[2] and m5_closes[1]<m5_opens[2]:
+            patrones.append({"n":"Engulfing Baj M5","t":"SHORT","f":"FUERTE","e":-10 if tipo_signal=="LONG" else +12})
+    # C1 Hammer H1
+    if n1>=1:
+        i=1; bdy=body(i,h1_opens,h1_closes); rg=rng(i,h1_highs,h1_lows); wd=wick_dn(i,h1_lows,h1_opens,h1_closes)
+        if rg>0 and wd>=2*bdy and bdy<0.4*rg:
+            patrones.append({"n":"Hammer H1","t":"LONG","f":"FUERTE","e":+10 if tipo_signal=="LONG" else -8})
+    # C2 Bearish Hammer H1
+    if n1>=1:
+        i=1; bdy=body(i,h1_opens,h1_closes); rg=rng(i,h1_highs,h1_lows); wu=wick_up(i,h1_highs,h1_opens,h1_closes)
+        if rg>0 and wu>=2*bdy and bdy<0.4*rg:
+            patrones.append({"n":"BearHammer H1","t":"SHORT","f":"FUERTE","e":-8 if tipo_signal=="LONG" else +10})
+    # D1 FVG M5 (imbalance)
     if n5>=3:
-        c0,c1,c2=0,1,2; rg0=rng(c0,m5_highs,m5_lows); bd0=body(c0,m5_opens,m5_closes)
-        wu0=wick_up(c0,m5_highs,m5_opens,m5_closes); wd0=wick_dn(c0,m5_lows,m5_opens,m5_closes)
-        if is_bull(c1,m5_opens,m5_closes) and is_bear(c0,m5_opens,m5_closes) and m5_opens[c0]>=m5_closes[c1] and m5_closes[c0]<=m5_opens[c1]:
-            patrones.append({"n":"Bearish Engulfing","t":"SHORT","f":"FUERTE","e":-8 if tipo_signal=="LONG" else +6})
-        if is_bear(c1,m5_opens,m5_closes) and is_bull(c0,m5_opens,m5_closes) and m5_opens[c0]<=m5_closes[c1] and m5_closes[c0]>=m5_opens[c1]:
-            patrones.append({"n":"Bullish Engulfing","t":"LONG","f":"FUERTE","e":+6 if tipo_signal=="LONG" else -8})
-        if rg0>3 and wu0>0.6*rg0 and bd0<0.3*rg0 and wd0<0.1*rg0:
-            patrones.append({"n":"Shooting Star","t":"SHORT","f":"MODERADA","e":-6 if tipo_signal=="LONG" else +5})
-        if rg0>3 and wd0>0.6*rg0 and bd0<0.3*rg0 and wu0<0.1*rg0:
-            patrones.append({"n":"Hammer","t":"LONG","f":"MODERADA","e":+5 if tipo_signal=="LONG" else -6})
-        if rg0>4:
-            if wu0>0.7*rg0 and wd0<0.15*rg0: patrones.append({"n":"Pin Bar Baj","t":"SHORT","f":"FUERTE","e":-8 if tipo_signal=="LONG" else +7})
-            elif wd0>0.7*rg0 and wu0<0.15*rg0: patrones.append({"n":"Pin Bar Alc","t":"LONG","f":"FUERTE","e":+7 if tipo_signal=="LONG" else -8})
-        if is_bull(c2,m5_opens,m5_closes) and body(c1,m5_opens,m5_closes)<0.3*body(c2,m5_opens,m5_closes) and is_bear(c0,m5_opens,m5_closes) and body(c0,m5_opens,m5_closes)>0.5*body(c2,m5_opens,m5_closes):
-            patrones.append({"n":"Evening Star","t":"SHORT","f":"FUERTE","e":-10 if tipo_signal=="LONG" else +8})
-        if is_bear(c2,m5_opens,m5_closes) and body(c1,m5_opens,m5_closes)<0.3*body(c2,m5_opens,m5_closes) and is_bull(c0,m5_opens,m5_closes) and body(c0,m5_opens,m5_closes)>0.5*body(c2,m5_opens,m5_closes):
-            patrones.append({"n":"Morning Star","t":"LONG","f":"FUERTE","e":+8 if tipo_signal=="LONG" else -10})
-        if all(is_bear(i,m5_opens,m5_closes) for i in [c0,c1,c2]) and m5_closes[c0]<m5_closes[c1]<m5_closes[c2] and all(body(i,m5_opens,m5_closes)>3 for i in [c0,c1,c2]):
-            patrones.append({"n":"3 Black Crows","t":"SHORT","f":"MUY_FUERTE","e":-12 if tipo_signal=="LONG" else +10})
-        if all(is_bull(i,m5_opens,m5_closes) for i in [c0,c1,c2]) and m5_closes[c0]>m5_closes[c1]>m5_closes[c2] and all(body(i,m5_opens,m5_closes)>3 for i in [c0,c1,c2]):
-            patrones.append({"n":"3 White Soldiers","t":"LONG","f":"MUY_FUERTE","e":+10 if tipo_signal=="LONG" else -12})
-        if rg0>3 and wu0>0.8*rg0 and bd0<0.05*rg0: patrones.append({"n":"Gravestone Doji","t":"SHORT","f":"FUERTE","e":-8 if tipo_signal=="LONG" else +6})
-        if rg0>3 and wd0>0.8*rg0 and bd0<0.05*rg0: patrones.append({"n":"Dragonfly Doji","t":"LONG","f":"FUERTE","e":+6 if tipo_signal=="LONG" else -8})
-        if is_bull(c1,m5_opens,m5_closes) and is_bear(c0,m5_opens,m5_closes) and m5_opens[c0]<m5_closes[c1] and m5_closes[c0]>m5_opens[c1]:
-            patrones.append({"n":"Bearish Harami","t":"SHORT","f":"MODERADA","e":-5 if tipo_signal=="LONG" else +4})
-        if abs(m5_highs[c0]-m5_highs[c1])<0.5 and is_bull(c1,m5_opens,m5_closes) and is_bear(c0,m5_opens,m5_closes):
-            patrones.append({"n":"Tweezer Top","t":"SHORT","f":"FUERTE","e":-8 if tipo_signal=="LONG" else +6})
-        if abs(m5_lows[c0]-m5_lows[c1])<0.5 and is_bear(c1,m5_opens,m5_closes) and is_bull(c0,m5_opens,m5_closes):
-            patrones.append({"n":"Tweezer Bottom","t":"LONG","f":"FUERTE","e":+6 if tipo_signal=="LONG" else -8})
-        if m5_highs[c0]>m5_highs[c1] and m5_lows[c0]<m5_lows[c1]:
-            if is_bear(c0,m5_opens,m5_closes): patrones.append({"n":"Outside Bar Baj","t":"SHORT","f":"FUERTE","e":-7 if tipo_signal=="LONG" else +6})
-            else: patrones.append({"n":"Outside Bar Alc","t":"LONG","f":"FUERTE","e":+6 if tipo_signal=="LONG" else -7})
-    # C1-C4 ICT/SMC M5
-    sh5=swing_highs_crono(m5_highs,min(n5-1,15)); sl5=swing_lows_crono(m5_lows,min(n5-1,15))
-    if len(sh5)>=2:
-        for i in range(len(sh5)-1):
-            hi,hj=sh5[i][1],sh5[i+1][1]
-            if abs(hi-hj)/max(hi,hj)<0.0008:
-                if price_now>hj*1.001: patrones.append({"n":"EQH barreados","t":"SHORT","f":"MUY_FUERTE","e":-15 if tipo_signal=="LONG" else +12})
-                elif price_now<hj*0.998: patrones.append({"n":"EQH BSL pendiente","t":"CUIDADO","f":"FUERTE","e":-8 if tipo_signal=="LONG" else 0})
-                break
-    if len(sl5)>=2:
-        for i in range(len(sl5)-1):
-            li,lj=sl5[i][1],sl5[i+1][1]
-            if abs(li-lj)/max(li,lj)<0.0008:
-                if price_now<lj*0.999: patrones.append({"n":"EQL barreados","t":"LONG","f":"MUY_FUERTE","e":+12 if tipo_signal=="LONG" else -15})
-                elif price_now>lj*1.002: patrones.append({"n":"EQL SSL pendiente","t":"CUIDADO","f":"FUERTE","e":-8 if tipo_signal=="SHORT" else 0})
-                break
+        for i in range(1,min(n5-1,8)):
+            if m5_lows[i-1]>m5_highs[i+1]: patrones.append({"n":"FVG Baj M5","t":"SHORT","f":"MODERADA","e":-5 if tipo_signal=="LONG" else +5})
+            if m5_highs[i-1]<m5_lows[i+1]: patrones.append({"n":"FVG Alc M5","t":"LONG","f":"MODERADA","e":+5 if tipo_signal=="LONG" else -5})
+    # E1 Momentum Alcista M5
+    if n5>=5:
+        bulls=sum(1 for i in range(1,6) if m5_closes[i]>m5_opens[i]); bears=sum(1 for i in range(1,6) if m5_closes[i]<m5_opens[i])
+        if bulls>=4: patrones.append({"n":"Mom Alc M5","t":"LONG","f":"MODERADA","e":+8 if tipo_signal=="LONG" else -6})
+        if bears>=4: patrones.append({"n":"Mom Baj M5","t":"SHORT","f":"MODERADA","e":-6 if tipo_signal=="LONG" else +8})
+    # F1 AMD
     if n5>=10:
-        rh=max(m5_highs[:10]); rl=min(m5_lows[:10]); rr=rh-rl
+        rh=max(m5_highs[1:11]); rl=min(m5_lows[1:11]); rr=rh-rl
         if rr>10:
             ih=m5_highs[:10].index(rh); il=m5_lows[:10].index(rl)
             if 2<ih<8 and m5_closes[0]<rh-0.5*rr: patrones.append({"n":"AMD Baj","t":"SHORT","f":"FUERTE","e":-10 if tipo_signal=="LONG" else +8})
@@ -300,44 +305,65 @@ best_score = -999
 for z in active_zones:
     zh = z['zh']; zl = z['zl']; zone_size = zh - zl
     tipo = z.get('tipo', 'SHORT' if price_now > (zh+zl)/2 else 'LONG')
-    
+
+    # v14.3: detectar Judas Sweep bajo zona (específico para LONG)
+    judas_bajo_zona, pips_bajo = detectar_judas_bajo_zona(m5_lows, m5_closes, zl) if tipo=='LONG' else (False, 0)
+    judas_sobre_zona, pips_sobre = False, 0  # para SHORT (futuro)
+
     patrones, score_pat, patron_bloquea = detectar_patrones(
         m5_opens, m5_highs, m5_lows, m5_closes, h1_highs, h1_lows, price_now, tipo)
     pat_line = fmt_pat(patrones)
-    
+
     score = 0
     dist_pct = min(abs(price_now-zh)/zh, abs(price_now-zl)/zl)
     if zl<=price_now<=zh: score+=35
     elif dist_pct<=0.003: score+=20
     elif dist_pct<=0.015: score+=10
+    elif dist_pct<=0.020 and eql_detectado: score+=8  # v14.3: zona expandida a 2% con EQL
+
     # v14.2: +20 si H1 alineado con zona, +10 adicional si semanal también alineado
     if (tipo=='LONG' and sesgo_h1=='ALCISTA') or (tipo=='SHORT' and sesgo_h1=='BAJISTA'): score+=20
     if (tipo=='LONG' and sesgo_semanal=='ALCISTA') or (tipo=='SHORT' and sesgo_semanal=='BAJISTA'): score+=10
+
     choch = choch_short_fresco if tipo=='SHORT' else choch_long_fresco
     velas = velas_s if tipo=='SHORT' else velas_l
     estr = estr_s if tipo=='SHORT' else estr_l
     if choch: score+=30
     elif (tipo=='SHORT' and choch_short and velas_s<=FRESHNESS_LIMIT) or (tipo=='LONG' and choch_long and velas_l<=FRESHNESS_LIMIT): score+=15
+
     score+=kz_pts; score+=judas_pts; score+=score_pat
-    
+
+    # v14.3: BONUS EQL + Compresión + Judas Sweep extendido
+    eql_bonus = 0
+    eql_flags = []
+    if eql_detectado:
+        eql_bonus += 15
+        eql_flags.append(f"EQL×{eql_toques}")
+    if compresion_detectada:
+        eql_bonus += 10
+        eql_flags.append(f"COMP{rango_prom_m5}p")
+    if judas_bajo_zona and tipo == 'LONG':
+        eql_bonus += 10  # extra sobre los +20 del Judas general
+        eql_flags.append(f"JudasBajo{pips_bajo:.0f}p")
+    # Cap bonus EQL a +30 para no distorsionar el sistema
+    eql_bonus = min(eql_bonus, 30)
+    score += eql_bonus
+
     # v14.2: Jerarquía correcta — semanal > H1
-    # Contra tendencia = zona opuesta al SEMANAL (no al H1)
-    # H1 bajista con semanal alcista = corrección = NO penaliza threshold
     contra_semanal = (sesgo_semanal != 'AMBIGUO') and (
         (tipo=='LONG'  and sesgo_semanal=='BAJISTA') or
         (tipo=='SHORT' and sesgo_semanal=='ALCISTA')
     )
-    # H1 alineado con zona pero contra semanal = penalización leve
     h1_alineado_zona = (tipo=='LONG' and sesgo_h1=='ALCISTA') or (tipo=='SHORT' and sesgo_h1=='BAJISTA')
     if sesgo_semanal == 'AMBIGUO':
-        score_entrar_min = 80   # Sin sesgo macro definido → cauteloso
+        score_entrar_min = 80
     elif contra_semanal and not h1_alineado_zona:
-        score_entrar_min = 85   # Zona contra semanal Y H1 también contra → muy difícil
+        score_entrar_min = 85
     elif contra_semanal:
-        score_entrar_min = 75   # Zona contra semanal pero H1 alineado → normal
+        score_entrar_min = 75
     else:
-        score_entrar_min = 65   # Con tendencia semanal (H1 alineado o corrección) → fácil
-    
+        score_entrar_min = 65
+
     if zone_size<=15: entrada=zh if tipo=='SHORT' else zl; sl_calc=zh+8 if tipo=='SHORT' else zl-8
     elif zone_size<=35:
         ote=zh-0.705*zone_size if tipo=='SHORT' else zl+0.295*zone_size; entrada=ote; sl_calc=zh+8 if tipo=='SHORT' else zl-8
@@ -345,19 +371,17 @@ for z in active_zones:
     riesgo=abs(entrada-sl_calc); t1=entrada-riesgo if tipo=='SHORT' else entrada+riesgo
     rr=abs(t1-entrada)/max(riesgo,0.01); rr_ok=rr>=1.8
     lotes=round(10/max(riesgo*100,1),3)
-    
-    # v14.2: CHoCH es BONUS (+30 pts), no requisito para ENTRAR
-    # Sin CHoCH fresco se requiere score más alto según jerarquía semanal
+
     if sesgo_semanal == 'AMBIGUO':
         score_entrar_sin_choch = 90
     elif contra_semanal and not h1_alineado_zona:
-        score_entrar_sin_choch = 95   # Contra todo → casi imposible sin CHoCH
+        score_entrar_sin_choch = 95
     elif contra_semanal:
         score_entrar_sin_choch = 85
     else:
-        score_entrar_sin_choch = 75   # Con tendencia semanal → puede entrar sin CHoCH si score alto
+        score_entrar_sin_choch = 75
     puede_entrar = score>=score_entrar_min and rr_ok and not red_hard and not patron_bloquea and (choch or score>=score_entrar_sin_choch)
-    
+
     if score > best_score:
         best_score = score
         best_signal = {
@@ -369,11 +393,14 @@ for z in active_zones:
             'pat_line':pat_line,'puede_entrar':puede_entrar,
             'patron_bloquea':patron_bloquea,
             'score_entrar_sin_choch':score_entrar_sin_choch,
-            'contra_semanal':contra_semanal,'h1_alineado_zona':h1_alineado_zona
+            'contra_semanal':contra_semanal,'h1_alineado_zona':h1_alineado_zona,
+            # v14.3 nuevos campos
+            'eql_detectado':eql_detectado,'eql_toques':eql_toques,'eql_nivel':eql_nivel,
+            'compresion_detectada':compresion_detectada,'rango_prom_m5':rango_prom_m5,
+            'judas_bajo_zona':judas_bajo_zona,'eql_flags':eql_flags,'eql_bonus':eql_bonus
         }
 
 # ── PASO 11: OUTPUT PARA EL TRIGGER ──────────────────────────────
-# Construir push si hay señal
 push_needed = False
 push_title = ""
 push_message = ""
@@ -390,21 +417,22 @@ if best_signal:
     judas_str = " 🃏Judas" if judas else ""
     warn_str = f" {warn_msg}" if warn_msg else ""
     red_str = " 🚫HARD_BLOCK" if red_hard else ""
+    # v14.3: añadir EQL y compresión en push
+    eql_flags = s.get('eql_flags', [])
+    eql_str = " 📐"+" ".join(eql_flags) if eql_flags else ""
 
     if puede:
-        # ENTRAR
         tipo_emoji = "🔴 SHORT" if t=="SHORT" else "🟢 LONG"
         push_needed = True
         push_title = f"⚡ {tipo_emoji} XAUUSD — ENTRAR"
         push_message = (
-            f"{hora_col} COL | Score {score}/{score_min}{judas_str}{warn_str}\n"
+            f"{hora_col} COL | Score {score}/{score_min}{judas_str}{eql_str}{warn_str}\n"
             f"Zona: {zl:.0f}–{zh:.0f} | Sesgo H1: {sesgo_h1}\n"
             f"Entrada: {entrada:.2f} | SL: {s['sl_calc']:.2f} | T1: {t1:.2f}\n"
             f"RR: {rr:.1f}x | Lotes: {lotes} | KZ: {kz_name}{kz_emoji}\n"
             f"{pat}"
         )
     elif score >= 50 and not red_hard:
-        # ZONA_ALCANZADA
         push_needed = True
         tipo_emoji = "🔴" if t=="SHORT" else "🟢"
         razon = []
@@ -416,7 +444,7 @@ if best_signal:
         razon_str = " | ".join(razon) if razon else "Esperar confirmación"
         push_title = f"👀 {tipo_emoji} ZONA_ALCANZADA {t} — Monitorear"
         push_message = (
-            f"{hora_col} COL | Score {score}{judas_str}{warn_str}\n"
+            f"{hora_col} COL | Score {score}{judas_str}{eql_str}{warn_str}\n"
             f"Zona: {zl:.0f}–{zh:.0f} | Precio: {price_now:.2f}\n"
             f"Esperando: {razon_str}\n"
             f"KZ: {kz_name}{kz_emoji} | H1: {sesgo_h1} | Semanal: {sesgo_semanal}\n"
@@ -443,6 +471,4 @@ result = {
 with open('/tmp/monitor_result.json', 'w') as f:
     json.dump(result, f)
 
-# Output limpio para el trigger (solo el JSON)
 print(json.dumps(result))
-
