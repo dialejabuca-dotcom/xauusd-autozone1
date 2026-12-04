@@ -1,9 +1,11 @@
 #!/usr/bin/env python3
-"""MONITOR XAUUSD v15.0 — ejecutado desde GitHub por scheduled tasks
-   CAMBIOS v15.0:
-   - PDH/PDL score: zonas ya tienen pdh/pdl, ahora se usa en el score
-   - H4 sesgo: fetch 4h para confirmar dirección macro
-   - Asian range: si precio rompe asian_high/asian_low en KZ = confluencia extra
+"""MONITOR XAUUSD v17.0 — ejecutado desde GitHub por scheduled tasks
+   CAMBIOS v17.0 (aprendizaje Move B + Move C):
+   1. PREMIUM/DISCOUNT penalización: LONG en PREMIUM con H1 BAJISTA -15pts
+      Simétrico: SHORT en DISCOUNT con H1 ALCISTA -15pts
+   2. OVERLAP detector: SHORT+LONG activas en mismo precio → flag 🔀 + threshold +10
+   3. Acumulación por tiempo: >12v rango<10pip=ACUM1h(+8) >24v=ACUM2h(+12) — SHORT y LONG
+   4. Aviso temprano noticias: HARD_BLOCK en próximos 90min → push ⏰NFP/CPI/FOMCenXmin
 """
 import json, subprocess, base64, sys
 import os
@@ -133,7 +135,29 @@ def detectar_judas_bajo_zona(lows, closes, zl, ventana=25):
     return fue_bajo and revirtio, round(zl - min_low_reciente, 1) if fue_bajo else 0
 
 eql_detectado, eql_toques, eql_nivel = detectar_eql(m5_lows)
+# v17.0: EQL simétrico — detectar Equal Highs también (acumulación de stops arriba)
+eqh_detectado, eqh_toques, eqh_nivel = detectar_eql([-h for h in m5_highs])
+eqh_nivel = -eqh_nivel if eqh_detectado else 0
+
 compresion_detectada, rango_prom_m5 = detectar_compresion(m5_highs, m5_lows)
+
+# v17.0: ACUMULACIÓN POR TIEMPO — contar velas consecutivas con rango < 10 pips
+def detectar_acumulacion(highs, lows, umbral_pips=10.0):
+    """Mide cuántas velas consecutivas están en compresión — cuanto más larga, más cargada"""
+    count = 0
+    for i in range(1, len(highs)):
+        if (highs[i] - lows[i]) <= umbral_pips:
+            count += 1
+        else:
+            break  # solo velas CONSECUTIVAS desde la más reciente
+    if count >= 24: return count, 'ACUM2h', 12
+    elif count >= 12: return count, 'ACUM1h', 8
+    else: return count, '', 0
+
+acum_velas, acum_label, acum_pts = detectar_acumulacion(m5_highs, m5_lows)
+
+# v17.0: zona_precio desde zones.json (PREMIUM / DISCOUNT / NEUTRO)
+zona_precio = zones.get('zona_precio', 'NEUTRO')
 
 active_zones = []
 for z in zones.get('zones', zones if isinstance(zones, list) else []):
@@ -342,7 +366,7 @@ except:
 
 HARD_BLOCK=['NFP','CPI','FOMC']
 WARNING_CATS=['PPI','GDP','ISM_MANUFACTURERO','ISM_SERVICIOS','JOLTS','ADP','RETAIL_SALES']
-red_hard = False; warnings = []
+red_hard = False; warnings = []; aviso_temprano = []
 for ev in eventos:
     try:
         ev_dt = datetime.fromisoformat(f"{ev['date']}T{ev['time']}:00+00:00")
@@ -350,18 +374,42 @@ for ev in eventos:
         if -30 <= diff_min <= 120:
             if ev['category'] in HARD_BLOCK: red_hard = True
             elif ev['category'] in WARNING_CATS: warnings.append(ev['category'])
+        # v17.0: aviso temprano — HARD_BLOCK en próximos 90 min (fuera de ventana de bloqueo)
+        elif 120 < diff_min <= 90*60/60:  # entre 2h y 90min adelante
+            pass  # solo queremos 90min
+        if 30 < diff_min <= 90 and ev['category'] in HARD_BLOCK:
+            aviso_temprano.append(f"⏰{ev['category']}en{int(diff_min)}min")
     except: pass
 warn_msg = "⚠️ "+",".join(set(warnings)) if warnings else ""
+aviso_msg = " ".join(aviso_temprano) if aviso_temprano else ""
 
 # ── PASO 10: SCORE Y DECISIÓN ────────────────────────────────────
 best_signal = None
 best_score = -999
 
+# v17.0: OVERLAP detector — precio dentro de zonas SHORT y LONG simultáneamente
+tipos_en_precio = set()
+for z in active_zones:
+    zh = float(z.get('zh', 0)); zl = float(z.get('zl', 0))
+    if zl <= price_now <= zh:
+        tipos_en_precio.add(z.get('tipo', 'SHORT' if price_now > (zh+zl)/2 else 'LONG'))
+overlap_activo = 'SHORT' in tipos_en_precio and 'LONG' in tipos_en_precio
+
 for z in active_zones:
     zh = z['zh']; zl = z['zl']; zone_size = zh - zl
     tipo = z.get('tipo', 'SHORT' if price_now > (zh+zl)/2 else 'LONG')
 
-    judas_bajo_zona, pips_bajo = detectar_judas_bajo_zona(m5_lows, m5_closes, zl) if tipo=='LONG' else (False, 0)
+    # v17.0: Judas simétrico — SHORT también detecta barrida arriba de zona
+    if tipo == 'LONG':
+        judas_bajo_zona, pips_bajo = detectar_judas_bajo_zona(m5_lows, m5_closes, zl)
+        judas_sobre_zona = False; pips_sobre = 0
+    else:
+        judas_bajo_zona = False; pips_bajo = 0
+        # SHORT: precio fue arriba de zh y volvió = barrida de BSL (Buy Side Liquidity)
+        max_high_reciente = max(m5_highs[1:25]) if len(m5_highs) >= 25 else max(m5_highs[1:])
+        precio_actual_close = m5_closes[0]
+        judas_sobre_zona = max_high_reciente > zh and precio_actual_close < zh * 1.0015
+        pips_sobre = round(max_high_reciente - zh, 1) if judas_sobre_zona else 0
 
     patrones, score_pat, patron_bloquea = detectar_patrones(
         m5_opens, m5_highs, m5_lows, m5_closes, h1_highs, h1_lows, price_now, tipo)
@@ -374,15 +422,32 @@ for z in active_zones:
     elif dist_pct<=0.015: score+=10
     elif dist_pct<=0.020 and eql_detectado: score+=8
 
-    # Sesgo H1 + semanal (como antes)
+    # Sesgo H1 + semanal
     if (tipo=='LONG' and sesgo_h1=='ALCISTA') or (tipo=='SHORT' and sesgo_h1=='BAJISTA'): score+=20
     if (tipo=='LONG' and sesgo_semanal=='ALCISTA') or (tipo=='SHORT' and sesgo_semanal=='BAJISTA'): score+=10
 
-    # v15.0: H4 sesgo — +15 si alineado, -10 si contra (lee mercado, no bloquea)
+    # v15.0: H4 sesgo — +15 si alineado, -10 si contra
     h4_alineado = (tipo=='LONG' and sesgo_h4=='ALCISTA') or (tipo=='SHORT' and sesgo_h4=='BAJISTA')
     h4_contra   = (tipo=='LONG' and sesgo_h4=='BAJISTA') or (tipo=='SHORT' and sesgo_h4=='ALCISTA')
     if h4_alineado:   score += 15
-    elif h4_contra:   score -= 10  # señal más débil, pero no bloqueador
+    elif h4_contra:   score -= 10
+
+    # v17.0: PREMIUM/DISCOUNT penalización — Move B aprendizaje
+    # LONG en zona PREMIUM (precio arriba del 50% del rango diario) con H1 BAJISTA = zona de distribución
+    # SHORT en zona DISCOUNT con H1 ALCISTA = zona de acumulación — ambos contra el flujo institucional
+    premium_disc_pen = 0
+    if tipo == 'LONG' and zona_precio == 'PREMIUM' and sesgo_h1 == 'BAJISTA':
+        premium_disc_pen = -15
+        score += premium_disc_pen
+    elif tipo == 'SHORT' and zona_precio == 'DISCOUNT' and sesgo_h1 == 'ALCISTA':
+        premium_disc_pen = -15
+        score += premium_disc_pen
+
+    # v17.0: OVERLAP — penalización cuando hay zonas contradictorias en el mismo precio
+    overlap_pen = 0
+    if overlap_activo:
+        overlap_pen = -10
+        score += overlap_pen
 
     # CHoCH scoring gradual — el MEJOR disponible en este run
     choch = choch_short_fresco if tipo=='SHORT' else choch_long_fresco
@@ -435,25 +500,41 @@ for z in active_zones:
             asian_break_msg = "🌙AsiaLow"
     score += asian_pts
 
-    # v14.3: BONUS EQL + Compresión + Judas Sweep extendido
+    # v14.3+v17.0: BONUS EQL/EQH + Compresión + Judas Sweep + Acumulación por tiempo
     eql_bonus = 0
     eql_flags = []
-    if eql_detectado:
+    # EQL (Equal Lows) → LONG setup | EQH (Equal Highs) → SHORT setup — simétrico
+    if eql_detectado and tipo == 'LONG':
         eql_bonus += 15
         eql_flags.append(f"EQL×{eql_toques}")
+    if eqh_detectado and tipo == 'SHORT':
+        eql_bonus += 15
+        eql_flags.append(f"EQH×{eqh_toques}")
     if compresion_detectada:
         eql_bonus += 10
         eql_flags.append(f"COMP{rango_prom_m5}p")
+    # Judas LONG: barrida bajo zona y recuperó
     if judas_bajo_zona and tipo == 'LONG':
         eql_bonus += 10
         eql_flags.append(f"JudasBajo{pips_bajo:.0f}p")
+    # Judas SHORT (simétrico v17.0): barrida sobre zona y rechazó
+    if judas_sobre_zona and tipo == 'SHORT':
+        eql_bonus += 10
+        eql_flags.append(f"JudasSobre{pips_sobre:.0f}p")
+    # v17.0: Acumulación por tiempo — Move C aprendizaje
+    # Aplica LONG (acumulación debajo) y SHORT (distribución arriba)
+    if acum_label:
+        eql_bonus += acum_pts
+        eql_flags.append(f"⏱{acum_label}")
     if asian_break_msg:
         eql_flags.append(asian_break_msg)
     if pdh_pts > 0:
         eql_flags.append(f"PDH{pdh:.0f}")
     if pdl_pts > 0:
         eql_flags.append(f"PDL{pdl:.0f}")
-    eql_bonus = min(eql_bonus, 30)
+    if overlap_activo:
+        eql_flags.append("🔀OVERLAP")
+    eql_bonus = min(eql_bonus, 35)  # cap levemente más alto por nuevos bonuses
     score += eql_bonus
 
     # Thresholds por jerarquía semanal (v14.2+) + H4 (v15.0)
@@ -473,6 +554,9 @@ for z in active_zones:
     # v15.0: H4 contra semanal sube threshold +5 (lee mejor el contexto)
     if h4_contra and not contra_semanal:
         score_entrar_min += 5
+    # v17.0: OVERLAP sube threshold — zonas contradictorias = menor confianza
+    if overlap_activo:
+        score_entrar_min += 10
 
     # Entrada y SL — precio actual como entrada cuando ya está en movimiento
     if zone_size<=15: entrada=zh if tipo=='SHORT' else zl; sl_calc=zh+8 if tipo=='SHORT' else zl-8
@@ -530,7 +614,12 @@ for z in active_zones:
             # v15.0
             'sesgo_h4':sesgo_h4,'h4_alineado':h4_alineado,'h4_contra':h4_contra,
             'pdh':pdh,'pdl':pdl,'pdh_pts':pdh_pts,'pdl_pts':pdl_pts,
-            'asian_high':asian_high,'asian_low':asian_low,'asian_pts':asian_pts,'asian_break_msg':asian_break_msg
+            'asian_high':asian_high,'asian_low':asian_low,'asian_pts':asian_pts,'asian_break_msg':asian_break_msg,
+            # v17.0
+            'premium_disc_pen':premium_disc_pen,'overlap_pen':overlap_pen,'overlap_activo':overlap_activo,
+            'acum_label':acum_label,'acum_velas':acum_velas,
+            'eqh_detectado':eqh_detectado,'eqh_toques':eqh_toques,'eqh_nivel':eqh_nivel,
+            'judas_sobre_zona':judas_sobre_zona,'pips_sobre':pips_sobre,'zona_precio':zona_precio
         }
 
 # ── PASO 11: OUTPUT PARA EL TRIGGER ──────────────────────────────
@@ -561,12 +650,14 @@ if best_signal:
     elif s.get('choch_presente'):   choch_str = f"CHoCH⬜{_velas}v"
     else:                           choch_str = "CHoCH❌"
 
+    # v17.0: aviso temprano noticias
+    aviso_str = f" {aviso_msg}" if aviso_msg else ""
     if puede:
         tipo_emoji = "🔴 SHORT" if t=="SHORT" else "🟢 LONG"
         push_needed = True
         push_title = f"⚡ {tipo_emoji} XAUUSD — ENTRAR"
         push_message = (
-            f"{hora_col} COL | Score {score}/{score_min} | {choch_str}{judas_str}{eql_str}{warn_str}\n"
+            f"{hora_col} COL | Score {score}/{score_min} | {choch_str}{judas_str}{eql_str}{warn_str}{aviso_str}\n"
             f"Zona: {zl:.0f}–{zh:.0f} | H1:{sesgo_h1}{h4_str} | Sem:{sesgo_semanal}\n"
             f"Entrada: {entrada:.2f} | SL: {s['sl_calc']:.2f} | T1: {t1:.2f}\n"
             f"RR: {rr:.1f}x | Lotes: {lotes} | KZ: {kz_name}{kz_emoji}\n"
@@ -585,7 +676,7 @@ if best_signal:
         razon_str = " | ".join(razon) if razon else "Esperar confirmación"
         push_title = f"👀 {tipo_emoji} ZONA_ALCANZADA {t} — Monitorear"
         push_message = (
-            f"{hora_col} COL | Score {score} | {choch_str}{judas_str}{eql_str}{warn_str}\n"
+            f"{hora_col} COL | Score {score} | {choch_str}{judas_str}{eql_str}{warn_str}{aviso_str}\n"
             f"Zona: {zl:.0f}–{zh:.0f} | Precio: {price_now:.2f}\n"
             f"Esperando: {razon_str}\n"
             f"KZ: {kz_name}{kz_emoji} | H1:{sesgo_h1}{h4_str} | Sem:{sesgo_semanal}\n"
