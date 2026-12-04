@@ -474,22 +474,37 @@ for z in active_zones:
     if h4_contra and not contra_semanal:
         score_entrar_min += 5
 
+    # Entrada y SL — precio actual como entrada cuando ya está en movimiento
     if zone_size<=15: entrada=zh if tipo=='SHORT' else zl; sl_calc=zh+8 if tipo=='SHORT' else zl-8
     elif zone_size<=35:
-        ote=zh-0.705*zone_size if tipo=='SHORT' else zl+0.295*zone_size; entrada=ote; sl_calc=zh+8 if tipo=='SHORT' else zl-8
-    else: entrada=price_now; sl_calc=zh+10 if tipo=='SHORT' else zl-10
+        ote=zh-0.705*zone_size if tipo=='SHORT' else zl+0.295*zone_size
+        # v16.0: si precio ya pasó el OTE, entrar al precio actual (no esperar retest)
+        entrada = min(price_now, ote) if tipo=='SHORT' else max(price_now, ote)
+        sl_calc=zh+8 if tipo=='SHORT' else zl-8
+    else:
+        entrada=price_now; sl_calc=zh+10 if tipo=='SHORT' else zl-10
     riesgo=abs(entrada-sl_calc); t1=entrada-riesgo if tipo=='SHORT' else entrada+riesgo
-    rr=abs(t1-entrada)/max(riesgo,0.01); rr_ok=rr>=1.8
+    rr=abs(t1-entrada)/max(riesgo,0.01)
+    # v16.0: RR mínimo reducido a 1.5 — no perder el trade por cálculo de entrada
+    # Si hay EQL+compresión (setup institucional confirmado) RR mínimo = 1.3
+    rr_min = 1.3 if (eql_detectado and compresion_detectada) else 1.5
+    rr_ok=rr>=rr_min
     lotes=round(10/max(riesgo*100,1),3)
 
+    # Threshold sin CHoCH — EQL+compresión SON la confirmación institucional
+    # No necesitan CHoCH encima si el setup ya está completo
     if sesgo_semanal == 'AMBIGUO':
         score_entrar_sin_choch = 90
     elif contra_semanal and not h1_alineado_zona:
         score_entrar_sin_choch = 95
     elif contra_semanal:
         score_entrar_sin_choch = 85
+    elif eql_detectado and compresion_detectada:
+        # EQL + compresión = confirmación institucional — threshold sin CHoCH más bajo
+        score_entrar_sin_choch = 65
     else:
         score_entrar_sin_choch = 75
+
     # ENTRAR: CHoCH fresco o confirmado (≤12v) cuenta como CHoCH válido para entrada
     # CHoCH presente (≤24v) solo cuenta si score es muy alto (sin_choch_min)
     choch_valido_entrada = choch or choch_confirmado
