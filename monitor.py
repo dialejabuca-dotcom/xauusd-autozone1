@@ -327,7 +327,10 @@ for z in active_zones:
     rr=abs(t1-entrada)/max(riesgo,0.01); rr_ok=rr>=1.8
     lotes=round(10/max(riesgo*100,1),3)
     
-    puede_entrar = choch and score>=score_entrar_min and rr_ok and not red_hard and not patron_bloquea
+    # v14.1: CHoCH es BONUS (+30 pts), no requisito para ENTRAR
+    # Con score alto (≥75 con sesgo, ≥85 contra sesgo) se puede entrar sin CHoCH fresco
+    score_entrar_sin_choch = 85 if contra_h1 else 75
+    puede_entrar = score>=score_entrar_min and rr_ok and not red_hard and not patron_bloquea and (choch or score>=score_entrar_sin_choch)
     
     if score > best_score:
         best_score = score
@@ -377,7 +380,8 @@ if best_signal:
         push_needed = True
         tipo_emoji = "🔴" if t=="SHORT" else "🟢"
         razon = []
-        if not s['choch']: razon.append(f"CHoCH {'fresco' if t=='SHORT' and choch_short else 'pendiente'}")
+        _sin_choch_min = 85 if (t=='LONG' and sesgo_h1=='BAJISTA') or (t=='SHORT' and sesgo_h1=='ALCISTA') else 75
+        if not s['choch'] and score < _sin_choch_min: razon.append(f"CHoCH pendiente (o Score≥{_sin_choch_min})")
         if not rr >= 1.8: razon.append(f"RR {rr:.1f}x<1.8")
         if score < score_min: razon.append(f"Score {score}<{score_min}")
         if s['patron_bloquea']: razon.append("Patrón bloquea")
@@ -413,3 +417,4 @@ with open('/tmp/monitor_result.json', 'w') as f:
 
 # Output limpio para el trigger (solo el JSON)
 print(json.dumps(result))
+
