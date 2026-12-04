@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""MONITOR XAUUSD v14.4b — ejecutado desde GitHub por scheduled tasks"""
+"""MONITOR XAUUSD v14.5 — ejecutado desde GitHub por scheduled tasks"""
 import json, subprocess, base64, sys
 import os
 from datetime import datetime, timezone, timedelta
@@ -42,11 +42,37 @@ if not market_open:
     sys.exit(0)
 
 # ── PASO 2: PRECIO Y VELAS ────────────────────────────────────────
-subprocess.run(f'curl -s "https://api.twelvedata.com/time_series?symbol=XAU%2FUSD&interval=5min&outputsize=40&apikey={TD_KEY}" > /tmp/m5.json', shell=True)
-subprocess.run(f'curl -s "https://api.twelvedata.com/time_series?symbol=XAU%2FUSD&interval=1h&outputsize=30&apikey={TD_KEY}" > /tmp/h1.json', shell=True)
+import time as _time
 
-m5 = json.loads(open('/tmp/m5.json').read())['values']
-h1 = json.loads(open('/tmp/h1.json').read())['values']
+def fetch_td(interval, outputsize, retries=3):
+    """Fetch Twelve Data con reintentos en 429/error. v14.5"""
+    for attempt in range(retries):
+        subprocess.run(
+            f'curl -s "https://api.twelvedata.com/time_series?symbol=XAU%2FUSD&interval={interval}&outputsize={outputsize}&apikey={TD_KEY}" > /tmp/td_{interval}.json',
+            shell=True)
+        d = json.loads(open(f'/tmp/td_{interval}.json').read())
+        if 'values' in d:
+            return d['values']
+        code = d.get('code', 0)
+        msg = d.get('message', '')
+        if code == 429 or 'limit' in msg.lower():
+            wait = 8 * (attempt + 1)  # 8s, 16s, 24s
+            print(f"TD 429 ({interval}) intento {attempt+1}/{retries} — espera {wait}s")
+            _time.sleep(wait)
+        else:
+            # Error no-429: guardar y abortar con push de alerta
+            with open('/tmp/monitor_result.json', 'w') as f:
+                json.dump({'push_needed': False, 'td_error': msg, 'td_code': code}, f)
+            print(f"TD ERROR {code}: {msg}")
+            sys.exit(1)
+    # Agotados reintentos
+    with open('/tmp/monitor_result.json', 'w') as f:
+        json.dump({'push_needed': False, 'td_error': f'429 rate limit tras {retries} intentos'}, f)
+    print(f"TD 429 agotado en {interval} — salida silenciosa")
+    sys.exit(0)  # salida 0 = no crash, el trigger no manda push de alerta
+
+m5 = fetch_td('5min', 40)
+h1 = fetch_td('1h', 30)
 price_now = float(m5[0]['close'])
 m5_opens=[float(v['open']) for v in m5]; m5_highs=[float(v['high']) for v in m5]
 m5_lows=[float(v['low']) for v in m5]; m5_closes=[float(v['close']) for v in m5]
@@ -477,3 +503,4 @@ with open('/tmp/monitor_result.json', 'w') as f:
     json.dump(result, f)
 
 print(json.dumps(result))
+
