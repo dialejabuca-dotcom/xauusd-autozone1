@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""MONITOR XAUUSD v14.3 — ejecutado desde GitHub por scheduled tasks"""
+"""MONITOR XAUUSD v14.4 — ejecutado desde GitHub por scheduled tasks"""
 import json, subprocess, base64, sys
 import os
 from datetime import datetime, timezone, timedelta
@@ -254,7 +254,10 @@ judas = (price_now > rec_max*1.001 and m5_closes[0] < m5_opens[0]) or \
 judas_pts = 20 if judas else 0
 
 # ── PASO 8: CHoCH ────────────────────────────────────────────────
-FRESHNESS_LIMIT=6
+# v14.4: FRESHNESS_LIMIT dinámico = ventana exacta entre runs del mismo tipo (cada 60 min = 12 velas M5)
+# El :02 revisa M5 desde el :02 anterior, el :15 desde el :15 anterior, etc.
+# 60 min / 5 min = 12 velas = máxima antigüedad válida para CHoCH en este sistema
+FRESHNESS_LIMIT = 12  # v14.4: era 6 (30 min) → ahora 12 (60 min = 1 ciclo completo entre runs)
 
 def validar_estructura(tipo, choch_idx):
     inicio=choch_idx; fin=min(choch_idx+8, len(m5_lows)-1)
@@ -265,18 +268,20 @@ def validar_estructura(tipo, choch_idx):
         sh=[m5_highs[i] for i in range(inicio+1,fin) if i+1<len(m5_highs) and m5_highs[i]>m5_highs[i-1] and m5_highs[i]>m5_highs[i+1]]
         return (len(sh)>=2 and sh[0]<sh[1]), "LH" if (len(sh)>=2 and sh[0]<sh[1]) else "NO_LH"
 
+# v14.4: buscar CHoCH en ventana de FRESHNESS_LIMIT velas (= 1 ciclo entre runs = 60 min)
 choch_short=False; velas_s=99; estr_s=False
-for i in range(1,min(len(m5_lows)-1,20)):
+for i in range(1,min(len(m5_lows)-1, FRESHNESS_LIMIT+1)):
     if m5_lows[i]<m5_lows[i-1] and m5_lows[i]<m5_lows[i+1] and price_now<m5_lows[i]*0.9995:
         choch_short=True; velas_s=i; estr_s,_=validar_estructura('SHORT',i); break
 
 choch_long=False; velas_l=99; estr_l=False
-for i in range(1,min(len(m5_highs)-1,20)):
+for i in range(1,min(len(m5_highs)-1, FRESHNESS_LIMIT+1)):
     if m5_highs[i]>m5_highs[i-1] and m5_highs[i]>m5_highs[i+1] and price_now>m5_highs[i]*1.0005:
         choch_long=True; velas_l=i; estr_l,_=validar_estructura('LONG',i); break
 
-choch_short_fresco = choch_short and velas_s<=FRESHNESS_LIMIT and estr_s
-choch_long_fresco  = choch_long  and velas_l<=FRESHNESS_LIMIT and estr_l
+# "fresco" = dentro de la ventana del run actual (siempre true si se detectó, ya que la búsqueda está acotada)
+choch_short_fresco = choch_short and estr_s
+choch_long_fresco  = choch_long  and estr_l
 
 # ── PASO 9: RED FOLDER ───────────────────────────────────────────
 try:
