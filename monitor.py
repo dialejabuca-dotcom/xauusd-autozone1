@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""MONITOR XAUUSD v13.5 — ejecutado desde GitHub por scheduled tasks"""
+"""MONITOR XAUUSD v14.2 — ejecutado desde GitHub por scheduled tasks"""
 import json, subprocess, base64, sys
 import os
 from datetime import datetime, timezone, timedelta
@@ -55,6 +55,8 @@ h1_lows=[float(v['low']) for v in h1]; h1_closes=[float(v['close']) for v in h1]
 
 # ── PASO 3: ZONAS ─────────────────────────────────────────────────
 zones, _ = gh_get('zones.json')
+# v14.2: leer sesgo_semanal desde zones.json
+sesgo_semanal = zones.get('sesgo_semanal', 'AMBIGUO')
 active_zones = []
 for z in zones.get('zones', zones if isinstance(zones, list) else []):
     zh = float(z.get('zh', z.get('high', 0)))
@@ -308,7 +310,9 @@ for z in active_zones:
     if zl<=price_now<=zh: score+=35
     elif dist_pct<=0.003: score+=20
     elif dist_pct<=0.015: score+=10
+    # v14.2: +20 si H1 alineado con zona, +10 adicional si semanal también alineado
     if (tipo=='LONG' and sesgo_h1=='ALCISTA') or (tipo=='SHORT' and sesgo_h1=='BAJISTA'): score+=20
+    if (tipo=='LONG' and sesgo_semanal=='ALCISTA') or (tipo=='SHORT' and sesgo_semanal=='BAJISTA'): score+=10
     choch = choch_short_fresco if tipo=='SHORT' else choch_long_fresco
     velas = velas_s if tipo=='SHORT' else velas_l
     estr = estr_s if tipo=='SHORT' else estr_l
@@ -316,8 +320,23 @@ for z in active_zones:
     elif (tipo=='SHORT' and choch_short and velas_s<=FRESHNESS_LIMIT) or (tipo=='LONG' and choch_long and velas_l<=FRESHNESS_LIMIT): score+=15
     score+=kz_pts; score+=judas_pts; score+=score_pat
     
-    contra_h1 = (tipo=='LONG' and sesgo_h1=='BAJISTA') or (tipo=='SHORT' and sesgo_h1=='ALCISTA')
-    score_entrar_min = 80 if contra_h1 else 65
+    # v14.2: Jerarquía correcta — semanal > H1
+    # Contra tendencia = zona opuesta al SEMANAL (no al H1)
+    # H1 bajista con semanal alcista = corrección = NO penaliza threshold
+    contra_semanal = (sesgo_semanal != 'AMBIGUO') and (
+        (tipo=='LONG'  and sesgo_semanal=='BAJISTA') or
+        (tipo=='SHORT' and sesgo_semanal=='ALCISTA')
+    )
+    # H1 alineado con zona pero contra semanal = penalización leve
+    h1_alineado_zona = (tipo=='LONG' and sesgo_h1=='ALCISTA') or (tipo=='SHORT' and sesgo_h1=='BAJISTA')
+    if sesgo_semanal == 'AMBIGUO':
+        score_entrar_min = 80   # Sin sesgo macro definido → cauteloso
+    elif contra_semanal and not h1_alineado_zona:
+        score_entrar_min = 85   # Zona contra semanal Y H1 también contra → muy difícil
+    elif contra_semanal:
+        score_entrar_min = 75   # Zona contra semanal pero H1 alineado → normal
+    else:
+        score_entrar_min = 65   # Con tendencia semanal (H1 alineado o corrección) → fácil
     
     if zone_size<=15: entrada=zh if tipo=='SHORT' else zl; sl_calc=zh+8 if tipo=='SHORT' else zl-8
     elif zone_size<=35:
@@ -327,9 +346,16 @@ for z in active_zones:
     rr=abs(t1-entrada)/max(riesgo,0.01); rr_ok=rr>=1.8
     lotes=round(10/max(riesgo*100,1),3)
     
-    # v14.1: CHoCH es BONUS (+30 pts), no requisito para ENTRAR
-    # Con score alto (≥75 con sesgo, ≥85 contra sesgo) se puede entrar sin CHoCH fresco
-    score_entrar_sin_choch = 85 if contra_h1 else 75
+    # v14.2: CHoCH es BONUS (+30 pts), no requisito para ENTRAR
+    # Sin CHoCH fresco se requiere score más alto según jerarquía semanal
+    if sesgo_semanal == 'AMBIGUO':
+        score_entrar_sin_choch = 90
+    elif contra_semanal and not h1_alineado_zona:
+        score_entrar_sin_choch = 95   # Contra todo → casi imposible sin CHoCH
+    elif contra_semanal:
+        score_entrar_sin_choch = 85
+    else:
+        score_entrar_sin_choch = 75   # Con tendencia semanal → puede entrar sin CHoCH si score alto
     puede_entrar = score>=score_entrar_min and rr_ok and not red_hard and not patron_bloquea and (choch or score>=score_entrar_sin_choch)
     
     if score > best_score:
@@ -341,7 +367,9 @@ for z in active_zones:
             't1':t1,'rr':rr,'rr_ok':rr_ok,'lotes':lotes,
             'choch':choch,'velas':velas,'estr':estr,
             'pat_line':pat_line,'puede_entrar':puede_entrar,
-            'patron_bloquea':patron_bloquea
+            'patron_bloquea':patron_bloquea,
+            'score_entrar_sin_choch':score_entrar_sin_choch,
+            'contra_semanal':contra_semanal,'h1_alineado_zona':h1_alineado_zona
         }
 
 # ── PASO 11: OUTPUT PARA EL TRIGGER ──────────────────────────────
@@ -380,7 +408,7 @@ if best_signal:
         push_needed = True
         tipo_emoji = "🔴" if t=="SHORT" else "🟢"
         razon = []
-        _sin_choch_min = 85 if (t=='LONG' and sesgo_h1=='BAJISTA') or (t=='SHORT' and sesgo_h1=='ALCISTA') else 75
+        _sin_choch_min = s.get('score_entrar_sin_choch', 75)
         if not s['choch'] and score < _sin_choch_min: razon.append(f"CHoCH pendiente (o Score≥{_sin_choch_min})")
         if not rr >= 1.8: razon.append(f"RR {rr:.1f}x<1.8")
         if score < score_min: razon.append(f"Score {score}<{score_min}")
@@ -391,7 +419,7 @@ if best_signal:
             f"{hora_col} COL | Score {score}{judas_str}{warn_str}\n"
             f"Zona: {zl:.0f}–{zh:.0f} | Precio: {price_now:.2f}\n"
             f"Esperando: {razon_str}\n"
-            f"KZ: {kz_name}{kz_emoji} | Sesgo H1: {sesgo_h1}\n"
+            f"KZ: {kz_name}{kz_emoji} | H1: {sesgo_h1} | Semanal: {sesgo_semanal}\n"
             f"{pat}"
         )
 
