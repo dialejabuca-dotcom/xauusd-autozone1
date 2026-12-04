@@ -342,7 +342,59 @@ for z in active_zones:
         }
 
 # ── PASO 11: OUTPUT PARA EL TRIGGER ──────────────────────────────
+# Construir push si hay señal
+push_needed = False
+push_title = ""
+push_message = ""
+
+hora_col = (now_utc - timedelta(hours=5)).strftime("%H:%M")
+
+if best_signal:
+    s = best_signal
+    t = s['tipo']; zh=s['zh']; zl=s['zl']; score=s['score']
+    score_min=s['score_entrar_min']; puede=s['puede_entrar']
+    rr=s['rr']; lotes=s['lotes']; entrada=s['entrada']; t1=s['t1']
+    pat=s.get('pat_line','')
+    kz_emoji = "🔥" if kz_pts==20 else "🌅" if kz_pts==10 else "⏳"
+    judas_str = " 🃏Judas" if judas else ""
+    warn_str = f" {warn_msg}" if warn_msg else ""
+    red_str = " 🚫HARD_BLOCK" if red_hard else ""
+
+    if puede:
+        # ENTRAR
+        tipo_emoji = "🔴 SHORT" if t=="SHORT" else "🟢 LONG"
+        push_needed = True
+        push_title = f"⚡ {tipo_emoji} XAUUSD — ENTRAR"
+        push_message = (
+            f"{hora_col} COL | Score {score}/{score_min}{judas_str}{warn_str}\n"
+            f"Zona: {zl:.0f}–{zh:.0f} | Sesgo H1: {sesgo_h1}\n"
+            f"Entrada: {entrada:.2f} | SL: {s['sl_calc']:.2f} | T1: {t1:.2f}\n"
+            f"RR: {rr:.1f}x | Lotes: {lotes} | KZ: {kz_name}{kz_emoji}\n"
+            f"{pat}"
+        )
+    elif score >= 50 and not red_hard:
+        # ZONA_ALCANZADA
+        push_needed = True
+        tipo_emoji = "🔴" if t=="SHORT" else "🟢"
+        razon = []
+        if not s['choch']: razon.append(f"CHoCH {'fresco' if t=='SHORT' and choch_short else 'pendiente'}")
+        if not rr >= 1.8: razon.append(f"RR {rr:.1f}x<1.8")
+        if score < score_min: razon.append(f"Score {score}<{score_min}")
+        if s['patron_bloquea']: razon.append("Patrón bloquea")
+        razon_str = " | ".join(razon) if razon else "Esperar confirmación"
+        push_title = f"👀 {tipo_emoji} ZONA_ALCANZADA {t} — Monitorear"
+        push_message = (
+            f"{hora_col} COL | Score {score}{judas_str}{warn_str}\n"
+            f"Zona: {zl:.0f}–{zh:.0f} | Precio: {price_now:.2f}\n"
+            f"Esperando: {razon_str}\n"
+            f"KZ: {kz_name}{kz_emoji} | Sesgo H1: {sesgo_h1}\n"
+            f"{pat}"
+        )
+
 result = {
+    'push_needed': push_needed,
+    'push_title': push_title,
+    'push_message': push_message,
     'price_now': price_now,
     'sesgo_h1': sesgo_h1,
     'hora_utc': now_utc.strftime("%H:%M"),
@@ -359,4 +411,5 @@ result = {
 with open('/tmp/monitor_result.json', 'w') as f:
     json.dump(result, f)
 
-print(json.dumps(result, indent=2))
+# Output limpio para el trigger (solo el JSON)
+print(json.dumps(result))
