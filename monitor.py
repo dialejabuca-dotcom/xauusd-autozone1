@@ -316,7 +316,9 @@ en_killzone = kz_pts > 0
 rec_max = max(m5_highs[1:20]); rec_min = min(m5_lows[1:20])
 judas = (price_now > rec_max*1.001 and m5_closes[0] < m5_opens[0]) or \
         (price_now < rec_min*0.999 and m5_closes[0] > m5_opens[0])
-judas_pts = 20 if judas else 0
+# v17.1: judas_pts se calcula dentro del loop por zona (depende de H1 alineado)
+# Aquí solo dejamos judas como bool para uso en push_message
+judas_pts = 0  # se asigna dentro del loop
 
 # ── PASO 8: CHoCH ────────────────────────────────────────────────
 # v16.0: Cada run saca el MEJOR CHoCH posible con las velas que tiene.
@@ -461,6 +463,17 @@ for z in active_zones:
     # Bonus estructura HL/LH validada (+5) — calidad, no requisito
     if (choch or choch_confirmado) and estr: score += 5
 
+    # v17.1: Judas condicional por H1 — sweep válido solo si HTF alineado
+    # Si H1 va contra la zona, el sweep puede ser continuación, no trampa
+    if judas:
+        h1_alineado_judas = (tipo=='LONG' and sesgo_h1=='ALCISTA') or (tipo=='SHORT' and sesgo_h1=='BAJISTA')
+        if h1_alineado_judas:
+            judas_pts = 20   # Judas confirmado: HTF + sweep = institucional
+        else:
+            judas_pts = 5    # Sweep existió pero H1 contra = débil, puede ser continuación
+            # Se marca en flags para que Ale vea la advertencia
+    else:
+        judas_pts = 0
     score+=kz_pts; score+=judas_pts; score+=score_pat
 
     # v15.0: PDH/PDL confluencia — si zona está cerca de PDH (SHORT) o PDL (LONG)
@@ -636,7 +649,12 @@ if best_signal:
     rr=s['rr']; lotes=s['lotes']; entrada=s['entrada']; t1=s['t1']
     pat=s.get('pat_line','')
     kz_emoji = "🔥" if kz_pts==20 else "🌅" if kz_pts==10 else "⏳"
-    judas_str = " 🃏Judas" if judas else ""
+    # v17.1: mostrar si Judas fue débil (H1 contra)
+    if judas:
+        _h1_jud = (s['tipo']=='LONG' and sesgo_h1=='ALCISTA') or (s['tipo']=='SHORT' and sesgo_h1=='BAJISTA')
+        judas_str = " 🃏Judas" if _h1_jud else " 🃏Judas⚠️H1"
+    else:
+        judas_str = ""
     warn_str = f" {warn_msg}" if warn_msg else ""
     red_str = " 🚫HARD_BLOCK" if red_hard else ""
     eql_flags = s.get('eql_flags', [])
