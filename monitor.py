@@ -204,12 +204,30 @@ def swing_lows_crono(lows, ventana=18):
 sh1_global = swing_highs_crono(h1_highs, min(len(h1_closes),20))
 sl1_global = swing_lows_crono(h1_lows, min(len(h1_closes),20))
 sesgo_h1 = 'NEUTRO'
+patron_mercado_h1 = 'NEUTRO'  # v17.5: patrón Wyckoff/Market Maker
 if len(sh1_global)>=2 and len(sl1_global)>=2:
-    lh = sh1_global[0][1] < sh1_global[1][1]
-    hl = sl1_global[0][1] > sl1_global[1][1]
-    if lh and not hl: sesgo_h1 = 'BAJISTA'
-    elif hl and not lh: sesgo_h1 = 'ALCISTA'
-    else: sesgo_h1 = 'NEUTRO'
+    lh = sh1_global[0][1] < sh1_global[1][1]   # Lower High = bajista
+    hl = sl1_global[0][1] > sl1_global[1][1]   # Higher Low = alcista
+    ll = sl1_global[0][1] < sl1_global[1][1]   # Lower Low = bajista
+    hh = sh1_global[0][1] > sh1_global[1][1]   # Higher High = alcista
+    # v17.5: LH+LL = Market Maker Sell Model (distribución bajista)
+    #        HH+HL = Market Maker Buy Model (acumulación alcista)
+    #        LH+HL o HH+LL = transición/NEUTRO
+    if lh and ll:
+        sesgo_h1 = 'BAJISTA'
+        patron_mercado_h1 = 'SELL_MODEL'   # distribución — solo SHORT
+    elif hh and hl:
+        sesgo_h1 = 'ALCISTA'
+        patron_mercado_h1 = 'BUY_MODEL'    # acumulación — solo LONG
+    elif lh and not ll:
+        sesgo_h1 = 'BAJISTA'               # LH solo — tendencia bajista iniciando
+        patron_mercado_h1 = 'LH_ONLY'
+    elif hl and not hh:
+        sesgo_h1 = 'ALCISTA'               # HL solo — tendencia alcista iniciando
+        patron_mercado_h1 = 'HL_ONLY'
+    else:
+        sesgo_h1 = 'NEUTRO'
+        patron_mercado_h1 = 'NEUTRO'
 
 # ── PASO 5B: PATRONES ────────────────────────────────────────────
 def detectar_patrones(m5_opens,m5_highs,m5_lows,m5_closes,h1_highs,h1_lows,price_now,tipo_signal):
@@ -690,6 +708,12 @@ if best_signal:
 
     # v17.0: aviso temprano noticias
     aviso_str = f" {aviso_msg}" if aviso_msg else ""
+    # v17.5: patrón mercado en push — SELL_MODEL / BUY_MODEL / LH_ONLY / HL_ONLY
+    patron_str = ""
+    if patron_mercado_h1 == 'SELL_MODEL':   patron_str = " 📉SELL_MODEL"
+    elif patron_mercado_h1 == 'BUY_MODEL':  patron_str = " 📈BUY_MODEL"
+    elif patron_mercado_h1 == 'LH_ONLY':    patron_str = " 📉LH"
+    elif patron_mercado_h1 == 'HL_ONLY':    patron_str = " 📈HL"
     if puede:
         tipo_emoji = "🔴 SHORT" if t=="SHORT" else "🟢 LONG"
         push_needed = True
@@ -697,7 +721,7 @@ if best_signal:
         push_title = f"⚡ {tipo_emoji} | {entrada:.2f} SL:{s['sl_calc']:.2f} T1:{t1:.2f} RR:{rr:.1f}x"
         push_message = (
             f"{hora_col} COL | Score {score}/{score_min} | {choch_str}{judas_str}{eql_str}{warn_str}{aviso_str}\n"
-            f"Zona: {zl:.0f}–{zh:.0f} | H1:{sesgo_h1}{h4_str} | Sem:{sesgo_semanal}\n"
+            f"Zona: {zl:.0f}–{zh:.0f} | H1:{sesgo_h1}{patron_str}{h4_str} | Sem:{sesgo_semanal}\n"
             f"Entrada: {entrada:.2f} | SL: {s['sl_calc']:.2f} | T1: {t1:.2f}\n"
             f"RR: {rr:.1f}x | Lotes: {lotes} | KZ: {kz_name}{kz_emoji}\n"
             f"{pat}"
@@ -718,7 +742,7 @@ if best_signal:
             f"{hora_col} COL | Score {score} | {choch_str}{judas_str}{eql_str}{warn_str}{aviso_str}\n"
             f"Zona: {zl:.0f}–{zh:.0f} | Precio: {price_now:.2f}\n"
             f"Esperando: {razon_str}\n"
-            f"KZ: {kz_name}{kz_emoji} | H1:{sesgo_h1}{h4_str} | Sem:{sesgo_semanal}\n"
+            f"KZ: {kz_name}{kz_emoji} | H1:{sesgo_h1}{patron_str}{h4_str} | Sem:{sesgo_semanal}\n"
             f"{pat}"
         )
 
