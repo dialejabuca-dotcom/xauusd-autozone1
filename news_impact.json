@@ -1,11 +1,13 @@
 {
   "updated":"2026-12-07",
   "source":"fxnx.com + tryvantage.co + tradeos.xyz",
-  "pre_event_block_min":30,
+  "pre_event_block_min_default":15,
   "categories":{
     "FOMC":{
       "name":"FOMC Rate Decision",
       "hard_block":true,
+      "pre_block_min":30,
+      "post_block_min":90,
       "avg_pips_day":"380-525",
       "avg_pips_15min":"150-250",
       "max_recorded_pips_15min":830,
@@ -25,6 +27,8 @@
     "CPI":{
       "name":"Consumer Price Index",
       "hard_block":true,
+      "pre_block_min":15,
+      "post_block_min":60,
       "avg_pips_30min":"~210",
       "avg_pips_30min_vs_pre":"2.1x pre-release range",
       "max_recorded_pips_15min":650,
@@ -45,6 +49,8 @@
     "NFP":{
       "name":"Non-Farm Payrolls",
       "hard_block":true,
+      "pre_block_min":15,
+      "post_block_min":60,
       "avg_pips_60min":"150-350",
       "avg_pips_1min":"80-180",
       "max_recorded_pips_15min":677,

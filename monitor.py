@@ -412,23 +412,27 @@ for ev in eventos:
         ev_dt = datetime.fromisoformat(f"{ev['date']}T{ev['time']}:00+00:00")
         diff_min = (ev_dt - now_utc).total_seconds()/60
         cat = ev.get('category','')
-        # v17.7: HARD_BLOCK = ventana -30 a +30 min (30 min antes hasta 30 min después)
-        # WARNING_CATS = ventana -30 a +120 min (más tiempo post-evento por volatilidad)
-        if -30 <= diff_min <= 30 and cat in HARD_BLOCK:
-            red_hard = True
-            if red_hard_ev is None:
-                mins_str = f"en {int(diff_min)}min" if diff_min > 0 else f"hace {int(-diff_min)}min"
-                red_hard_ev = f"{cat}({mins_str})"
-        elif -30 <= diff_min <= 120 and cat in WARNING_CATS:
-            warnings.append(cat)
-        # v17.7: aviso temprano — HARD_BLOCK entre 30 y 120 min adelante
-        if 30 < diff_min <= 120 and cat in HARD_BLOCK:
-            aviso_temprano.append(f"⏰{cat}en{int(diff_min)}min")
-        # v17.7: contexto de impacto para cualquier evento próximo (±30 min)
-        if abs(diff_min) <= 30 and cat in ni_cats:
-            ni = ni_cats[cat]
+        # v17.7: ventanas por categoría desde news_impact.json (promedio profesional)
+        # FOMC: 30 min pre + 90 min post | NFP/CPI: 15 min pre + 60 min post
+        ni = ni_cats.get(cat, {})
+        pre_min  = ni.get('pre_block_min', 15)   # default 15 min si no está definido
+        post_min = ni.get('post_block_min', 60)  # default 60 min si no está definido
+        if cat in HARD_BLOCK:
+            # diff_min > 0 = evento en el futuro, diff_min < 0 = evento ya pasó
+            if -post_min <= diff_min <= pre_min:
+                red_hard = True
+                if red_hard_ev is None:
+                    mins_str = f"en {int(diff_min)}min" if diff_min > 0 else f"hace {int(-diff_min)}min"
+                    red_hard_ev = f"{cat}({mins_str})"
+            # aviso temprano: entre pre_min y 120 min antes del evento
+            elif pre_min < diff_min <= 120:
+                aviso_temprano.append(f"⏰{cat}en{int(diff_min)}min")
+        elif cat in WARNING_CATS:
+            if -120 <= diff_min <= 30:
+                warnings.append(cat)
+        # contexto de impacto para evento en ventana de bloqueo activa
+        if cat in ni_cats and -post_min <= diff_min <= pre_min:
             pips_ref = ni.get('avg_pips_15min') or ni.get('avg_pips_30min') or ni.get('avg_pips_60min','?')
-            sesgo_up = ni.get('sesgo_up','')[:40] if ni.get('sesgo_up') else ''
             if pips_ref:
                 news_ctx.append(f"{cat}~{pips_ref}pips")
     except: pass
