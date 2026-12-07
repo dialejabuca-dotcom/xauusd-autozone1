@@ -337,15 +337,27 @@ def validar_estructura(tipo, choch_idx):
         return (len(sh)>=2 and sh[0]<sh[1]), "LH" if (len(sh)>=2 and sh[0]<sh[1]) else "NO_LH"
 
 # Buscar el CHoCH más reciente (mejor frescura) en la ventana completa
+# v17.2 FIX: CHoCH real SMC — el cierre de una vela reciente rompe el swing relevante anterior.
+# LONG: buscar swing high en las últimas 24v, luego verificar que el CIERRE de alguna
+#        vela POSTERIOR (más reciente = índice menor) superó ese swing high.
+# SHORT: buscar swing low en las últimas 24v, luego verificar que el CIERRE de alguna
+#        vela posterior bajó de ese swing low.
+# La "velas" reportada = distancia desde la vela que rompió (frescura del CHoCH).
 choch_short=False; velas_s=99; estr_s=False
-for i in range(1, min(len(m5_lows)-1, CHOCH_VENTANA+1)):
-    if m5_lows[i]<m5_lows[i-1] and m5_lows[i]<m5_lows[i+1] and price_now<m5_lows[i]*0.9995:
-        choch_short=True; velas_s=i; estr_s,_=validar_estructura('SHORT',i); break
+for i in range(2, min(len(m5_lows)-1, CHOCH_VENTANA+1)):
+    if m5_lows[i]<m5_lows[i-1] and m5_lows[i]<m5_lows[i+1]:  # swing low en i
+        for j in range(1, i):  # velas más recientes que el swing
+            if m5_closes[j] < m5_lows[i]:  # cierre rompió el swing low
+                choch_short=True; velas_s=j; estr_s,_=validar_estructura('SHORT',i); break
+    if choch_short: break
 
 choch_long=False; velas_l=99; estr_l=False
-for i in range(1, min(len(m5_highs)-1, CHOCH_VENTANA+1)):
-    if m5_highs[i]>m5_highs[i-1] and m5_highs[i]>m5_highs[i+1] and price_now>m5_highs[i]*1.0005:
-        choch_long=True; velas_l=i; estr_l,_=validar_estructura('LONG',i); break
+for i in range(2, min(len(m5_highs)-1, CHOCH_VENTANA+1)):
+    if m5_highs[i]>m5_highs[i-1] and m5_highs[i]>m5_highs[i+1]:  # swing high en i
+        for j in range(1, i):  # velas más recientes que el swing
+            if m5_closes[j] > m5_highs[i]:  # cierre rompió el swing high
+                choch_long=True; velas_l=j; estr_l,_=validar_estructura('LONG',i); break
+    if choch_long: break
 
 # Frescura gradual — siempre el mejor CHoCH disponible en este run
 # choch_*_fresco = True → score +30 (velas ≤6)
@@ -723,3 +735,4 @@ with open('/tmp/monitor_result.json', 'w') as f:
     json.dump(result, f)
 
 print(json.dumps(result))
+
