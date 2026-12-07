@@ -592,7 +592,10 @@ for z in active_zones:
         sl_calc=zh+8 if tipo=='SHORT' else zl-8
     else:
         entrada=price_now; sl_calc=zh+10 if tipo=='SHORT' else zl-10
-    riesgo=abs(entrada-sl_calc); t1=entrada-riesgo if tipo=='SHORT' else entrada+riesgo
+    riesgo=abs(entrada-sl_calc)
+    # v17.3 FIX: T1 = 1:2 (dos veces el riesgo) — estándar SMC/ICT para zonas AMPLIA y MUY_AMPLIA
+    # T1 anterior siempre daba 1:1 porque era entrada±riesgo → RR=1.0 siempre → nunca entraba
+    t1=entrada-2*riesgo if tipo=='SHORT' else entrada+2*riesgo
     rr=abs(t1-entrada)/max(riesgo,0.01)
     # v16.0: RR mínimo reducido a 1.5 — no perder el trade por cálculo de entrada
     # Si hay EQL+compresión (setup institucional confirmado) RR mínimo = 1.3
