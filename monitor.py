@@ -568,6 +568,11 @@ for z in active_zones:
         (tipo=='SHORT' and sesgo_semanal=='ALCISTA')
     )
     h1_alineado_zona = (tipo=='LONG' and sesgo_h1=='ALCISTA') or (tipo=='SHORT' and sesgo_h1=='BAJISTA')
+    # v17.4: H1 contra la zona = SKIP directo — el sistema se mueve con el mercado.
+    # H1 BAJISTA → solo SHORT. H1 ALCISTA → solo LONG. H1 NEUTRO → evalúa ambos.
+    h1_contra_zona = (tipo=='LONG' and sesgo_h1=='BAJISTA') or (tipo=='SHORT' and sesgo_h1=='ALCISTA')
+    if h1_contra_zona:
+        continue  # saltar esta zona — no va con la estructura actual del mercado
     if sesgo_semanal == 'AMBIGUO':
         score_entrar_min = 80
     elif contra_semanal and not h1_alineado_zona:
@@ -688,7 +693,8 @@ if best_signal:
     if puede:
         tipo_emoji = "🔴 SHORT" if t=="SHORT" else "🟢 LONG"
         push_needed = True
-        push_title = f"⚡ {tipo_emoji} XAUUSD — ENTRAR"
+        # v17.4: título contiene lo esencial — visible directo en pantalla de bloqueo
+        push_title = f"⚡ {tipo_emoji} | {entrada:.2f} SL:{s['sl_calc']:.2f} T1:{t1:.2f} RR:{rr:.1f}x"
         push_message = (
             f"{hora_col} COL | Score {score}/{score_min} | {choch_str}{judas_str}{eql_str}{warn_str}{aviso_str}\n"
             f"Zona: {zl:.0f}–{zh:.0f} | H1:{sesgo_h1}{h4_str} | Sem:{sesgo_semanal}\n"
