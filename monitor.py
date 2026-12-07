@@ -589,8 +589,19 @@ for z in active_zones:
     # v17.4: H1 contra la zona = SKIP directo — el sistema se mueve con el mercado.
     # H1 BAJISTA → solo SHORT. H1 ALCISTA → solo LONG. H1 NEUTRO → evalúa ambos.
     h1_contra_zona = (tipo=='LONG' and sesgo_h1=='BAJISTA') or (tipo=='SHORT' and sesgo_h1=='ALCISTA')
-    if h1_contra_zona:
+    # v17.6: EXCEPCIÓN SWEEP REVERSAL — si el mercado ya mostró sweep + CHoCH,
+    # ignorar h1_contra_zona. El sweep ES el cambio de estructura aunque H1 no lo refleje aún.
+    # Trader profesional: sweep confirmado + CHoCH M5 = setup de máxima probabilidad en dirección contraria al H1.
+    # choch = fresco ≤6v, choch_confirmado = ≤12v — ambos valen para sweep reversal
+    sweep_reversal = (
+        (tipo=='LONG'  and judas_bajo_zona  and (choch or choch_confirmado)) or
+        (tipo=='SHORT' and judas_sobre_zona and (choch or choch_confirmado))
+    )
+    if h1_contra_zona and not sweep_reversal:
         continue  # saltar esta zona — no va con la estructura actual del mercado
+    # Si sweep_reversal activo, sube threshold — es señal de alta probabilidad pero requiere más confirmación
+    if h1_contra_zona and sweep_reversal:
+        score_entrar_min_sweep_bonus = 10  # se aplica abajo
     if sesgo_semanal == 'AMBIGUO':
         score_entrar_min = 80
     elif contra_semanal and not h1_alineado_zona:
@@ -604,6 +615,9 @@ for z in active_zones:
         score_entrar_min += 5
     # v17.0: OVERLAP sube threshold — zonas contradictorias = menor confianza
     if overlap_activo:
+        score_entrar_min += 10
+    # v17.6: Sweep reversal contra H1 — requiere +10 extra (alta prob pero H1 aún no confirmó)
+    if h1_contra_zona and sweep_reversal:
         score_entrar_min += 10
 
     # Entrada y SL — precio actual como entrada cuando ya está en movimiento
@@ -670,7 +684,9 @@ for z in active_zones:
             'premium_disc_pen':premium_disc_pen,'overlap_pen':overlap_pen,'overlap_activo':overlap_activo,
             'acum_label':acum_label,'acum_velas':acum_velas,
             'eqh_detectado':eqh_detectado,'eqh_toques':eqh_toques,'eqh_nivel':eqh_nivel,
-            'judas_sobre_zona':judas_sobre_zona,'pips_sobre':pips_sobre,'zona_precio':zona_precio
+            'judas_sobre_zona':judas_sobre_zona,'pips_sobre':pips_sobre,'zona_precio':zona_precio,
+            # v17.6
+            'sweep_reversal':sweep_reversal,'h1_contra_zona':h1_contra_zona
         }
 
 # ── PASO 11: OUTPUT PARA EL TRIGGER ──────────────────────────────
@@ -714,13 +730,17 @@ if best_signal:
     elif patron_mercado_h1 == 'BUY_MODEL':  patron_str = " 📈BUY_MODEL"
     elif patron_mercado_h1 == 'LH_ONLY':    patron_str = " 📉LH"
     elif patron_mercado_h1 == 'HL_ONLY':    patron_str = " 📈HL"
+    # v17.6: flag sweep reversal en push
+    sweep_rev_str = " 🔄SWEEP_REV" if s.get('sweep_reversal') else ""
     if puede:
         tipo_emoji = "🔴 SHORT" if t=="SHORT" else "🟢 LONG"
         push_needed = True
         # v17.4: título contiene lo esencial — visible directo en pantalla de bloqueo
-        push_title = f"⚡ {tipo_emoji} | {entrada:.2f} SL:{s['sl_calc']:.2f} T1:{t1:.2f} RR:{rr:.1f}x"
+        # v17.6: si es sweep reversal, título lo indica
+        sweep_rev_title = " 🔄" if s.get('sweep_reversal') else ""
+        push_title = f"⚡ {tipo_emoji}{sweep_rev_title} | {entrada:.2f} SL:{s['sl_calc']:.2f} T1:{t1:.2f} RR:{rr:.1f}x"
         push_message = (
-            f"{hora_col} COL | Score {score}/{score_min} | {choch_str}{judas_str}{eql_str}{warn_str}{aviso_str}\n"
+            f"{hora_col} COL | Score {score}/{score_min} | {choch_str}{judas_str}{eql_str}{warn_str}{aviso_str}{sweep_rev_str}\n"
             f"Zona: {zl:.0f}–{zh:.0f} | H1:{sesgo_h1}{patron_str}{h4_str} | Sem:{sesgo_semanal}\n"
             f"Entrada: {entrada:.2f} | SL: {s['sl_calc']:.2f} | T1: {t1:.2f}\n"
             f"RR: {rr:.1f}x | Lotes: {lotes} | KZ: {kz_name}{kz_emoji}\n"
