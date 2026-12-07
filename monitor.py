@@ -1,11 +1,11 @@
 #!/usr/bin/env python3
-"""MONITOR XAUUSD v17.0 — ejecutado desde GitHub por scheduled tasks
-   CAMBIOS v17.0 (aprendizaje Move B + Move C):
-   1. PREMIUM/DISCOUNT penalización: LONG en PREMIUM con H1 BAJISTA -15pts
-      Simétrico: SHORT en DISCOUNT con H1 ALCISTA -15pts
-   2. OVERLAP detector: SHORT+LONG activas en mismo precio → flag 🔀 + threshold +10
-   3. Acumulación por tiempo: >12v rango<10pip=ACUM1h(+8) >24v=ACUM2h(+12) — SHORT y LONG
-   4. Aviso temprano noticias: HARD_BLOCK en próximos 90min → push ⏰NFP/CPI/FOMCenXmin
+"""MONITOR XAUUSD v17.7 — ejecutado desde GitHub por scheduled tasks
+   CAMBIOS v17.7 (news_impact.json + ventana pre-evento):
+   1. news_impact.json: nuevo archivo en GitHub con impacto esperado por categoría
+   2. HARD_BLOCK ventana reducida a ±30 min (antes era ±120 min pre-evento)
+   3. Aviso temprano: HARD_BLOCK entre 30-120 min → push ⏰ sin bloquear
+   4. Contexto noticias en push: 📰NFP~250pips cuando evento en ±30 min
+   5. red_hard muestra qué evento bloqueó: 🚫NFP(en 15min)
 """
 import json, subprocess, base64, sys
 import os
@@ -389,31 +389,53 @@ choch_long_fresco     = choch_long and velas_l <= 6
 choch_long_confirmado  = choch_long and not choch_long_fresco and velas_l <= 12
 choch_long_presente   = choch_long and not choch_long_fresco and not choch_long_confirmado
 
-# ── PASO 9: RED FOLDER ───────────────────────────────────────────
+# ── PASO 9: RED FOLDER v17.7 ─────────────────────────────────────
 try:
     cal, _ = gh_get('ff_calendar.json')
     eventos = cal.get('events', [])
 except:
     eventos = []
 
+# v17.7: leer news_impact.json para contexto de impacto esperado
+try:
+    ni_data, _ = gh_get('news_impact.json')
+    ni_cats = ni_data.get('categories', {})
+except:
+    ni_cats = {}
+
 HARD_BLOCK=['NFP','CPI','FOMC']
 WARNING_CATS=['PPI','GDP','ISM_MANUFACTURERO','ISM_SERVICIOS','JOLTS','ADP','RETAIL_SALES']
-red_hard = False; warnings = []; aviso_temprano = []
+red_hard = False; warnings = []; aviso_temprano = []; news_ctx = []
+red_hard_ev = None  # evento que causa el HARD_BLOCK
 for ev in eventos:
     try:
         ev_dt = datetime.fromisoformat(f"{ev['date']}T{ev['time']}:00+00:00")
         diff_min = (ev_dt - now_utc).total_seconds()/60
-        if -30 <= diff_min <= 120:
-            if ev['category'] in HARD_BLOCK: red_hard = True
-            elif ev['category'] in WARNING_CATS: warnings.append(ev['category'])
-        # v17.0: aviso temprano — HARD_BLOCK en próximos 90 min (fuera de ventana de bloqueo)
-        elif 120 < diff_min <= 90*60/60:  # entre 2h y 90min adelante
-            pass  # solo queremos 90min
-        if 30 < diff_min <= 90 and ev['category'] in HARD_BLOCK:
-            aviso_temprano.append(f"⏰{ev['category']}en{int(diff_min)}min")
+        cat = ev.get('category','')
+        # v17.7: HARD_BLOCK = ventana -30 a +30 min (30 min antes hasta 30 min después)
+        # WARNING_CATS = ventana -30 a +120 min (más tiempo post-evento por volatilidad)
+        if -30 <= diff_min <= 30 and cat in HARD_BLOCK:
+            red_hard = True
+            if red_hard_ev is None:
+                mins_str = f"en {int(diff_min)}min" if diff_min > 0 else f"hace {int(-diff_min)}min"
+                red_hard_ev = f"{cat}({mins_str})"
+        elif -30 <= diff_min <= 120 and cat in WARNING_CATS:
+            warnings.append(cat)
+        # v17.7: aviso temprano — HARD_BLOCK entre 30 y 120 min adelante
+        if 30 < diff_min <= 120 and cat in HARD_BLOCK:
+            aviso_temprano.append(f"⏰{cat}en{int(diff_min)}min")
+        # v17.7: contexto de impacto para cualquier evento próximo (±30 min)
+        if abs(diff_min) <= 30 and cat in ni_cats:
+            ni = ni_cats[cat]
+            pips_ref = ni.get('avg_pips_15min') or ni.get('avg_pips_30min') or ni.get('avg_pips_60min','?')
+            sesgo_up = ni.get('sesgo_up','')[:40] if ni.get('sesgo_up') else ''
+            if pips_ref:
+                news_ctx.append(f"{cat}~{pips_ref}pips")
     except: pass
 warn_msg = "⚠️ "+",".join(set(warnings)) if warnings else ""
 aviso_msg = " ".join(aviso_temprano) if aviso_temprano else ""
+# v17.7: mensaje de contexto de noticias para push
+news_ctx_msg = " 📰"+"|".join(news_ctx) if news_ctx else ""
 
 # ── PASO 10: SCORE Y DECISIÓN ────────────────────────────────────
 best_signal = None
@@ -710,7 +732,8 @@ if best_signal:
     else:
         judas_str = ""
     warn_str = f" {warn_msg}" if warn_msg else ""
-    red_str = " 🚫HARD_BLOCK" if red_hard else ""
+    # v17.7: mostrar qué evento causa el bloqueo
+    red_str = f" 🚫{red_hard_ev}" if red_hard and red_hard_ev else (" 🚫HARD_BLOCK" if red_hard else "")
     eql_flags = s.get('eql_flags', [])
     eql_str = " 📐"+" ".join(eql_flags) if eql_flags else ""
     # v15.0: H4 en push
@@ -722,8 +745,9 @@ if best_signal:
     elif s.get('choch_presente'):   choch_str = f"CHoCH⬜{_velas}v"
     else:                           choch_str = "CHoCH❌"
 
-    # v17.0: aviso temprano noticias
+    # v17.7: aviso temprano + contexto noticias
     aviso_str = f" {aviso_msg}" if aviso_msg else ""
+    news_str = news_ctx_msg if news_ctx_msg else ""
     # v17.5: patrón mercado en push — SELL_MODEL / BUY_MODEL / LH_ONLY / HL_ONLY
     patron_str = ""
     if patron_mercado_h1 == 'SELL_MODEL':   patron_str = " 📉SELL_MODEL"
@@ -744,7 +768,7 @@ if best_signal:
             f"Zona: {zl:.0f}–{zh:.0f} | H1:{sesgo_h1}{patron_str}{h4_str} | Sem:{sesgo_semanal}\n"
             f"Entrada: {entrada:.2f} | SL: {s['sl_calc']:.2f} | T1: {t1:.2f}\n"
             f"RR: {rr:.1f}x | Lotes: {lotes} | KZ: {kz_name}{kz_emoji}\n"
-            f"{pat}"
+            f"{pat}{news_str}"
         )
     elif score >= 50 and not red_hard:
         push_needed = True
@@ -763,7 +787,7 @@ if best_signal:
             f"Zona: {zl:.0f}–{zh:.0f} | Precio: {price_now:.2f}\n"
             f"Esperando: {razon_str}\n"
             f"KZ: {kz_name}{kz_emoji} | H1:{sesgo_h1}{patron_str}{h4_str} | Sem:{sesgo_semanal}\n"
-            f"{pat}"
+            f"{pat}{news_str}"
         )
 
 result = {

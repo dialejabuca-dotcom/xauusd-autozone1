@@ -1,0 +1,139 @@
+{
+  "updated":"2026-12-07",
+  "source":"fxnx.com + tryvantage.co + tradeos.xyz",
+  "pre_event_block_min":30,
+  "categories":{
+    "FOMC":{
+      "name":"FOMC Rate Decision",
+      "hard_block":true,
+      "avg_pips_day":"380-525",
+      "avg_pips_15min":"150-250",
+      "max_recorded_pips_15min":830,
+      "max_recorded_date":"2026-06-17",
+      "volatility_multiplier":"2.5-4x normal day",
+      "fake_spike_pct":60,
+      "fake_spike_note":"60% of time extreme at 14:00-14:15 COL is NOT final extreme \u2014 reverses at press conf 14:30 COL",
+      "sesgo_up":"Fed dovish / dot plot lowers terminal rate / real yields fall",
+      "sesgo_down":"Fed hawkish / higher for longer / real yields rise",
+      "key_insight":"Real 10y yields + dot plot matter more than nominal rate. Rate hike with dovish dot plot = gold rallies",
+      "pre_event_behavior":"Liquidity accumulates 30 min before \u2014 stops cluster above/below recent highs/lows",
+      "windows_to_avoid_col":[
+        "13:30-14:00",
+        "14:00-15:00"
+      ]
+    },
+    "CPI":{
+      "name":"Consumer Price Index",
+      "hard_block":true,
+      "avg_pips_30min":"~210",
+      "avg_pips_30min_vs_pre":"2.1x pre-release range",
+      "max_recorded_pips_15min":650,
+      "max_recorded_date":"2026-07-14",
+      "max_recorded_surprise":"-0.4% vs -0.1% expected",
+      "max_ratio_vs_historical":2.33,
+      "volatility_multiplier":"2.1x pre-release range",
+      "fake_spike_pct":40,
+      "fake_spike_note":"40% of CPI releases: first 5-min candle reverses. Wait for 5 or 15-min close outside pre-release range",
+      "sesgo_up":"CPI below expected (lower inflation) = USD weak = gold UP",
+      "sesgo_down":"CPI above expected (higher inflation) = USD strong = gold DOWN fast with stop hunt below recent lows",
+      "key_insight":"Core CPI more important than headline. Surprise magnitude drives pip range \u2014 2026 showed 2.33x historical record",
+      "windows_to_avoid_col":[
+        "08:00-08:30",
+        "08:30-09:30"
+      ]
+    },
+    "NFP":{
+      "name":"Non-Farm Payrolls",
+      "hard_block":true,
+      "avg_pips_60min":"150-350",
+      "avg_pips_1min":"80-180",
+      "max_recorded_pips_15min":677,
+      "max_recorded_date":"2026-07-02",
+      "max_recorded_surprise":"57k vs 114k expected",
+      "volatility_multiplier":"2-3x normal 60-min range",
+      "fake_spike_pct":40,
+      "fake_spike_note":"40% of NFP: 5-minute fade where initial impulse fully reverses",
+      "sesgo_up":"NFP miss (fewer jobs) = USD weak = gold UP \u2014 methodical structural move lasting full hour",
+      "sesgo_down":"NFP beat (more jobs) = USD strong = gold DOWN fast \u2014 stop hunt below recent lows in 1-5 min",
+      "key_insight":"Average Hourly Earnings as important as headline. Strong headline + weak wages = gold can still rally. Also watch unemployment rate",
+      "windows_to_avoid_col":[
+        "08:00-08:30",
+        "08:30-09:30"
+      ]
+    },
+    "PPI":{
+      "name":"Producer Price Index",
+      "hard_block":false,
+      "avg_pips_30min":"100-200",
+      "sesgo_up":"PPI below expected = gold UP (precursor to lower CPI)",
+      "sesgo_down":"PPI above expected = gold DOWN (inflation pressure)",
+      "key_insight":"PPI is CPI precursor \u2014 same directional logic, 50-60% of CPI magnitude",
+      "windows_to_avoid_col":[
+        "08:00-08:30",
+        "08:30-09:00"
+      ]
+    },
+    "GDP":{
+      "name":"Gross Domestic Product",
+      "hard_block":false,
+      "avg_pips_15min":"128-241",
+      "max_recorded_pips_15min":241,
+      "max_recorded_date":"2026-06-25",
+      "max_recorded_surprise":"2.1% vs 1.6% expected",
+      "sesgo_up":"GDP miss (weak economy) = gold UP (safe haven demand)",
+      "sesgo_down":"GDP beat (strong economy) = gold DOWN (risk on)",
+      "key_insight":"GDP beats have historically pushed gold down only short-term \u2014 structural bull trend for gold overrides in 2026",
+      "windows_to_avoid_col":[
+        "08:00-08:30",
+        "08:30-09:00"
+      ]
+    },
+    "ISM_MANUFACTURERO":{
+      "name":"ISM Manufacturing PMI",
+      "hard_block":false,
+      "avg_pips_15min":"50-120",
+      "key_insight":"Did NOT break historical pip record in Jun-Jul 2026 study. Lower impact than FOMC/CPI/NFP/GDP",
+      "sesgo_up":"ISM below 50 (contraction) = gold UP",
+      "sesgo_down":"ISM above 55 (expansion) = gold DOWN"
+    },
+    "ISM_SERVICIOS":{
+      "name":"ISM Services PMI",
+      "hard_block":false,
+      "avg_pips_15min":"50-100",
+      "key_insight":"Did NOT break historical pip record in Jun-Jul 2026 study. Lowest impact in WARNING_CATS",
+      "sesgo_up":"ISM below 50 = gold UP",
+      "sesgo_down":"ISM above 55 = gold DOWN"
+    },
+    "JOLTS":{
+      "name":"Job Openings (JOLTS)",
+      "hard_block":false,
+      "avg_pips_15min":"60-130",
+      "key_insight":"Labor market leading indicator \u2014 big miss can precede NFP reaction",
+      "sesgo_up":"JOLTS miss (fewer openings) = gold UP",
+      "sesgo_down":"JOLTS beat = gold DOWN"
+    },
+    "ADP":{
+      "name":"ADP Employment Change",
+      "hard_block":false,
+      "avg_pips_15min":"60-120",
+      "key_insight":"NFP preview \u2014 same directional logic, 40-60% of NFP magnitude",
+      "sesgo_up":"ADP miss = gold UP",
+      "sesgo_down":"ADP beat = gold DOWN"
+    },
+    "RETAIL_SALES":{
+      "name":"Retail Sales",
+      "hard_block":false,
+      "avg_pips_15min":"80-150",
+      "sesgo_up":"Retail miss = gold UP (weak consumer = weak USD)",
+      "sesgo_down":"Retail beat = gold DOWN"
+    }
+  },
+  "general_rules":[
+    "Pre-event 30 min: HARD_BLOCK categories \u2192 NO ENTRAR (liquidity accumulation = stop hunt territory)",
+    "Post-event 30 min: price discovery phase \u2014 first candle reverses 40-60% of time",
+    "Surprise magnitude > direction: a 2x surprise vs expected moves 1.5-2.3x more pips than consensus",
+    "Real yields (US10Y TIPS) + DXY correlation: if real yields fall while DXY rises \u2192 gold resolves UP almost always",
+    "2026 regime: all 4 major events Jun-Jul 2026 broke their historical 15-min pip records \u2014 current volatility exceeds historical averages",
+    "ISM Manufacturing and Services: lowest impact in WARNING_CATS \u2014 did not break records in 2026 study"
+  ]
+}
