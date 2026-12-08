@@ -320,6 +320,20 @@ def fmt_pat(patrones):
     rel.sort(key=lambda x:orden.get(x["f"],3))
     return "⚡ "+"|".join(p["n"] for p in rel[:4])
 
+# ── PASO 5C: FILTRO LATERALIZACIÓN ──────────────────────────────
+# v17.8: Si el mercado está lateralizando, no hay dirección institucional real.
+# Rango H1 últimas 8 velas < 50 pips = mercado en acumulación sin dirección → silencio.
+if len(h1_highs) >= 8:
+    rango_h1_8v = max(h1_highs[:8]) - min(h1_lows[:8])
+    lateralizando = rango_h1_8v < 50.0
+else:
+    rango_h1_8v = 0
+    lateralizando = False
+
+if lateralizando:
+    print(f"LATERALIZACIÓN DETECTADA: rango H1 últimas 8v = {rango_h1_8v:.1f} pips < 50 — sin señal")
+    sys.exit(0)
+
 # ── PASO 6: KILLZONE ─────────────────────────────────────────────
 h=hour_utc
 if 1<=h<3.5: kz_pts=10; kz_name="SGE/Asia"
