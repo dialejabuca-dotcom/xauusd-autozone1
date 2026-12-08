@@ -766,7 +766,7 @@ if best_signal:
         # v17.4: título contiene lo esencial — visible directo en pantalla de bloqueo
         # v17.6: si es sweep reversal, título lo indica
         sweep_rev_title = " 🔄" if s.get('sweep_reversal') else ""
-        push_title = f"⚡ {tipo_emoji}{sweep_rev_title} | {entrada:.2f} SL:{s['sl_calc']:.2f} T1:{t1:.2f} RR:{rr:.1f}x"
+        push_title = f"⚡ {tipo_emoji} XAUUSD — ENTRAR"
         push_message = (
             f"{hora_col} COL | Score {score}/{score_min} | {choch_str}{judas_str}{eql_str}{warn_str}{aviso_str}{sweep_rev_str}\n"
             f"Zona: {zl:.0f}–{zh:.0f} | H1:{sesgo_h1}{patron_str}{h4_str} | Sem:{sesgo_semanal}\n"
