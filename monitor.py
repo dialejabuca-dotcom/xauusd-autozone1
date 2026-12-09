@@ -1,5 +1,10 @@
 #!/usr/bin/env python3
-"""MONITOR XAUUSD v17.7 — ejecutado desde GitHub por scheduled tasks
+"""MONITOR XAUUSD v17.9 — ejecutado desde GitHub por scheduled tasks
+   CAMBIO v17.9 (2026-12-09): el filtro de lateralización v17.8 ya NO termina el script.
+   En mercado lateral solo se evalúa una zona si hubo barrida de liquidez en ESA zona y el sesgo H1
+   va en la misma dirección (sweep_reversal contra H1 NO exenta). Motivo: el 2026-12-09 el filtro
+   v17.8 calló todo el día (rango H1 35-48) incluyendo la barrida de 3750 bajo la zona LONG.
+   (v17.7 = news_impact.json + ventanas HARD_BLOCK)
    CAMBIOS v17.7 (news_impact.json + ventana pre-evento):
    1. news_impact.json: nuevo archivo en GitHub con impacto esperado por categoría
    2. HARD_BLOCK ventana reducida a ±30 min (antes era ±120 min pre-evento)
@@ -330,9 +335,9 @@ else:
     rango_h1_8v = 0
     lateralizando = False
 
+lateral_activo = lateralizando
 if lateralizando:
-    print(f"LATERALIZACIÓN DETECTADA: rango H1 últimas 8v = {rango_h1_8v:.1f} pips < 50 — sin señal")
-    sys.exit(0)
+    print(f"LATERALIZACIÓN: rango H1 8v = {rango_h1_8v:.1f} < 50 — solo pasa zona con barrida alineada")
 
 # ── PASO 6: KILLZONE ─────────────────────────────────────────────
 h=hour_utc
@@ -639,6 +644,14 @@ for z in active_zones:
     )
     if h1_contra_zona and not sweep_reversal:
         continue  # saltar esta zona — no va con la estructura actual del mercado
+    # v17.9: EXENCIÓN LATERALIZACIÓN — en mercado lateral solo se evalúa una zona si hubo
+    # barrida de liquidez en ESA zona y el sesgo H1 va en la misma dirección de la entrada.
+    if lateral_activo:
+        _sweep_alineado = (tipo=='LONG' and judas_bajo_zona and sesgo_h1=='ALCISTA') or \
+                          (tipo=='SHORT' and judas_sobre_zona and sesgo_h1=='BAJISTA')
+        if not _sweep_alineado:
+            continue
+        eql_flags.append(f"↔LATERAL({rango_h1_8v:.0f}p)+SWEEP")
     # Si sweep_reversal activo, sube threshold — es señal de alta probabilidad pero requiere más confirmación
     if h1_contra_zona and sweep_reversal:
         score_entrar_min_sweep_bonus = 10  # se aplica abajo
@@ -820,6 +833,8 @@ result = {
     'kz_pts': kz_pts,
     'en_killzone': en_killzone,
     'judas': judas,
+    'lateral_activo': lateral_activo,
+    'rango_h1_8v': round(rango_h1_8v, 1),
     'red_hard': red_hard,
     'warn_msg': warn_msg,
     'signal': best_signal,
