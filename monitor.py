@@ -1,9 +1,11 @@
 #!/usr/bin/env python3
-"""MONITOR XAUUSD v17.9 — ejecutado desde GitHub por scheduled tasks
+"""MONITOR XAUUSD v17.10 — ejecutado desde GitHub por scheduled tasks
    CAMBIO v17.9 (2026-12-09): el filtro de lateralización v17.8 ya NO termina el script.
    En mercado lateral solo se evalúa una zona si hubo barrida de liquidez en ESA zona y el sesgo H1
    va en la misma dirección (sweep_reversal contra H1 NO exenta). Motivo: el 2026-12-09 el filtro
    v17.8 calló todo el día (rango H1 35-48) incluyendo la barrida de 3750 bajo la zona LONG.
+   CAMBIO v17.10 (2026-12-09): el tipo de zona se lee de la clave 'type' de zones.json (la que escribe
+   AUTO-ZONAS); antes solo leia 'tipo' (inexistente) y adivinaba por posicion del precio vs punto medio.
    (v17.7 = news_impact.json + ventanas HARD_BLOCK)
    CAMBIOS v17.7 (news_impact.json + ventana pre-evento):
    1. news_impact.json: nuevo archivo en GitHub con impacto esperado por categoría
@@ -469,12 +471,12 @@ tipos_en_precio = set()
 for z in active_zones:
     zh = float(z.get('zh', 0)); zl = float(z.get('zl', 0))
     if zl <= price_now <= zh:
-        tipos_en_precio.add(z.get('tipo', 'SHORT' if price_now > (zh+zl)/2 else 'LONG'))
+        tipos_en_precio.add(z.get('tipo', z.get('type', 'SHORT' if price_now > (zh+zl)/2 else 'LONG')))
 overlap_activo = 'SHORT' in tipos_en_precio and 'LONG' in tipos_en_precio
 
 for z in active_zones:
     zh = z['zh']; zl = z['zl']; zone_size = zh - zl
-    tipo = z.get('tipo', 'SHORT' if price_now > (zh+zl)/2 else 'LONG')
+    tipo = z.get('tipo', z.get('type', 'SHORT' if price_now > (zh+zl)/2 else 'LONG'))
 
     # v17.0: Judas simétrico — SHORT también detecta barrida arriba de zona
     if tipo == 'LONG':
