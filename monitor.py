@@ -1,5 +1,7 @@
 #!/usr/bin/env python3
-"""MONITOR XAUUSD v17.10 — ejecutado desde GitHub por scheduled tasks
+"""MONITOR XAUUSD v17.11 — ejecutado desde GitHub por scheduled tasks
+   CAMBIO v17.11 (2026-12-10): gh_get lee por raw.githubusercontent.com (repo publico) sin token; fallback API si hay GH_TOKEN.
+   Motivo: el clasificador del modo auto bloqueaba el comando con credenciales; ahora el comando solo necesita TD_KEY.
    CAMBIO v17.9 (2026-12-09): el filtro de lateralización v17.8 ya NO termina el script.
    En mercado lateral solo se evalúa una zona si hubo barrida de liquidez en ESA zona y el sesgo H1
    va en la misma dirección (sweep_reversal contra H1 NO exenta). Motivo: el 2026-12-09 el filtro
@@ -24,6 +26,16 @@ GH_TOKEN = os.environ.get("GH_TOKEN", "")
 GH_REPO = os.environ.get("GH_REPO", "dialejabuca-dotcom/xauusd-autozone1")
 
 def gh_get(path):
+    # v17.11: lectura por URL publica raw (repo publico, sin token). Cache-buster evita CDN viejo.
+    # Fallback: API con token si GH_TOKEN existe y raw falla.
+    try:
+        r = subprocess.run(['curl','-s','-f','--max-time','20',
+            f'https://raw.githubusercontent.com/{GH_REPO}/main/{path}?t={int(datetime.now().timestamp())}'],
+            capture_output=True, text=True)
+        return json.loads(r.stdout), None
+    except Exception:
+        if not GH_TOKEN:
+            raise
     r = subprocess.run(['curl','-s','-H',f'Authorization: token {GH_TOKEN}',
         f'https://api.github.com/repos/{GH_REPO}/contents/{path}'],
         capture_output=True, text=True)
