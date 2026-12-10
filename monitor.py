@@ -1,5 +1,7 @@
 #!/usr/bin/env python3
-"""MONITOR XAUUSD v17.11 — ejecutado desde GitHub por scheduled tasks
+"""MONITOR XAUUSD v17.12 — ejecutado desde GitHub por scheduled tasks
+   CAMBIO v17.12 (2026-12-10): (1) zona descartada si el precio ya paso >10 mas alla del borde lejano; (2) tope de riesgo 30 (20 si zona >35).
+   Motivo: SHORT 3725.46 con SL 3826.56 (riesgo 101) desde zona 3760-3816 ya recorrida. Sin tope en el codigo.
    CAMBIO v17.11 (2026-12-10): gh_get lee por raw.githubusercontent.com (repo publico) sin token; fallback API si hay GH_TOKEN.
    Motivo: el clasificador del modo auto bloqueaba el comando con credenciales; ahora el comando solo necesita TD_KEY.
    CAMBIO v17.9 (2026-12-09): el filtro de lateralización v17.8 ya NO termina el script.
@@ -490,6 +492,13 @@ for z in active_zones:
     zh = z['zh']; zl = z['zl']; zone_size = zh - zl
     tipo = z.get('tipo', z.get('type', 'SHORT' if price_now > (zh+zl)/2 else 'LONG'))
 
+    # v17.12: zona ya recorrida — el precio ya pasó >10 más allá del borde lejano: no es punto de entrada
+    if (tipo == 'SHORT' and price_now < zl - 10) or (tipo == 'LONG' and price_now > zh + 10):
+        continue
+    # v17.12: invalidación documentada en el skill (SHORT: precio > zh*1.005 | LONG: precio < zl*0.995)
+    if (tipo == 'SHORT' and price_now > zh * 1.005) or (tipo == 'LONG' and price_now < zl * 0.995):
+        continue
+
     # v17.0: Judas simétrico — SHORT también detecta barrida arriba de zona
     if tipo == 'LONG':
         judas_bajo_zona, pips_bajo = detectar_judas_bajo_zona(m5_lows, m5_closes, zl)
@@ -697,6 +706,10 @@ for z in active_zones:
     else:
         entrada=price_now; sl_calc=zh+10 if tipo=='SHORT' else zl-10
     riesgo=abs(entrada-sl_calc)
+    # v17.12: tope de riesgo (skill: SL max $30; zona MUY AMPLIA >35 max $20). Sin tope = no hay señal.
+    _riesgo_max = 20 if zone_size > 35 else 30
+    if riesgo > _riesgo_max:
+        continue
     # v17.3 FIX: T1 = 1:2 (dos veces el riesgo) — estándar SMC/ICT para zonas AMPLIA y MUY_AMPLIA
     # T1 anterior siempre daba 1:1 porque era entrada±riesgo → RR=1.0 siempre → nunca entraba
     t1=entrada-2*riesgo if tipo=='SHORT' else entrada+2*riesgo
