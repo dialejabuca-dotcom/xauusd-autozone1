@@ -1,5 +1,7 @@
 #!/usr/bin/env python3
-"""MONITOR XAUUSD v17.14 — ejecutado desde GitHub por scheduled tasks
+"""MONITOR XAUUSD v17.15 — ejecutado desde GitHub por scheduled tasks
+   CAMBIO v17.15 (2026-12-15): Make fuera del sistema — se quita la lectura de m5_signal.json (PASO 4);
+   umbral de zonas viejas 90 -> 50 min (con corridas :02/:32 las zonas se renuevan ~cada hora).
    CAMBIO v17.14 (2026-12-15): antiguedad del CHoCH M5 = primera vela que rompio el swing (antes: la ultima que cerro
    mas alla, lo que hacia ver 'fresco' un CHoCH viejo); CHoCH en contra mas reciente invalida al anterior. Ventana entrada 12v.
    CAMBIO v17.13 (2026-12-15): lotes = $100 de riesgo (0.10 lotes por 10 de SL, min 0.01) + push muestra ~$;
@@ -126,18 +128,18 @@ h1_lows=[float(v['low']) for v in h1]; h1_closes=[float(v['close']) for v in h1]
 
 # ── PASO 3: ZONAS ─────────────────────────────────────────────────
 zones, _ = gh_get('zones.json')
-# v17.13: si zones.json tiene >90 min, disparar la GitHub Action auto-zonas (su cron no corre confiable).
+# v17.13/v17.15: si zones.json tiene >50 min, disparar la GitHub Action auto-zonas (su cron no corre confiable).
 # Usa la zona actual en esta corrida; la siguiente corrida ya lee zonas frescas. Silencioso si falla.
 try:
     _zu = datetime.fromisoformat(str(zones.get('updated','')).replace('Z','+00:00'))
     _zedad = (datetime.now(timezone.utc) - _zu).total_seconds()/60
-    if _zedad > 90 and GH_TOKEN:
+    if _zedad > 50 and GH_TOKEN:
         _r = subprocess.run(['curl','-s','-o','/dev/null','-w','%{http_code}','--max-time','15','-X','POST',
             '-H',f'Authorization: token {GH_TOKEN}','-H','Accept: application/vnd.github+json',
             '-H','Content-Type: application/json','-d','{"ref":"main"}',
             f'https://api.github.com/repos/{GH_REPO}/actions/workflows/auto-zonas.yml/dispatches'],
             capture_output=True, text=True)
-        print(f"ZONAS VIEJAS ({_zedad:.0f} min) -> dispatch auto-zonas: HTTP {_r.stdout}")
+        print(f"ZONAS VIEJAS ({_zedad:.0f} min > 50) -> dispatch auto-zonas: HTTP {_r.stdout}")
 except Exception as _e:
     print(f"zonas edad: no se pudo evaluar ({_e})")
 sesgo_semanal = zones.get('sesgo_semanal', 'AMBIGUO')
@@ -213,19 +215,8 @@ if not active_zones:
     print("Sin zonas activas - silencio")
     sys.exit(0)
 
-# ── PASO 4: SIGNAL ACTIVA ─────────────────────────────────────────
-try:
-    sig, _ = gh_get('m5_signal.json')
-    if sig.get('active'):
-        ts = datetime.fromisoformat(sig['timestamp'].replace('Z','+00:00'))
-        edad = (now_utc - ts).total_seconds() / 60
-        if edad <= 35:
-            print(f"SIGNAL ACTIVA ({edad:.0f}min) - re-push y stop")
-            with open('/tmp/signal_activa.json','w') as f:
-                json.dump({'activa': True, 'edad': edad, 'signal': sig}, f)
-            sys.exit(2)
-except:
-    pass
+# ── PASO 4: (v17.15) eliminado — leía m5_signal.json de Make; Make fuera del sistema.
+#    Además, si ese archivo tenía active=true reciente, el monitor salía (exit 2) sin señal.
 
 # ── PASO 5: SESGO H1 ─────────────────────────────────────────────
 def swing_highs_crono(highs, ventana=18):
