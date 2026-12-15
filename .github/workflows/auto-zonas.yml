@@ -229,4 +229,9 @@ jobs:
           TIMESTAMP=$(python3 -c "import json; print(json.load(open('zones.json'))['updated'])")
           git commit -m "auto: zonas+macro $TIMESTAMP" || echo "noop — sin cambios"
           git remote set-url origin https://x-access-token:${{ secrets.GH_PAT }}@github.com/dialejabuca-dotcom/xauusd-autozone1.git
-          git push origin main
+          # 2026-12-15: si otro commit llegó mientras corría, integrarlo y reintentar (hasta 3 veces)
+          for i in 1 2 3; do
+            git pull --rebase origin main && git push origin main && exit 0
+            echo "push rechazado, reintento $i"; sleep 5
+          done
+          exit 1
