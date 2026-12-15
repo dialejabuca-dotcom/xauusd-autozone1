@@ -1,5 +1,7 @@
 #!/usr/bin/env python3
-"""MONITOR XAUUSD v17.12 — ejecutado desde GitHub por scheduled tasks
+"""MONITOR XAUUSD v17.13 — ejecutado desde GitHub por scheduled tasks
+   CAMBIO v17.13 (2026-12-15): lotes = $100 de riesgo (0.10 lotes por 10 de SL, min 0.01) + push muestra ~$;
+   si zones.json tiene >90 min, dispara la GitHub Action auto-zonas (cron de GitHub no confiable).
    CAMBIO v17.12 (2026-12-10): (1) zona descartada si el precio ya paso >10 mas alla del borde lejano; (2) tope de riesgo 30 (20 si zona >35).
    Motivo: SHORT 3725.46 con SL 3826.56 (riesgo 101) desde zona 3760-3816 ya recorrida. Sin tope en el codigo.
    CAMBIO v17.11 (2026-12-10): gh_get lee por raw.githubusercontent.com (repo publico) sin token; fallback API si hay GH_TOKEN.
@@ -122,6 +124,20 @@ h1_lows=[float(v['low']) for v in h1]; h1_closes=[float(v['close']) for v in h1]
 
 # ── PASO 3: ZONAS ─────────────────────────────────────────────────
 zones, _ = gh_get('zones.json')
+# v17.13: si zones.json tiene >90 min, disparar la GitHub Action auto-zonas (su cron no corre confiable).
+# Usa la zona actual en esta corrida; la siguiente corrida ya lee zonas frescas. Silencioso si falla.
+try:
+    _zu = datetime.fromisoformat(str(zones.get('updated','')).replace('Z','+00:00'))
+    _zedad = (datetime.now(timezone.utc) - _zu).total_seconds()/60
+    if _zedad > 90 and GH_TOKEN:
+        _r = subprocess.run(['curl','-s','-o','/dev/null','-w','%{http_code}','--max-time','15','-X','POST',
+            '-H',f'Authorization: token {GH_TOKEN}','-H','Accept: application/vnd.github+json',
+            '-H','Content-Type: application/json','-d','{"ref":"main"}',
+            f'https://api.github.com/repos/{GH_REPO}/actions/workflows/auto-zonas.yml/dispatches'],
+            capture_output=True, text=True)
+        print(f"ZONAS VIEJAS ({_zedad:.0f} min) -> dispatch auto-zonas: HTTP {_r.stdout}")
+except Exception as _e:
+    print(f"zonas edad: no se pudo evaluar ({_e})")
 sesgo_semanal = zones.get('sesgo_semanal', 'AMBIGUO')
 
 # v15.0: PDH/PDL y Asian range desde zones.json
@@ -718,7 +734,10 @@ for z in active_zones:
     # Si hay EQL+compresión (setup institucional confirmado) RR mínimo = 1.3
     rr_min = 1.3 if (eql_detectado and compresion_detectada) else 1.5
     rr_ok=rr>=rr_min
-    lotes=round(10/max(riesgo*100,1),3)
+    # v17.13: riesgo $100 por trade (cuenta FTMO 100K). XAUUSD: 1 lote = $100 por $1 de precio.
+    # 0.10 lotes con SL de 10 = $100. Lote minimo 0.01.
+    lotes=max(0.01, round(100/max(riesgo*100,0.01),2))
+    riesgo_usd=round(lotes*riesgo*100)
 
     # Threshold sin CHoCH — EQL+compresión SON la confirmación institucional
     # No necesitan CHoCH encima si el setup ya está completo
@@ -745,7 +764,7 @@ for z in active_zones:
             'tipo':tipo,'zh':zh,'zl':zl,'zone_size':zone_size,
             'score':score,'score_entrar_min':score_entrar_min,
             'entrada':entrada,'sl_calc':sl_calc,'riesgo':riesgo,
-            't1':t1,'rr':rr,'rr_ok':rr_ok,'lotes':lotes,
+            't1':t1,'rr':rr,'rr_ok':rr_ok,'lotes':lotes,'riesgo_usd':riesgo_usd,
             'choch':choch,'choch_confirmado':choch_confirmado,'choch_presente':choch_presente,
             'choch_valido_entrada':choch_valido_entrada,'velas':velas,'estr':estr,
             'pat_line':pat_line,'puede_entrar':puede_entrar,
@@ -825,7 +844,7 @@ if best_signal:
             f"{hora_col} COL | Score {score}/{score_min} | {choch_str}{judas_str}{eql_str}{warn_str}{aviso_str}{sweep_rev_str}\n"
             f"Zona: {zl:.0f}–{zh:.0f} | H1:{sesgo_h1}{patron_str}{h4_str} | Sem:{sesgo_semanal}\n"
             f"Entrada: {entrada:.2f} | SL: {s['sl_calc']:.2f} | T1: {t1:.2f}\n"
-            f"RR: {rr:.1f}x | Lotes: {lotes} | KZ: {kz_name}{kz_emoji}\n"
+            f"RR: {rr:.1f}x | Lotes: {lotes} (~${s.get('riesgo_usd',0)}) | KZ: {kz_name}{kz_emoji}\n"
             f"{pat}{news_str}"
         )
     elif score >= 50 and not red_hard:
