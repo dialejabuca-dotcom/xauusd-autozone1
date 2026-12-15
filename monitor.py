@@ -1,5 +1,7 @@
 #!/usr/bin/env python3
-"""MONITOR XAUUSD v17.13 — ejecutado desde GitHub por scheduled tasks
+"""MONITOR XAUUSD v17.14 — ejecutado desde GitHub por scheduled tasks
+   CAMBIO v17.14 (2026-12-15): antiguedad del CHoCH M5 = primera vela que rompio el swing (antes: la ultima que cerro
+   mas alla, lo que hacia ver 'fresco' un CHoCH viejo); CHoCH en contra mas reciente invalida al anterior. Ventana entrada 12v.
    CAMBIO v17.13 (2026-12-15): lotes = $100 de riesgo (0.10 lotes por 10 de SL, min 0.01) + push muestra ~$;
    si zones.json tiene >90 min, dispara la GitHub Action auto-zonas (cron de GitHub no confiable).
    CAMBIO v17.12 (2026-12-10): (1) zona descartada si el precio ya paso >10 mas alla del borde lejano; (2) tope de riesgo 30 (20 si zona >35).
@@ -417,7 +419,8 @@ for i in range(2, min(len(m5_lows)-1, CHOCH_VENTANA+1)):
     if m5_lows[i]<m5_lows[i-1] and m5_lows[i]<m5_lows[i+1]:  # swing low en i
         for j in range(1, i):  # velas más recientes que el swing
             if m5_closes[j] < m5_lows[i]:  # cierre rompió el swing low
-                choch_short=True; velas_s=j; estr_s,_=validar_estructura('SHORT',i); break
+                choch_short=True; velas_s=max(velas_s if velas_s!=99 else 0, j); estr_s,_=validar_estructura('SHORT',i)
+                # v17.14: NO break — seguir hasta la vela más vieja que rompió = momento real del CHoCH
     if choch_short: break
 
 choch_long=False; velas_l=99; estr_l=False
@@ -425,8 +428,18 @@ for i in range(2, min(len(m5_highs)-1, CHOCH_VENTANA+1)):
     if m5_highs[i]>m5_highs[i-1] and m5_highs[i]>m5_highs[i+1]:  # swing high en i
         for j in range(1, i):  # velas más recientes que el swing
             if m5_closes[j] > m5_highs[i]:  # cierre rompió el swing high
-                choch_long=True; velas_l=j; estr_l,_=validar_estructura('LONG',i); break
+                choch_long=True; velas_l=max(velas_l if velas_l!=99 else 0, j); estr_l,_=validar_estructura('LONG',i)
+                # v17.14: NO break — seguir hasta la vela más vieja que rompió = momento real del CHoCH
     if choch_long: break
+
+# v17.14: CHoCH en contra más reciente invalida al anterior (el último cambio de estructura manda)
+choch_invalidado = ''
+if choch_short and choch_long:
+    if velas_l < velas_s:
+        choch_short=False; choch_invalidado=f'SHORT({velas_s}v) invalidado por CHoCH LONG {velas_l}v'
+    elif velas_s < velas_l:
+        choch_long=False; choch_invalidado=f'LONG({velas_l}v) invalidado por CHoCH SHORT {velas_s}v'
+if choch_invalidado: print('CHoCH:', choch_invalidado)
 
 # Frescura gradual — siempre el mejor CHoCH disponible en este run
 # choch_*_fresco = True → score +30 (velas ≤6)
