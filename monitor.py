@@ -1,5 +1,7 @@
 #!/usr/bin/env python3
-"""MONITOR XAUUSD v17.17 — ejecutado desde GitHub por scheduled tasks
+"""MONITOR XAUUSD v17.18 — ejecutado desde GitHub por scheduled tasks
+   CAMBIO v17.18 (2026-12-16): muestra 🔄FLIP rN en el push cuando la zona viene de role reversal/breaker
+   (zonas calculadas por zonas_calc.py en la Action auto-zonas).
    CAMBIO v17.17 (2026-12-16): dispatch de auto-zonas en CADA corrida = heartbeat (cada ejecucion real del
    monitor deja un run workflow_dispatch en GitHub) + zonas cada 30 min. Costo: 3 creditos clave GitHub/corrida.
    CAMBIO v17.16 (2026-12-16): (1) PDH/PDL/Asia se leen de macro_contexto (antes 0 → sin puntos ni niveles);
@@ -519,6 +521,7 @@ overlap_activo = 'SHORT' in tipos_en_precio and 'LONG' in tipos_en_precio
 for z in active_zones:
     zh = z['zh']; zl = z['zl']; zone_size = zh - zl
     tipo = z.get('tipo', z.get('type', 'SHORT' if price_now > (zh+zl)/2 else 'LONG'))
+    _flip_flag = f"🔄FLIP r{z.get('retests',0)}" if z.get('origen')=='flip' else ''  # v17.18 role reversal / breaker
 
     # v17.12: zona ya recorrida — el precio ya pasó >10 más allá del borde lejano: no es punto de entrada
     if (tipo == 'SHORT' and price_now < zl - 10) or (tipo == 'LONG' and price_now > zh + 10):
@@ -642,6 +645,7 @@ for z in active_zones:
     # v14.3+v17.0: BONUS EQL/EQH + Compresión + Judas Sweep + Acumulación por tiempo
     eql_bonus = 0
     eql_flags = []
+    if _flip_flag: eql_flags.append(_flip_flag)
     # EQL (Equal Lows) → LONG setup | EQH (Equal Highs) → SHORT setup — simétrico
     if eql_detectado and tipo == 'LONG':
         eql_bonus += 15

@@ -27,6 +27,7 @@ jobs:
           curl -s "https://api.twelvedata.com/time_series?symbol=XAU%2FUSD&interval=1day&outputsize=15&apikey=21fe3d64e76247199a434bff93f9dffd" > /tmp/az_d1.json
           # 4H — 20 velas para Asian range (sesion asiatica = 00:00-08:00 UTC)
           curl -s "https://api.twelvedata.com/time_series?symbol=XAU%2FUSD&interval=4h&outputsize=20&apikey=21fe3d64e76247199a434bff93f9dffd" > /tmp/az_4h.json
+          curl -s "https://api.twelvedata.com/time_series?symbol=XAU%2FUSD&interval=15min&outputsize=200&apikey=21fe3d64e76247199a434bff93f9dffd" > /tmp/az_m15.json
           python3 -c "
           import json, sys
           d = json.load(open('/tmp/az_h1.json'))
@@ -142,84 +143,8 @@ jobs:
           print('macro_contexto calculado y guardado')
           "
 
-      - name: Calculate OB zones and build zones.json
-        run: |
-          python3 -c "
-          import json
-          from datetime import datetime, timezone
-
-          vals = json.load(open('/tmp/az_h1.json'))['values']
-          highs  = [float(v['high'])  for v in vals]
-          lows   = [float(v['low'])   for v in vals]
-          opens  = [float(v['open'])  for v in vals]
-          closes = [float(v['close']) for v in vals]
-          precio = closes[0]
-
-          # Sesgo H1
-          sh, sl = [], []
-          for i in range(1, len(vals)-1):
-              if highs[i] > highs[i-1] and highs[i] > highs[i+1]: sh.append(highs[i])
-              if lows[i]  < lows[i-1]  and lows[i]  < lows[i+1]:  sl.append(lows[i])
-          sesgo = 'LATERAL'
-          if len(sh) >= 2 and len(sl) >= 2:
-              if sh[0] < sh[1] and sl[0] < sl[1]: sesgo = 'BAJISTA'
-              elif sh[0] > sh[1] and sl[0] > sl[1]: sesgo = 'ALCISTA'
-          print(f'precio={precio:.2f} sesgo={sesgo}')
-
-          # OB SHORT (max 1 — la mas reciente por encima del precio)
-          short_zones = []
-          for i in range(len(vals)-2):
-              if opens[i] > closes[i] * 1.004:
-                  for j in range(i+1, min(i+10, len(vals))):
-                      if closes[j] > opens[j]:
-                          zh = max(opens[j], closes[j])
-                          zl = min(opens[j], closes[j])
-                          size = zh - zl
-                          if size > 1.0 and precio < zh * 1.005:
-                              short_zones.append({'type':'SHORT','zh':round(zh,2),'zl':round(zl,2),'sl':round(zh+size,2),'t1':round(zl-size*1.5,2)})
-                              break
-              if len(short_zones) >= 1: break
-
-          # OB LONG (max 1 — la mas reciente por debajo del precio)
-          long_zones = []
-          for i in range(len(vals)-2):
-              if closes[i] > opens[i] * 1.004:
-                  for j in range(i+1, min(i+10, len(vals))):
-                      if opens[j] > closes[j]:
-                          zh = max(opens[j], closes[j])
-                          zl = min(opens[j], closes[j])
-                          size = zh - zl
-                          if size > 1.0 and precio > zl * 0.995:
-                              long_zones.append({'type':'LONG','zh':round(zh,2),'zl':round(zl,2),'sl':round(zl-size,2),'t1':round(zh+size*1.5,2)})
-                              break
-              if len(long_zones) >= 1: break
-
-          zones_list = short_zones + long_zones
-          print(f'zonas: {len(short_zones)} SHORT + {len(long_zones)} LONG')
-
-          high_48h = max(highs[:48])
-          low_48h  = min(lows[:48])
-
-          # Cargar macro_contexto calculado en step anterior
-          macro_ctx = json.load(open('/tmp/az_macro.json'))
-          sesgo_semanal = macro_ctx['sesgo_semanal']
-          print(f'sesgo_semanal={sesgo_semanal} zona_precio={macro_ctx[\"zona_precio\"]}')
-
-          timestamp_str = datetime.now(timezone.utc).strftime('%Y-%m-%dT%H:%M:%SZ')
-          zones_data = {
-              'updated': timestamp_str,
-              'sesgo': sesgo,
-              'sesgo_semanal': sesgo_semanal,
-              'macro_contexto': macro_ctx,
-              'precio_actual': round(precio, 2),
-              'high_48h': round(high_48h, 2),
-              'low_48h':  round(low_48h, 2),
-              'zones': zones_list
-          }
-          with open('zones.json', 'w') as f:
-              json.dump(zones_data, f, separators=(',', ':'))
-          print(f'zones.json escrito: {len(zones_list)} zonas | {timestamp_str}')
-          "
+      - name: Calculate zones (zonas_calc.py — OB + role reversal/breaker flips)
+        run: python3 zonas_calc.py
 
       - name: Commit and push zones.json
         run: |
