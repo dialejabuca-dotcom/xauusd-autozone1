@@ -1,5 +1,8 @@
 #!/usr/bin/env python3
-"""MONITOR XAUUSD v17.15 — ejecutado desde GitHub por scheduled tasks
+"""MONITOR XAUUSD v17.16 — ejecutado desde GitHub por scheduled tasks
+   CAMBIO v17.16 (2026-12-16): (1) PDH/PDL/Asia se leen de macro_contexto (antes 0 → sin puntos ni niveles);
+   (2) POTENCIAL: niveles reales de liquidez en la direccion del trade; push muestra 1:1, T2, T3 y potencial en R;
+   🚀 si potencial >=5R y a favor de H4 (runner T3 valido). No cambia la decision de ENTRAR.
    CAMBIO v17.15 (2026-12-15): Make fuera del sistema — se quita la lectura de m5_signal.json (PASO 4);
    umbral de zonas viejas 90 -> 50 min (con corridas :02/:32 las zonas se renuevan ~cada hora).
    CAMBIO v17.14 (2026-12-15): antiguedad del CHoCH M5 = primera vela que rompio el swing (antes: la ultima que cerro
@@ -145,10 +148,12 @@ except Exception as _e:
 sesgo_semanal = zones.get('sesgo_semanal', 'AMBIGUO')
 
 # v15.0: PDH/PDL y Asian range desde zones.json
-pdh = float(zones.get('pdh', 0))
-pdl = float(zones.get('pdl', 0))
-asian_high = float(zones.get('asian_high', 0))
-asian_low  = float(zones.get('asian_low', 0))
+# v17.16: la GitHub Action guarda estos niveles dentro de 'macro_contexto' (no en la raíz) → antes quedaban en 0
+_mc = zones.get('macro_contexto', {}) or {}
+pdh = float(zones.get('pdh') or _mc.get('pdh') or 0)
+pdl = float(zones.get('pdl') or _mc.get('pdl') or 0)
+asian_high = float(zones.get('asian_high') or _mc.get('asian_high') or 0)
+asian_low  = float(zones.get('asian_low') or _mc.get('asian_low') or 0)
 
 # v14.3: DETECTAR EQL, COMPRESIÓN Y JUDAS SWEEP EXTENDIDO
 def detectar_eql(lows, ventana=24, tolerancia=5.0):
@@ -742,6 +747,22 @@ for z in active_zones:
     # 0.10 lotes con SL de 10 = $100. Lote minimo 0.01.
     lotes=max(0.01, round(100/max(riesgo*100,0.01),2))
     riesgo_usd=round(lotes*riesgo*100)
+    # v17.16: POTENCIAL — niveles de liquidez reales en la dirección del trade (H1/H4/PDH-PDL/Asia/zonas opuestas)
+    _niv = []
+    if tipo=='SHORT':
+        _niv = [x for x in [pdl, asian_low, min(h4_lows) if h4_lows else 0, min(h1_lows) if h1_lows else 0]
+                + [float(zz['zh']) for zz in zones.get('zones',[]) if zz.get('type')=='LONG'] if 0 < x < entrada]
+        _niv = sorted(set(round(x,2) for x in _niv), reverse=True)   # del más cercano al más lejano
+    else:
+        _niv = [x for x in [pdh, asian_high, max(h4_highs) if h4_highs else 0, max(h1_highs) if h1_highs else 0]
+                + [float(zz['zl']) for zz in zones.get('zones',[]) if zz.get('type')=='SHORT'] if x > entrada]
+        _niv = sorted(set(round(x,2) for x in _niv))
+    t_1a1 = entrada - riesgo if tipo=='SHORT' else entrada + riesgo
+    _r = lambda x: abs(x-entrada)/max(riesgo,0.01)
+    t2_nivel = next((x for x in _niv if _r(x) >= 2), None)
+    t3_nivel = _niv[-1] if _niv and _r(_niv[-1]) >= 2 else None
+    potencial_r = round(_r(t3_nivel),1) if t3_nivel else round(rr,1)
+    alto_potencial = potencial_r >= 5 and h4_alineado
 
     # Threshold sin CHoCH — EQL+compresión SON la confirmación institucional
     # No necesitan CHoCH encima si el setup ya está completo
@@ -768,7 +789,7 @@ for z in active_zones:
             'tipo':tipo,'zh':zh,'zl':zl,'zone_size':zone_size,
             'score':score,'score_entrar_min':score_entrar_min,
             'entrada':entrada,'sl_calc':sl_calc,'riesgo':riesgo,
-            't1':t1,'rr':rr,'rr_ok':rr_ok,'lotes':lotes,'riesgo_usd':riesgo_usd,
+            't1':t1,'rr':rr,'rr_ok':rr_ok,'lotes':lotes,'riesgo_usd':riesgo_usd,'t_1a1':t_1a1,'t2_nivel':t2_nivel,'t3_nivel':t3_nivel,'potencial_r':potencial_r,'alto_potencial':alto_potencial,'niveles_liq':_niv[:6],
             'choch':choch,'choch_confirmado':choch_confirmado,'choch_presente':choch_presente,
             'choch_valido_entrada':choch_valido_entrada,'velas':velas,'estr':estr,
             'pat_line':pat_line,'puede_entrar':puede_entrar,
@@ -791,6 +812,18 @@ for z in active_zones:
             # v17.6
             'sweep_reversal':sweep_reversal,'h1_contra_zona':h1_contra_zona
         }
+
+def _linea_potencial(s):
+    # v17.16: 1:1 | T2 nivel real | T3 runner (solo a favor de H4) | potencial en R
+    t2 = f"{s['t2_nivel']:.2f}" if s.get('t2_nivel') else "-"
+    t3 = f"{s['t3_nivel']:.2f}" if s.get('t3_nivel') else "-"
+    if s.get('alto_potencial'):
+        tag = f"🚀 Potencial {s['potencial_r']}R — runner T3 válido (a favor H4)"
+    elif s.get('h4_alineado'):
+        tag = f"Potencial {s['potencial_r']}R"
+    else:
+        tag = f"Potencial {s['potencial_r']}R — contra H4: solo T1/T2, sin runner"
+    return f"1:1 {s['t_1a1']:.2f} | T2 {t2} | T3 {t3}\n{tag}"
 
 # ── PASO 11: OUTPUT PARA EL TRIGGER ──────────────────────────────
 push_needed = False
@@ -849,6 +882,7 @@ if best_signal:
             f"Zona: {zl:.0f}–{zh:.0f} | H1:{sesgo_h1}{patron_str}{h4_str} | Sem:{sesgo_semanal}\n"
             f"Entrada: {entrada:.2f} | SL: {s['sl_calc']:.2f} | T1: {t1:.2f}\n"
             f"RR: {rr:.1f}x | Lotes: {lotes} (~${s.get('riesgo_usd',0)}) | KZ: {kz_name}{kz_emoji}\n"
+            f"{_linea_potencial(s)}\n"
             f"{pat}{news_str}"
         )
     elif score >= 50 and not red_hard:
