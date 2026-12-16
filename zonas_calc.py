@@ -61,6 +61,40 @@ def flip_info(z, m15):
         dentro=toca
     return True, retests
 
+def dobles(m15, max_dist=3.0, min_sep=3, confirm_win=8, lookback=48):
+    """Doble suelo / doble techo en M15 (m15 más antiguo primero).
+    Suelo: dos mínimos swing (±2 velas) a <= max_dist puntos, separados >= min_sep velas (45 min),
+    el 2.º no rompe el 1.º por más de 0.5. Cuello = máximo entre ambos. Confirmado si una vela M15
+    CIERRA por encima del cuello en las últimas confirm_win velas y nadie cerró debajo del mínimo después.
+    Techo: simétrico. Teoría: double bottom/top (cuello + measured move) y Wyckoff SC-AR-ST-SOS."""
+    c=m15[-lookback:]; n=len(c)
+    H=[float(x['high']) for x in c]; L=[float(x['low']) for x in c]; C=[float(x['close']) for x in c]
+    out=[]
+    sl=[i for i in range(2,n-2) if L[i]<=min(L[i-2:i]+L[i+1:i+3])]
+    sh=[i for i in range(2,n-2) if H[i]>=max(H[i-2:i]+H[i+1:i+3])]
+    for kind,idx in (('LONG',sl),('SHORT',sh)):
+        best=None
+        for ai in range(len(idx)):
+            for bi in range(ai+1,len(idx)):
+                a,b=idx[ai],idx[bi]
+                if b-a<min_sep: continue
+                if kind=='LONG':
+                    if abs(L[b]-L[a])>max_dist or L[b]<L[a]-0.5: continue
+                    neck=max(H[a:b+1]); ext=min(L[a],L[b])
+                    br=[k for k in range(b+1,n) if C[k]>neck]
+                    if not br or n-1-br[0]>=confirm_win: continue
+                    if any(C[k]<ext for k in range(b+1,n)): continue
+                else:
+                    if abs(H[b]-H[a])>max_dist or H[b]>H[a]+0.5: continue
+                    neck=min(L[a:b+1]); ext=max(H[a],H[b])
+                    br=[k for k in range(b+1,n) if C[k]<neck]
+                    if not br or n-1-br[0]>=confirm_win: continue
+                    if any(C[k]>ext for k in range(b+1,n)): continue
+                cand=dict(type=kind,neck=neck,ext=ext,t_a=c[a]['datetime'],t_b=c[b]['datetime'],t_break=c[br[0]]['datetime'])
+                if best is None or cand['t_b']>best['t_b']: best=cand
+        if best: out.append(best)
+    return out
+
 def calcular(h1, m15_newest_first):
     precio=float(h1[0]['close'])
     m15=list(reversed(m15_newest_first))
@@ -80,6 +114,7 @@ def calcular(h1, m15_newest_first):
             continue
         if z['type']=='SHORT' and z['zl'] >= precio*0.995 and not short_z: short_z.append(z)
         if z['type']=='LONG'  and z['zh'] <= precio*1.005 and not long_z: long_z.append(z)
+    extra_dobles=[]
     def fmt(z, origen='ob'):
         size=z['zh']-z['zl']; d=dict(type=z['type'],zh=round(z['zh'],2),zl=round(z['zl'],2))
         if z['type']=='SHORT': d.update(sl=round(z['zh']+size,2), t1=round(z['zl']-size*1.5,2))
@@ -87,7 +122,9 @@ def calcular(h1, m15_newest_first):
         d['origen']=origen
         if origen=='flip': d['retests']=z['retests']
         return d
+    # dobles: los detecta monitor.py en tiempo real con sus propias velas (sin el atraso de zones.json)
     zones=[fmt(z) for z in short_z+long_z]+[fmt(f,'flip') for f in sorted(flips, key=lambda f: abs(precio-(f['zl'] if f['type']=='SHORT' else f['zh'])))[:2]]  # las 2 más cercanas al precio
+    zones += extra_dobles
     return precio, zones
 
 if __name__=='__main__':

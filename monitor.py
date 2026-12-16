@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
-"""MONITOR XAUUSD v17.19 — ejecutado desde GitHub por scheduled tasks
+"""MONITOR XAUUSD v17.20 — ejecutado desde GitHub por scheduled tasks
+   CAMBIO v17.20 (2026-12-16): 👀🧪 DOBLE SUELO/TECHO EN PRUEBA — push propio con entrada, SL y objetivo medido.
    CAMBIO v17.19 (2026-12-16): zonas flip → entrada en el borde cercano (SHORT=zl, LONG=zh), SL = borde lejano ±4.
    CAMBIO v17.18 (2026-12-16): muestra 🔄FLIP rN en el push cuando la zona viene de role reversal/breaker
    (zonas calculadas por zonas_calc.py en la Action auto-zonas).
@@ -107,7 +108,7 @@ def fetch_td(interval, outputsize, retries=3):
     print(f"TD 429 agotado en {interval} — salida silenciosa")
     sys.exit(0)
 
-m5 = fetch_td('5min', 40)
+m5 = fetch_td('5min', 120)   # v17.20: 120 velas (10 h) para construir M15 del doble suelo/techo
 h1 = fetch_td('1h', 30)
 
 # v15.0: H4 — sesgo macro extra (1 fetch adicional)
@@ -521,6 +522,7 @@ overlap_activo = 'SHORT' in tipos_en_precio and 'LONG' in tipos_en_precio
 
 for z in active_zones:
     zh = z['zh']; zl = z['zl']; zone_size = zh - zl
+    if z.get('origen') == 'doble': continue   # v17.20: doble suelo/techo va por su propio camino (👀 en prueba)
     tipo = z.get('tipo', z.get('type', 'SHORT' if price_now > (zh+zl)/2 else 'LONG'))
     _flip_flag = f"🔄FLIP r{z.get('retests',0)}" if z.get('origen')=='flip' else ''  # v17.18 role reversal / breaker
 
@@ -919,6 +921,58 @@ if best_signal:
             f"{pat}{news_str}"
         )
 
+# v17.20: 👀 EN PRUEBA — DOBLE SUELO / DOBLE TECHO confirmado (zonas_calc.dobles, ruptura fresca de cuello en M15)
+# Backtest 7–16 dic (20 casos, entrada al cierre de la ruptura, SL detrás del extremo ±2, objetivo = altura medida):
+# 14 ganadas / 6 perdidas, +1.7R neto. Va aparte de las reglas SMC; no reemplaza una señal ENTRAR normal.
+doble_signal = None
+def _m15_desde_m5(m5v):
+    """Arma velas M15 cerradas (más antigua primero) con las M5 cerradas (m5v[0] es la vela en formación)."""
+    c=list(reversed(m5v[1:])); out=[]; i=0
+    while i+2 < len(c):
+        if int(c[i]['datetime'][14:16]) % 15 == 0:
+            g=c[i:i+3]
+            if all(int(x['datetime'][14:16]) == int(c[i]['datetime'][14:16])+5*k for k,x in enumerate(g)):
+                out.append({'datetime':g[0]['datetime'],'open':g[0]['open'],'close':g[2]['close'],
+                            'high':str(max(float(x['high']) for x in g)),'low':str(min(float(x['low']) for x in g))})
+                i+=3; continue
+        i+=1
+    return out
+_dobles=[]
+try:
+    import zonas_calc as _zc
+    for d in _zc.dobles(_m15_desde_m5(m5), confirm_win=1):   # solo si la ÚLTIMA M15 cerrada rompió el cuello
+        alt=abs(d['neck']-d['ext'])
+        if 1.0 < alt <= 35:
+            _dobles.append(dict(type=d['type'], zh=d['neck'] if d['type']=='LONG' else d['ext'],
+                                zl=d['ext'] if d['type']=='LONG' else d['neck'],
+                                objetivo=round(d['neck']+alt if d['type']=='LONG' else d['neck']-alt,2)))
+except Exception as _e:
+    print('dobles: no disponible', _e)
+if not push_needed and not red_hard:
+    for z in _dobles:
+        lg = z['type'] == 'LONG'; neck = z['zh'] if lg else z['zl']; ext = z['zl'] if lg else z['zh']
+        obj = z.get('objetivo'); sl_d = ext - 2 if lg else ext + 2
+        if obj is None: continue
+        if lg and not (neck <= price_now < obj): continue
+        if not lg and not (obj < price_now <= neck): continue
+        r_d = abs(price_now - sl_d)
+        if r_d <= 0 or r_d > 30: continue
+        lotes_d = max(0.01, round(100/(r_d*100), 2))
+        doble_signal = dict(tipo=z['type'], neck=neck, ext=ext, entrada=round(price_now,2), sl=round(sl_d,2), objetivo=obj,
+                            riesgo=round(r_d,2), rr=round(abs(obj-price_now)/r_d,2), lotes=lotes_d)
+        nombre = 'DOBLE SUELO' if lg else 'DOBLE TECHO'
+        emoji = '🟢' if lg else '🔴'
+        push_needed = True
+        push_title = f"👀🧪 {emoji} {nombre} {z['type']} XAUUSD — EN PRUEBA"
+        push_message = (
+            f"{hora_col} COL | Patrón en prueba (no regla SMC)\n"
+            f"{'Suelos' if lg else 'Techos'} {ext:.2f} | Cuello {neck:.2f} roto\n"
+            f"Entrada {price_now:.2f} | SL {sl_d:.2f} | Objetivo {obj:.2f}\n"
+            f"Riesgo {r_d:.1f} | RR {abs(obj-price_now)/r_d:.2f} | Lotes {lotes_d} (~${round(lotes_d*r_d*100)})\n"
+            f"Backtest 7–16 dic: 14G/6P (+1.7R/20)"
+        )
+        break
+
 result = {
     'push_needed': push_needed,
     'push_title': push_title,
@@ -936,6 +990,7 @@ result = {
     'red_hard': red_hard,
     'warn_msg': warn_msg,
     'signal': best_signal,
+    'doble_signal': doble_signal,
     'timestamp': now_utc.isoformat()
 }
 
