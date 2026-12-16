@@ -1,0 +1,43 @@
+name: WATCHER XAUUSD
+# Reloj externo: cron-job.org dispara este workflow (workflow_dispatch) cada 15/30 min.
+# Corre monitor.py SIN Claude. Solo si hay señal, despierta la tarea de Claude "PUSH XAUUSD" (/fire) para el push.
+on:
+  workflow_dispatch:
+concurrency:
+  group: watcher
+  cancel-in-progress: false
+jobs:
+  watch:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - name: Correr monitor.py
+        env:
+          TD_KEY: ${{ secrets.TD_KEY_MONITOR }}
+          GH_TOKEN: ${{ secrets.GH_PAT }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          python3 monitor.py || echo "monitor salio con codigo $?"
+          if [ -f /tmp/monitor_result.json ]; then cat /tmp/monitor_result.json | head -c 400; echo; fi
+      - name: Si hay señal, despertar a Claude para el push
+        env:
+          FIRE_TOKEN: ${{ secrets.CLAUDE_PUSH_TOKEN }}
+          ROUTINE_ID: trig_01M5sY1ECUB3P7NMPSvihs4y
+        run: |
+          python3 - <<'PY'
+          import json, os, subprocess, sys
+          p='/tmp/monitor_result.json'
+          if not os.path.exists(p): print('sin resultado (mercado cerrado / sin zonas)'); sys.exit(0)
+          r=json.load(open(p))
+          if not r.get('push_needed'): print('sin señal'); sys.exit(0)
+          if not os.environ.get('FIRE_TOKEN'): print('SEÑAL pero falta secret CLAUDE_PUSH_TOKEN'); sys.exit(0)
+          text=(r.get('push_title') or '')+'\n'+(r.get('push_message') or '')
+          body=json.dumps({'text': text})
+          out=subprocess.run(['curl','-s','-w','\nHTTP %{http_code}','-X','POST',
+            f"https://api.anthropic.com/v1/claude_code/routines/{os.environ['ROUTINE_ID']}/fire",
+            '-H',f"Authorization: Bearer {os.environ['FIRE_TOKEN']}",
+            '-H','anthropic-version: 2023-06-01','-H','anthropic-beta: experimental-cc-routine-2026-04-01',
+            '-H','Content-Type: application/json','-d',body],capture_output=True,text=True)
+          print('fire ->', out.stdout[-200:])
+          PY
