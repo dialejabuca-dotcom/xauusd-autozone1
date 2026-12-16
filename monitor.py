@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
-"""MONITOR XAUUSD v17.18 — ejecutado desde GitHub por scheduled tasks
+"""MONITOR XAUUSD v17.19 — ejecutado desde GitHub por scheduled tasks
+   CAMBIO v17.19 (2026-12-16): zonas flip → entrada en el borde cercano (SHORT=zl, LONG=zh), SL = borde lejano ±4.
    CAMBIO v17.18 (2026-12-16): muestra 🔄FLIP rN en el push cuando la zona viene de role reversal/breaker
    (zonas calculadas por zonas_calc.py en la Action auto-zonas).
    CAMBIO v17.17 (2026-12-16): dispatch de auto-zonas en CADA corrida = heartbeat (cada ejecucion real del
@@ -737,6 +738,12 @@ for z in active_zones:
         sl_calc=zh+8 if tipo=='SHORT' else zl-8
     else:
         entrada=price_now; sl_calc=zh+10 if tipo=='SHORT' else zl-10
+    # v17.19: zonas FLIP (role reversal/breaker): el precio rechaza desde el borde CERCANO (el lado roto),
+    # no desde el lejano. Entrada en el borde cercano, SL fuera de la zona (+4).
+    # Replay 16-dic: entrada en zh (3667.30) no se llenaba a las 6:30/7:15 COL (máximos 3665.0/3663.4).
+    if z.get('origen') == 'flip':
+        if tipo == 'SHORT': entrada = zl; sl_calc = zh + 4
+        else:               entrada = zh; sl_calc = zl - 4
     riesgo=abs(entrada-sl_calc)
     # v17.12: tope de riesgo (skill: SL max $30; zona MUY AMPLIA >35 max $20). Sin tope = no hay señal.
     _riesgo_max = 20 if zone_size > 35 else 30
