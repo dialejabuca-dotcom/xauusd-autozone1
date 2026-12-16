@@ -1,5 +1,7 @@
 #!/usr/bin/env python3
-"""MONITOR XAUUSD v17.16 — ejecutado desde GitHub por scheduled tasks
+"""MONITOR XAUUSD v17.17 — ejecutado desde GitHub por scheduled tasks
+   CAMBIO v17.17 (2026-12-16): dispatch de auto-zonas en CADA corrida = heartbeat (cada ejecucion real del
+   monitor deja un run workflow_dispatch en GitHub) + zonas cada 30 min. Costo: 3 creditos clave GitHub/corrida.
    CAMBIO v17.16 (2026-12-16): (1) PDH/PDL/Asia se leen de macro_contexto (antes 0 → sin puntos ni niveles);
    (2) POTENCIAL: niveles reales de liquidez en la direccion del trade; push muestra 1:1, T2, T3 y potencial en R;
    🚀 si potencial >=5R y a favor de H4 (runner T3 valido). No cambia la decision de ENTRAR.
@@ -131,18 +133,19 @@ h1_lows=[float(v['low']) for v in h1]; h1_closes=[float(v['close']) for v in h1]
 
 # ── PASO 3: ZONAS ─────────────────────────────────────────────────
 zones, _ = gh_get('zones.json')
-# v17.13/v17.15: si zones.json tiene >50 min, disparar la GitHub Action auto-zonas (su cron no corre confiable).
+# v17.17: dispara auto-zonas en CADA corrida (heartbeat visible en GitHub Actions + zonas cada 30 min).
+# antes v17.13/v17.15: solo si zones.json tenia >50 min, disparar la GitHub Action auto-zonas (su cron no corre confiable).
 # Usa la zona actual en esta corrida; la siguiente corrida ya lee zonas frescas. Silencioso si falla.
 try:
     _zu = datetime.fromisoformat(str(zones.get('updated','')).replace('Z','+00:00'))
     _zedad = (datetime.now(timezone.utc) - _zu).total_seconds()/60
-    if _zedad > 50 and GH_TOKEN:
+    if GH_TOKEN:
         _r = subprocess.run(['curl','-s','-o','/dev/null','-w','%{http_code}','--max-time','15','-X','POST',
             '-H',f'Authorization: token {GH_TOKEN}','-H','Accept: application/vnd.github+json',
             '-H','Content-Type: application/json','-d','{"ref":"main"}',
             f'https://api.github.com/repos/{GH_REPO}/actions/workflows/auto-zonas.yml/dispatches'],
             capture_output=True, text=True)
-        print(f"ZONAS VIEJAS ({_zedad:.0f} min > 50) -> dispatch auto-zonas: HTTP {_r.stdout}")
+        print(f"HEARTBEAT: zonas {_zedad:.0f} min -> dispatch auto-zonas: HTTP {_r.stdout}")
 except Exception as _e:
     print(f"zonas edad: no se pudo evaluar ({_e})")
 sesgo_semanal = zones.get('sesgo_semanal', 'AMBIGUO')
