@@ -1,5 +1,7 @@
 #!/usr/bin/env python3
-"""MONITOR XAUUSD v17.20 — ejecutado desde GitHub por scheduled tasks
+"""MONITOR XAUUSD v17.21 — ejecutado desde GitHub por scheduled tasks
+   CAMBIO v17.21 (2026-12-16): doble suelo/techo en 2 avisos — RUPTURA (entrada parcial, SL tras el extremo)
+   y RETEST del cuello (entrada principal, SL a mitad de figura). Backtest retest: 7G/4P +3.6R/11.
    CAMBIO v17.20 (2026-12-16): 👀🧪 DOBLE SUELO/TECHO EN PRUEBA — push propio con entrada, SL y objetivo medido.
    CAMBIO v17.19 (2026-12-16): zonas flip → entrada en el borde cercano (SHORT=zl, LONG=zh), SL = borde lejano ±4.
    CAMBIO v17.18 (2026-12-16): muestra 🔄FLIP rN en el push cuando la zona viene de role reversal/breaker
@@ -940,36 +942,58 @@ def _m15_desde_m5(m5v):
 _dobles=[]
 try:
     import zonas_calc as _zc
-    for d in _zc.dobles(_m15_desde_m5(m5), confirm_win=1):   # solo si la ÚLTIMA M15 cerrada rompió el cuello
+    _m15b=_m15_desde_m5(m5)
+    for d in _zc.dobles(_m15b, confirm_win=8):
         alt=abs(d['neck']-d['ext'])
-        if 1.0 < alt <= 35:
-            _dobles.append(dict(type=d['type'], zh=d['neck'] if d['type']=='LONG' else d['ext'],
-                                zl=d['ext'] if d['type']=='LONG' else d['neck'],
-                                objetivo=round(d['neck']+alt if d['type']=='LONG' else d['neck']-alt,2)))
+        if not (1.0 < alt <= 35): continue
+        lg=d['type']=='LONG'; neck=d['neck']; obj=d['neck']+alt if lg else d['neck']-alt
+        slm=neck-alt/2 if lg else neck+alt/2
+        ib=[k for k,x in enumerate(_m15b) if x['datetime']==d['t_break']]
+        if not ib: continue
+        ib=ib[0]; last=len(_m15b)-1
+        modo=None
+        if ib==last: modo='ruptura'
+        else:
+            # v17.21: RETEST = primera vela tras la ruptura que toca el cuello y cierra del lado bueno;
+            # solo si es la ÚLTIMA cerrada, sin cierre más allá de la mitad de la figura ni objetivo tocado antes.
+            ok=True
+            for k in range(ib+1,last+1):
+                h,l,c=float(_m15b[k]['high']),float(_m15b[k]['low']),float(_m15b[k]['close'])
+                if (lg and h>=obj) or (not lg and l<=obj) or (lg and c<=slm) or (not lg and c>=slm): ok=False; break
+                toca=(lg and l<=neck and c>neck) or (not lg and h>=neck and c<neck)
+                if toca and k<last: ok=False; break
+                if toca and k==last: modo='retest'
+            if not ok: modo=None
+        if modo:
+            _dobles.append(dict(type=d['type'], zh=neck if lg else d['ext'], zl=d['ext'] if lg else neck,
+                                objetivo=round(obj,2), modo=modo, sl_mitad=round(slm,2)))
 except Exception as _e:
     print('dobles: no disponible', _e)
 if not push_needed and not red_hard:
     for z in _dobles:
         lg = z['type'] == 'LONG'; neck = z['zh'] if lg else z['zl']; ext = z['zl'] if lg else z['zh']
-        obj = z.get('objetivo'); sl_d = ext - 2 if lg else ext + 2
+        obj = z.get('objetivo'); retest = z.get('modo') == 'retest'
+        sl_d = z['sl_mitad'] if retest else (ext - 2 if lg else ext + 2)
         if obj is None: continue
         if lg and not (neck <= price_now < obj): continue
         if not lg and not (obj < price_now <= neck): continue
         r_d = abs(price_now - sl_d)
         if r_d <= 0 or r_d > 30: continue
         lotes_d = max(0.01, round(100/(r_d*100), 2))
-        doble_signal = dict(tipo=z['type'], neck=neck, ext=ext, entrada=round(price_now,2), sl=round(sl_d,2), objetivo=obj,
+        doble_signal = dict(modo=z.get('modo'), tipo=z['type'], neck=neck, ext=ext, entrada=round(price_now,2), sl=round(sl_d,2), objetivo=obj,
                             riesgo=round(r_d,2), rr=round(abs(obj-price_now)/r_d,2), lotes=lotes_d)
         nombre = 'DOBLE SUELO' if lg else 'DOBLE TECHO'
         emoji = '🟢' if lg else '🔴'
         push_needed = True
-        push_title = f"👀🧪 {emoji} {nombre} {z['type']} XAUUSD — EN PRUEBA"
+        etapa = 'RETEST cuello — ENTRADA PRINCIPAL' if retest else 'RUPTURA cuello — ENTRADA PARCIAL'
+        push_title = f"👀🧪 {emoji} {nombre} {z['type']} — {etapa}"
         push_message = (
             f"{hora_col} COL | Patrón en prueba (no regla SMC)\n"
             f"{'Suelos' if lg else 'Techos'} {ext:.2f} | Cuello {neck:.2f} roto\n"
             f"Entrada {price_now:.2f} | SL {sl_d:.2f} | Objetivo {obj:.2f}\n"
             f"Riesgo {r_d:.1f} | RR {abs(obj-price_now)/r_d:.2f} | Lotes {lotes_d} (~${round(lotes_d*r_d*100)})\n"
-            f"Backtest 7–16 dic: 14G/6P (+1.7R/20)"
+            + (f"SL a mitad de figura | Backtest retest 7–16 dic: 7G/4P (+3.6R/11)" if retest else
+             f"Tamaño pequeño; la principal es el retest | Backtest ruptura: 14G/6P (+1.7R/20)")
         )
         break
 
