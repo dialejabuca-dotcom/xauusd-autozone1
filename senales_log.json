@@ -1,0 +1,13 @@
+[
+{
+"ts": "2026-12-17 23:00:18",
+"patron": "zona_choch",
+"tipo": "SHORT",
+"entrada": 3705.98,
+"sl": 3713.98,
+"tp": 3689.98,
+"limit": true,
+"validez_min": 120,
+"riesgo_usd": 100
+}
+]
