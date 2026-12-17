@@ -1,5 +1,13 @@
 #!/usr/bin/env python3
-"""MONITOR XAUUSD v17.21 — ejecutado desde GitHub por scheduled tasks
+"""MONITOR XAUUSD v17.22 — ejecutado desde GitHub por scheduled tasks
+   CAMBIO v17.22 (2026-12-17): (1) push del doble suelo/techo APAGADO (se calcula en silencio y queda en
+   signal.json). Backtest 26 oct–17 dic, 136 rupturas: −0.08R/trade; 67 retests: −0.19R/trade; entradas al azar
+   con la misma geometría: −0.02R → sin ventaja. Los +1.7R/+3.6R de 7–16 dic eran muestra chica.
+   (2) CONTEXTO PROFESIONAL en cada ENTRAR (solo información, NO bloquea): rango M15 8h y tercio (Al Brooks:
+   en rango 80% de rupturas fallan, comprar abajo/vender arriba), ⚠️LATERAL, vela M15 de señal (cierre a favor/
+   en contra, mecha en contra = absorción), 🔄Spring/Upthrust Wyckoff (barrida del rango que cierra adentro).
+   No bloquea porque en la simulación 30 nov–17 dic (60 trades ENTRAR, −0.05R/trade) ninguna regla dio una
+   diferencia confiable (±0.3R por grupo). Se guarda en signal.json para medir con trades reales.
    CAMBIO v17.21 (2026-12-16): doble suelo/techo en 2 avisos — RUPTURA (entrada parcial, SL tras el extremo)
    y RETEST del cuello (entrada principal, SL a mitad de figura). Backtest retest: 7G/4P +3.6R/11.
    CAMBIO v17.20 (2026-12-16): 👀🧪 DOBLE SUELO/TECHO EN PRUEBA — push propio con entrada, SL y objetivo medido.
@@ -843,6 +851,50 @@ def _linea_potencial(s):
         tag = f"Potencial {s['potencial_r']}R — contra H4: solo T1/T2, sin runner"
     return f"1:1 {s['t_1a1']:.2f} | T2 {t2} | T3 {t3}\n{tag}"
 
+# v17.22: CONTEXTO PROFESIONAL (Brooks rango/tercios, aceptación por cierre y mecha, Wyckoff spring/upthrust)
+def _m15_cerradas(m5v):
+    c=list(reversed(m5v[1:])); out=[]; i=0
+    while i+2 < len(c):
+        if int(c[i]['datetime'][14:16]) % 15 == 0:
+            g=c[i:i+3]
+            if all(int(x['datetime'][14:16]) == int(c[i]['datetime'][14:16])+5*k for k,x in enumerate(g)):
+                out.append({'datetime':g[0]['datetime'],'open':float(g[0]['open']),'close':float(g[2]['close']),
+                            'high':max(float(x['high']) for x in g),'low':min(float(x['low']) for x in g)})
+                i+=3; continue
+        i+=1
+    return out
+def contexto_pro(tipo, entrada):
+    try:
+        b=_m15_cerradas(m5)
+        if len(b) < 33: return None
+        Hh=[x['high'] for x in b]; Ll=[x['low'] for x in b]; Cc=[x['close'] for x in b]; Oo=[x['open'] for x in b]
+        hi=max(Hh[-32:]); lo=min(Ll[-32:]); rg=hi-lo
+        pos=(entrada-lo)/rg if rg else 0.5
+        tercio='ALTO' if pos>=2/3 else 'BAJO' if pos<=1/3 else 'MEDIO'
+        lg = tipo=='LONG'
+        h,l,c,o=Hh[-1],Ll[-1],Cc[-1],Oo[-1]; r=(h-l) or 1e-9
+        cierre_favor = ((c-l)/r if lg else (h-c)/r) >= 0.5
+        mecha_contra = (h-max(c,o))/r if lg else (min(c,o)-l)/r
+        wy=None
+        for q in range(len(b)-8, len(b)):
+            ph=max(Hh[q-24:q]); pl=min(Ll[q-24:q])
+            if Ll[q]<pl and Cc[q]>pl: wy='Spring'
+            if Hh[q]>ph and Cc[q]<ph: wy='Upthrust'
+        mal_ubicado = (lg and tercio=='ALTO') or ((not lg) and tercio=='BAJO')
+        linea = (f"📊 Rango 8h {lo:.0f}–{hi:.0f} ({rg:.0f}p) | tercio {tercio}"
+                 + (" ⚠️LATERAL" if lateral_activo else "")
+                 + (" ⚠️compra en techo" if (lg and tercio=='ALTO' and lateral_activo) else "")
+                 + (" ⚠️venta en piso" if ((not lg) and tercio=='BAJO' and lateral_activo) else "")
+                 + f"\nVela 15m: cierre {'a favor ✅' if cierre_favor else 'en contra ⚠️'} | mecha en contra {mecha_contra*100:.0f}%"
+                 + (" ⚠️" if mecha_contra>=0.5 else "")
+                 + ((f" | 🔄{wy} ✅" if (wy=='Spring')==lg else f" | 🔄{wy} ⚠️contra") if wy else ""))
+        return dict(linea=linea, rango_hi=round(hi,2), rango_lo=round(lo,2), tercio=tercio, pos=round(pos,2),
+                    cierre_favor=cierre_favor, mecha_contra=round(mecha_contra,2), wyckoff=wy,
+                    lateral=bool(lateral_activo), mal_ubicado=mal_ubicado)
+    except Exception as _e:
+        print('contexto_pro: no disponible', _e); return None
+ctx_pro = None
+
 # ── PASO 11: OUTPUT PARA EL TRIGGER ──────────────────────────────
 push_needed = False
 push_title = ""
@@ -888,6 +940,7 @@ if best_signal:
     elif patron_mercado_h1 == 'HL_ONLY':    patron_str = " 📈HL"
     # v17.6: flag sweep reversal en push
     sweep_rev_str = " 🔄SWEEP_REV" if s.get('sweep_reversal') else ""
+    ctx_pro = contexto_pro(t, entrada)   # v17.22
     if puede:
         tipo_emoji = "🔴 SHORT" if t=="SHORT" else "🟢 LONG"
         push_needed = True
@@ -901,7 +954,8 @@ if best_signal:
             f"Entrada: {entrada:.2f} | SL: {s['sl_calc']:.2f} | T1: {t1:.2f}\n"
             f"RR: {rr:.1f}x | Lotes: {lotes} (~${s.get('riesgo_usd',0)}) | KZ: {kz_name}{kz_emoji}\n"
             f"{_linea_potencial(s)}\n"
-            f"{pat}{news_str}"
+            + (f"{ctx_pro['linea']}\n" if ctx_pro else "")
+            + f"{pat}{news_str}"
         )
     elif score >= 50 and not red_hard:
         push_needed = True
@@ -982,6 +1036,8 @@ if not push_needed and not red_hard:
         lotes_d = max(0.01, round(100/(r_d*100), 2))
         doble_signal = dict(modo=z.get('modo'), tipo=z['type'], neck=neck, ext=ext, entrada=round(price_now,2), sl=round(sl_d,2), objetivo=obj,
                             riesgo=round(r_d,2), rr=round(abs(obj-price_now)/r_d,2), lotes=lotes_d)
+        doble_signal['silencioso'] = True   # v17.22: push apagado (sin ventaja en 52 días)
+        break
         nombre = 'DOBLE SUELO' if lg else 'DOBLE TECHO'
         emoji = '🟢' if lg else '🔴'
         push_needed = True
@@ -1015,6 +1071,7 @@ result = {
     'warn_msg': warn_msg,
     'signal': best_signal,
     'doble_signal': doble_signal,
+    'contexto_pro': ctx_pro,
     'timestamp': now_utc.isoformat()
 }
 
