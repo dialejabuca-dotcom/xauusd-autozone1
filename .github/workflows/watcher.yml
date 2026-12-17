@@ -40,14 +40,30 @@ jobs:
               s['trampa'] = r['trampa_estado']
           if r.get('push_needed'):
               s['ultima_senal'] = {'ts': now, 'title': r.get('push_title',''), 'message': r.get('push_message','')}
+          # v17.25: registro de cada señal para el resultado semanal real (resultados.py)
+          if r.get('push_needed') and r.get('senal_log'):
+              try: log = json.load(open('senales_log.json'))
+              except Exception: log = []
+              n = r['senal_log']
+              t_n = datetime.strptime(n['ts'], '%Y-%m-%d %H:%M:%S')
+              dup = any(x.get('patron')==n['patron'] and x.get('tipo')==n['tipo'] and abs(x.get('entrada',0)-n['entrada'])<0.5
+                        and (t_n - datetime.strptime(x['ts'], '%Y-%m-%d %H:%M:%S')).total_seconds() < 3*3600 for x in log[-50:])
+              if not dup:
+                  log = (log + [n])[-2000:]
+                  json.dump(log, open('senales_log.json','w'), ensure_ascii=False, indent=0)
           json.dump(s, open('signal.json','w'), ensure_ascii=False, separators=(',',':'))
           print(json.dumps(s, ensure_ascii=False)[:400])
           PY
+      - name: Resultado semanal (domingo 22:00 UTC)
+        env:
+          TD_KEY: ${{ secrets.TD_KEY_MONITOR }}
+        run: python3 resultados.py || echo "resultados salio con codigo $?"
       - name: Guardar signal.json
         run: |
           git config user.email "watcher@xauusd.system"
           git config user.name "WATCHER"
           git add signal.json
+          git add senales_log.json resultados.json patrones.json 2>/dev/null || true
           git commit -m "watcher: signal $(date -u +%H:%M)" || { echo "sin cambios"; exit 0; }
           for i in 1 2 3; do
             git pull --rebase origin main && git push origin main && exit 0

@@ -1,0 +1,181 @@
+"""📊 RESULTADO SEMANAL REAL (v17.25) — corre en el WATCHER después del monitor.
+
+Cuándo: el primer run del domingo desde las 22:00 UTC (17:00 COL, apertura del mercado), una vez por semana.
+También con FORZAR=1 (prueba manual).
+
+Qué hace:
+ 1. Lee senales_log.json (cada señal que el sistema mandó: patrón, LONG/SHORT, entrada, SL, TP) de los últimos 7 días
+    y el historial de la 🪤 trampa (signal.json['trampa']['historial']).
+ 2. Baja las velas M5 reales de Twelve Data (1 crédito) y simula cada señal tal como llegó:
+    LIMIT → se llena solo si el precio toca la entrada dentro de su validez; luego gana si toca TP antes que SL
+    (si ambos en la misma vela de 5 min cuenta como SL, criterio conservador). Máximo 24 h abierta.
+ 3. Escribe resultados.json (semana + acumulado por patrón), actualiza patrones.json['patrones'][x]['real'] y
+    APAGA un patrón con >=15 trades cerrados y menos de -0.20R por trade (queda anotado el porqué).
+ 4. Deja el push en signal.json['ultima_senal'] para que la tarea de Claude lo mande.
+"""
+import json, os, subprocess, sys
+from datetime import datetime, timedelta, timezone
+
+FMT = '%Y-%m-%d %H:%M:%S'
+AHORA = datetime.now(timezone.utc)
+TD_KEY = os.environ.get('TD_KEY', '')
+FORZAR = os.environ.get('FORZAR') == '1'
+
+
+def cargar(path, defecto):
+    try:
+        return json.load(open(path))
+    except Exception:
+        return defecto
+
+
+def toca_correr(res):
+    if FORZAR:
+        return True
+    if not (AHORA.weekday() == 6 and AHORA.hour >= 22):
+        return False
+    if res.get('ultima_semana') == AHORA.strftime('%Y-%m-%d'):
+        return False
+    try:   # si el monitor acaba de mandar una señal en este mismo run, el reporte espera al siguiente (15 min)
+        u = cargar('signal.json', {}).get('ultima_senal', {})
+        if AHORA - datetime.strptime(u.get('ts', ''), '%Y-%m-%dT%H:%M:%SZ').replace(tzinfo=timezone.utc) < timedelta(minutes=3):
+            return False
+    except Exception:
+        pass
+    return True
+
+
+def velas_m5():
+    r = subprocess.run(['curl', '-s', '--max-time', '30',
+                        f'https://api.twelvedata.com/time_series?symbol=XAU%2FUSD&interval=5min&outputsize=2300&timezone=UTC&apikey={TD_KEY}'],
+                       capture_output=True, text=True)
+    v = json.loads(r.stdout)['values']
+    return [dict(t=datetime.strptime(x['datetime'], FMT).replace(tzinfo=timezone.utc),
+                 h=float(x['high']), l=float(x['low']), c=float(x['close'])) for x in reversed(v)]
+
+
+def simular(s, m5):
+    """Devuelve (estado, R): estado en TP / SL / sin_llenar / abierta."""
+    t0 = datetime.strptime(s['ts'], FMT).replace(tzinfo=timezone.utc)
+    lg = s['tipo'] == 'LONG'; e, sl, tp = s['entrada'], s['sl'], s['tp']
+    R = abs(e - sl)
+    if R <= 0:
+        return 'sin_llenar', 0.0
+    barras = [b for b in m5 if b['t'] >= t0]
+    if not barras:
+        return 'abierta', 0.0
+    fill = None
+    if s.get('limit'):
+        lim = t0 + timedelta(minutes=s.get('validez_min', 120))
+        for i, b in enumerate(barras):
+            if b['t'] > lim:
+                break
+            if b['l'] <= e <= b['h']:
+                fill = i; break
+        if fill is None:
+            return 'sin_llenar', 0.0
+    else:
+        fill = 0
+    for j, b in enumerate(barras[fill:fill + 288]):
+        if (lg and b['l'] <= sl) or ((not lg) and b['h'] >= sl):
+            return 'SL', -1.0
+        if j > 0 or not s.get('limit'):
+            if (lg and b['h'] >= tp) or ((not lg) and b['l'] <= tp):
+                return 'TP', round(abs(tp - e) / R, 2)
+    if len(barras) - fill < 288:
+        return 'abierta', 0.0
+    ult = barras[min(fill + 287, len(barras) - 1)]['c']
+    return 'cerrada_24h', round(((ult - e) if lg else (e - ult)) / R, 2)
+
+
+def main():
+    res = cargar('resultados.json', {})
+    if not toca_correr(res):
+        print('resultados: no toca (solo domingo >=22:00 UTC, una vez por semana)')
+        return
+    log = cargar('senales_log.json', [])
+    sig = cargar('signal.json', {})
+    pats = cargar('patrones.json', {})
+    desde = AHORA - timedelta(days=7)
+    semana = [s for s in log if datetime.strptime(s['ts'], FMT).replace(tzinfo=timezone.utc) >= desde]
+    m5 = velas_m5() if semana else []
+    por = {}
+    detalle = []
+    for s in semana:
+        est, r = simular(s, m5)
+        p = por.setdefault(s['patron'], dict(senales=0, llenadas=0, tp=0, sl=0, sin_llenar=0, abiertas=0, r=0.0))
+        p['senales'] += 1
+        if est == 'sin_llenar': p['sin_llenar'] += 1
+        elif est == 'abierta': p['abiertas'] += 1; p['llenadas'] += 1
+        else:
+            p['llenadas'] += 1; p['r'] = round(p['r'] + r, 2)
+            if est == 'TP': p['tp'] += 1
+            elif est == 'SL': p['sl'] += 1
+        detalle.append(dict(s, resultado=est, r=r))
+    # 🪤 trampa: ya trae su resultado en R
+    for h in (sig.get('trampa') or {}).get('historial', []):
+        try:
+            cerr = datetime.strptime(h['cerrada'], FMT).replace(tzinfo=timezone.utc)
+        except Exception:
+            continue
+        if cerr < desde:
+            continue
+        p = por.setdefault('trampa', dict(senales=0, llenadas=0, tp=0, sl=0, sin_llenar=0, abiertas=0, r=0.0))
+        p['senales'] += 1; rr = h.get('resultado')
+        if rr == 'sin_llenar': p['sin_llenar'] += 1
+        else:
+            p['llenadas'] += 1; rr = float(rr); p['r'] = round(p['r'] + rr, 2)
+            if rr >= 2.0: p['tp'] += 1
+            elif rr <= -1.0: p['sl'] += 1
+    # acumulado + patrones.json
+    acum = res.get('acumulado', {})
+    apagados = []
+    for k, p in por.items():
+        a = acum.setdefault(k, dict(senales=0, llenadas=0, tp=0, sl=0, sin_llenar=0, r=0.0))
+        for f in ('senales', 'llenadas', 'tp', 'sl', 'sin_llenar'):
+            a[f] += p[f]
+        a['r'] = round(a['r'] + p['r'], 2)
+        cerr = a['tp'] + a['sl']
+        a['cerrados'] = cerr
+        a['pct_tp'] = round(100 * a['tp'] / cerr) if cerr else 0
+        a['r_por_trade'] = round(a['r'] / cerr, 2) if cerr else 0
+        pp = pats.get('patrones', {}).get(k)
+        if pp is not None:
+            pp['real'] = dict(a, actualizado=AHORA.strftime('%Y-%m-%d'))
+            if cerr >= 15 and a['r_por_trade'] < -0.20 and pp.get('estado') in ('activo', 'en_prueba'):
+                pp['estado'] = 'apagado'
+                pp['apagado_por'] = f"resultado real {AHORA:%Y-%m-%d}: {cerr} trades, {a['pct_tp']}% TP, {a['r_por_trade']:+.2f}R/trade"
+                apagados.append(pp.get('nombre', k))
+    res.update(ultima_semana=AHORA.strftime('%Y-%m-%d'), semana=dict(desde=desde.strftime(FMT), hasta=AHORA.strftime(FMT),
+               por_patron=por, detalle=detalle), acumulado=acum)
+    json.dump(res, open('resultados.json', 'w'), ensure_ascii=False, indent=1)
+    if pats:
+        json.dump(pats, open('patrones.json', 'w'), ensure_ascii=False, indent=2)
+    # push
+    nombres = {k: v.get('nombre', k) for k, v in pats.get('patrones', {}).items()}
+    lineas = [f"Semana {desde:%d-%b} → {AHORA:%d-%b} (velas reales Twelve Data)"]
+    tot_tp = tot_sl = 0; tot_r = 0.0
+    for k, p in sorted(por.items()):
+        tot_tp += p['tp']; tot_sl += p['sl']; tot_r += p['r']
+        lineas.append(f"{nombres.get(k, k)}: {p['senales']} señales | {p['llenadas']} llenadas | ✅ {p['tp']} TP | ❌ {p['sl']} SL"
+                      f" | {p['sin_llenar']} sin llenar | {p['r']:+.1f}R")
+    if not por:
+        lineas.append("Sin señales registradas esta semana.")
+    lineas.append(f"TOTAL: ✅ {tot_tp} TP | ❌ {tot_sl} SL | {tot_r:+.1f}R")
+    for k, a in sorted(acum.items()):
+        if a.get('cerrados'):
+            lineas.append(f"Acumulado {nombres.get(k, k)}: {a['cerrados']} trades, {a['pct_tp']}% TP, {a['r_por_trade']:+.2f}R/trade")
+    if apagados:
+        lineas.append("⛔ Apagado por datos reales: " + ", ".join(apagados))
+    titulo = f"📊 RESULTADO SEMANAL XAUUSD — {tot_tp} TP / {tot_sl} SL ({tot_r:+.1f}R)"
+    sig['ultima_senal'] = dict(ts=AHORA.strftime('%Y-%m-%dT%H:%M:%SZ'), title=titulo, message="\n".join(lineas))
+    json.dump(sig, open('signal.json', 'w'), ensure_ascii=False, separators=(',', ':'))
+    print(titulo); print("\n".join(lineas))
+
+
+if __name__ == '__main__':
+    try:
+        main()
+    except Exception as e:
+        print('resultados: error', type(e).__name__, e)
+        sys.exit(0)

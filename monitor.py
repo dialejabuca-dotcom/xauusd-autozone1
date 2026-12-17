@@ -61,6 +61,8 @@
 """
 import json, subprocess, base64, sys
 import os
+FIX={'1','6','7'}  # v17.25 activos: 1 CHoCH real + jerarquía M15 | 6 flip solo 1.er retest | 7 dirección por desplazamiento M15.
+# Probados y descartados (replay 17 d): 2 judas estricto (-0.18R), 3 EQL barrido (-0.07R), 4 bloqueo upthrust (-0.06R), 5 H4 cerrado (-0.10R).
 from datetime import datetime, timezone, timedelta
 
 # ── CREDENCIALES ──────────────────────────────────────────────────
@@ -139,6 +141,7 @@ h1 = fetch_td('1h', 30)
 
 # v15.0: H4 — sesgo macro extra (1 fetch adicional)
 h4_raw = fetch_td('4h', 10)
+h4_raw = h4_raw[1:] if '5' in FIX else h4_raw
 h4_closes = [float(v['close']) for v in h4_raw]
 h4_highs  = [float(v['high'])  for v in h4_raw]
 h4_lows   = [float(v['low'])   for v in h4_raw]
@@ -504,22 +507,37 @@ def validar_estructura(tipo, choch_idx):
 # La "velas" reportada = distancia desde la vela que rompió (frescura del CHoCH).
 choch_short=False; velas_s=99; estr_s=False
 for i in range(2, min(len(m5_lows)-1, CHOCH_VENTANA+1)):
-    if m5_lows[i]<m5_lows[i-1] and m5_lows[i]<m5_lows[i+1]:  # swing low en i
+    if m5_lows[i]<m5_lows[i-1] and m5_lows[i]<m5_lows[i+1] and ('1' not in FIX or (i+2<len(m5_lows) and i-2>=0 and m5_lows[i]<m5_lows[i-2] and m5_lows[i]<m5_lows[i+2])):  # swing low en i
         for j in range(1, i):  # velas más recientes que el swing
-            if m5_closes[j] < m5_lows[i]:  # cierre rompió el swing low
+            if m5_closes[j] < m5_lows[i] - (price_now*0.0003 if '1' in FIX else 0):  # cierre rompió el swing low
                 choch_short=True; velas_s=max(velas_s if velas_s!=99 else 0, j); estr_s,_=validar_estructura('SHORT',i)
                 # v17.14: NO break — seguir hasta la vela más vieja que rompió = momento real del CHoCH
     if choch_short: break
 
 choch_long=False; velas_l=99; estr_l=False
 for i in range(2, min(len(m5_highs)-1, CHOCH_VENTANA+1)):
-    if m5_highs[i]>m5_highs[i-1] and m5_highs[i]>m5_highs[i+1]:  # swing high en i
+    if m5_highs[i]>m5_highs[i-1] and m5_highs[i]>m5_highs[i+1] and ('1' not in FIX or (i+2<len(m5_highs) and i-2>=0 and m5_highs[i]>m5_highs[i-2] and m5_highs[i]>m5_highs[i+2])):  # swing high en i
         for j in range(1, i):  # velas más recientes que el swing
-            if m5_closes[j] > m5_highs[i]:  # cierre rompió el swing high
+            if m5_closes[j] > m5_highs[i] + (price_now*0.0003 if '1' in FIX else 0):  # cierre rompió el swing high
                 choch_long=True; velas_l=max(velas_l if velas_l!=99 else 0, j); estr_l,_=validar_estructura('LONG',i)
                 # v17.14: NO break — seguir hasta la vela más vieja que rompió = momento real del CHoCH
     if choch_long: break
 
+# FIX1b: jerarquía M15 — desplazamiento M15 reciente (≤8 velas) sin cierre posterior más allá de su apertura
+desp_m15 = None; desp_info = None
+if '1' in FIX or '7' in FIX:
+    try:
+        _rgs=[_H[q]-_L[q] for q in range(len(_b))]
+        for q in range(len(_b)-1, max(len(_b)-(17 if '7' in FIX else 9), 20), -1):
+            avg=sum(_rgs[q-20:q])/20; r=_rgs[q]; body=abs(_C[q]-_O[q])
+            if r>=1.5*avg and body>=0.6*r:
+                d='SHORT' if _C[q]<_O[q] else 'LONG'
+                anul = any((_C[k]>_O[q]) if d=='SHORT' else (_C[k]<_O[q]) for k in range(q+1,len(_b)))
+                if not anul: desp_m15=d; desp_info=dict(tipo=d, t=_b[q]['datetime'], puntos=round(_C[q]-_O[q],1), apertura=round(_O[q],2))
+                break
+    except Exception as _e: print('desp_m15', _e)
+    if '1' in FIX and desp_m15=='SHORT' and choch_long: choch_long=False; print('FIX1b: CHoCH LONG M5 anulado por desplazamiento bajista M15')
+    if '1' in FIX and desp_m15=='LONG' and choch_short: choch_short=False; print('FIX1b: CHoCH SHORT M5 anulado por desplazamiento alcista M15')
 # v17.14: CHoCH en contra más reciente invalida al anterior (el último cambio de estructura manda)
 choch_invalidado = ''
 if choch_short and choch_long:
@@ -623,6 +641,9 @@ for z in active_zones:
     # v17.0: Judas simétrico — SHORT también detecta barrida arriba de zona
     if tipo == 'LONG':
         judas_bajo_zona, pips_bajo = detectar_judas_bajo_zona(m5_lows, m5_closes, zl)
+        if '2' in FIX and judas_bajo_zona:
+            _m=min(range(1,25), key=lambda q: m5_lows[q])
+            if not any(m5_lows[q] >= zl for q in range(_m+1, min(_m+13, len(m5_lows)))): judas_bajo_zona=False; pips_bajo=0
         judas_sobre_zona = False; pips_sobre = 0
     else:
         judas_bajo_zona = False; pips_bajo = 0
@@ -630,6 +651,9 @@ for z in active_zones:
         max_high_reciente = max(m5_highs[1:25]) if len(m5_highs) >= 25 else max(m5_highs[1:])
         precio_actual_close = m5_closes[0]
         judas_sobre_zona = max_high_reciente > zh and precio_actual_close < zh * 1.0015
+        if '2' in FIX and judas_sobre_zona:
+            _m=max(range(1,25), key=lambda q: m5_highs[q])
+            if not any(m5_highs[q] <= zh for q in range(_m+1, min(_m+13, len(m5_highs)))): judas_sobre_zona=False; pips_sobre=0
         pips_sobre = round(max_high_reciente - zh, 1) if judas_sobre_zona else 0
 
     patrones, score_pat, patron_bloquea = detectar_patrones(
@@ -737,12 +761,20 @@ for z in active_zones:
     eql_flags = []
     if _flip_flag: eql_flags.append(_flip_flag)
     # EQL (Equal Lows) → LONG setup | EQH (Equal Highs) → SHORT setup — simétrico
-    if eql_detectado and tipo == 'LONG':
-        eql_bonus += 15
-        eql_flags.append(f"EQL×{eql_toques}")
-    if eqh_detectado and tipo == 'SHORT':
-        eql_bonus += 15
-        eql_flags.append(f"EQH×{eqh_toques}")
+    if '3' in FIX:
+        if eql_detectado and tipo == 'LONG':
+            if min(m5_lows[1:7]) < eql_nivel - 0.3 and price_now > eql_nivel: eql_bonus += 15; eql_flags.append(f"EQL×{eql_toques}barrido")
+            elif zl-5 <= eql_nivel <= zh+3: score -= 15; eql_flags.append("⚠️EQL sin barrer en la entrada")
+        if eqh_detectado and tipo == 'SHORT':
+            if max(m5_highs[1:7]) > eqh_nivel + 0.3 and price_now < eqh_nivel: eql_bonus += 15; eql_flags.append(f"EQH×{eqh_toques}barrido")
+            elif zl-3 <= eqh_nivel <= zh+5: score -= 15; eql_flags.append("⚠️EQH sin barrer en la entrada")
+    else:
+        if eql_detectado and tipo == 'LONG':
+            eql_bonus += 15
+            eql_flags.append(f"EQL×{eql_toques}")
+        if eqh_detectado and tipo == 'SHORT':
+            eql_bonus += 15
+            eql_flags.append(f"EQH×{eqh_toques}")
     if compresion_detectada:
         eql_bonus += 10
         eql_flags.append(f"COMP{rango_prom_m5}p")
@@ -888,6 +920,18 @@ for z in active_zones:
     # CHoCH presente (≤24v) solo cuenta si score es muy alto (sin_choch_min)
     choch_valido_entrada = choch or choch_confirmado
     puede_entrar = score>=score_entrar_min and rr_ok and not red_hard and not patron_bloquea and (choch_valido_entrada or score>=score_entrar_sin_choch)
+    if '4' in FIX and puede_entrar:
+        try:
+            for q in range(len(_b)-8, len(_b)):
+                ph=max(_H[q-24:q]); pl=min(_L[q-24:q])
+                if tipo=='LONG' and _H[q]>ph and _C[q]<ph and not any(_C[k]>_H[q] for k in range(q+1,len(_b))): puede_entrar=False
+                if tipo=='SHORT' and _L[q]<pl and _C[q]>pl and not any(_C[k]<_L[q] for k in range(q+1,len(_b))): puede_entrar=False
+            if not puede_entrar: print('FIX4: ENTRAR bloqueado por upthrust/spring en contra')
+        except Exception as _e: print('fix4',_e)
+    if '7' in FIX and puede_entrar and desp_m15 and desp_m15 != tipo:
+        puede_entrar=False; print('FIX7: ENTRAR bloqueado — último desplazamiento M15 en contra')
+    if '6' in FIX and puede_entrar and z.get('origen')=='flip' and z.get('retests',0)>=1:
+        puede_entrar=False; print('FIX6: flip con retest previo → solo ZONA')
 
     if score > best_score:
         best_score = score
@@ -1188,8 +1232,62 @@ try:
 except Exception as _e:
     print('trampa: no disponible', type(_e).__name__)
 
+# ── v17.25: PATRONES + DIRECCIÓN + VELAS 15m + registro de la señal ──
+def _col_t(t):
+    return (datetime.strptime(t[:19], '%Y-%m-%d %H:%M:%S') - timedelta(hours=5)).strftime('%H:%M')
+def _velas15():
+    try:
+        out=[]
+        for x in _b[-3:]:
+            r=(x['high']-x['low']) or 1e-9; body=abs(x['close']-x['open'])/r
+            up=x['close']>=x['open']; pos=(x['close']-x['low'])/r
+            cierre='arriba' if pos>=2/3 else 'abajo' if pos<=1/3 else 'medio'
+            mu=(x['high']-max(x['open'],x['close']))/r; md=(min(x['open'],x['close'])-x['low'])/r
+            mecha=(f", mecha↑{mu*100:.0f}%" if mu>=0.4 else "")+(f", mecha↓{md*100:.0f}%" if md>=0.4 else "")
+            out.append(f"{_col_t(x['datetime'])} {'▲' if up else '▼'} cuerpo {body*100:.0f}% cierre {cierre}{mecha}")
+        return "🕯 15m: " + " | ".join(out)
+    except Exception as _e:
+        print('velas15', _e); return ''
+try: PATRONES = json.load(open('patrones.json')).get('patrones', {})
+except Exception:
+    try: PATRONES = gh_get('patrones.json')[0].get('patrones', {})
+    except Exception: PATRONES = {}
+def _clave_patron(title):
+    if 'ENTRAR' in title: return 'zona_choch'
+    if title.startswith('🧹'): return 'barrida_profunda'
+    if title.startswith('🧲'): return 'liquidez'
+    if title.startswith('🪤'): return 'trampa'
+    if 'ZONA_ALCANZADA' in title: return 'zona_alcanzada'
+    return None
+senal_log = None
+direccion = (dict(desp_info, texto=f"{desp_info['tipo']} — desplazamiento 15m {_col_t(desp_info['t'])} COL ({desp_info['puntos']:+.1f}p), vigente mientras no cierre {'sobre' if desp_info['tipo']=='SHORT' else 'bajo'} {desp_info['apertura']:.2f}") if desp_info else None)
+if push_needed:
+    _k = _clave_patron(push_title); _p = PATRONES.get(_k, {}) if _k else {}
+    if _p.get('estado') == 'apagado':
+        print('patrones.json: patrón apagado → sin push:', _k); push_needed = False
+    else:
+        _ls = []
+        if _p:
+            _real = _p.get('real') or {}
+            _rr = f" | real: {_real.get('cerrados',0)} trades, {_real.get('pct_tp',0)}% TP" if _real.get('cerrados') else ""
+            _ls.append(f"📘 Patrón: {_p.get('nombre', _k)} — {_p.get('estado','?')} | {_p.get('resumen_datos','')}{_rr}")
+        _ls.append("🧭 Dirección: " + (direccion['texto'] if direccion else "libre (sin desplazamiento 15m vigente en 4 h)"))
+        _v = _velas15()
+        if _v: _ls.append(_v)
+        push_message += "\n" + "\n".join(_ls)
+        _ts = now_utc.strftime('%Y-%m-%d %H:%M:%S')
+        if _k == 'zona_choch' and best_signal:
+            bs = best_signal
+            senal_log = dict(ts=_ts, patron=_k, tipo=bs['tipo'], entrada=round(bs['entrada'],2), sl=round(bs['sl_calc'],2),
+                             tp=round(bs['t1'],2), limit=abs(bs['entrada']-price_now) > 0.5, validez_min=120, riesgo_usd=_p.get('riesgo_usd',100))
+        elif _k == 'barrida_profunda' and barrida:
+            senal_log = dict(ts=_ts, patron=_k, tipo=barrida['tipo'], entrada=barrida['entrada'], sl=barrida['sl'],
+                             tp=barrida['t1'], tp3r=barrida['t2'], tp5r=barrida['t3'], limit=True, validez_min=60, riesgo_usd=_p.get('riesgo_usd',50))
+
 result = {
     'trampa_estado': trampa_estado,
+    'senal_log': senal_log,
+    'direccion': direccion,
     'push_needed': push_needed,
     'push_title': push_title,
     'push_message': push_message,
