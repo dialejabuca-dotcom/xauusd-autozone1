@@ -1,5 +1,16 @@
 #!/usr/bin/env python3
-"""MONITOR XAUUSD v17.22 — ejecutado desde GitHub por scheduled tasks
+"""MONITOR XAUUSD v17.23 — ejecutado desde GitHub por scheduled tasks
+   CAMBIO v17.23 (2026-12-17): el sistema no veía rupturas falsas ni SHORT en lateral (17-dic 08:00 COL upthrust
+   3697.67 sobre máximos iguales 3687–3690 → caída a 3666, +4.7R desde el 50% de la mecha). 4 arreglos:
+   (1) "zona recorrida" (v17.12) descartaba zonas a las que el precio se ACERCABA (>10 p): ahora solo si el precio
+       ya la tocó en las últimas ~12 h y se alejó >10. La SHORT 3698–3706 estuvo muerta de 21:00 a 07:45 COL.
+   (2) MAPA DE LIQUIDEZ: techo/piso del rango M15 8 h con 3 toques → push 🧲 de referencia (ambas direcciones).
+   (3) 🧹 BARRIDA PROFUNDA (en prueba, $50): vela M15 barre techo/piso del rango ≥15% de su altura, mecha ≥60%,
+       cierra adentro → LIMIT en 50% de la mecha, SL mecha ±~1, T1 2R / T2 3R / T3 5R. NO depende del sesgo H1
+       (upthrust/spring siempre van contra la pierna previa). Backtest 23-may→17-dic (20,000 M15): barridas
+       cortas <15% 270 casos −0.21R/trade; ≥15%+mecha≥60% 19 casos 47%G a 3R, +0.89R/trade.
+   (4) Lateral (v17.9) exigía barrida sobre la zona Y sesgo H1 a favor → un SHORT tras upthrust era imposible.
+       Ahora una barrida profunda reciente del rango en la dirección del trade también habilita la zona.
    CAMBIO v17.22 (2026-12-17): (1) push del doble suelo/techo APAGADO (se calcula en silencio y queda en
    signal.json). Backtest 26 oct–17 dic, 136 rupturas: −0.08R/trade; 67 retests: −0.19R/trade; entradas al azar
    con la misma geometría: −0.02R → sin ventaja. Los +1.7R/+3.6R de 7–16 dic eran muestra chica.
@@ -118,7 +129,7 @@ def fetch_td(interval, outputsize, retries=3):
     print(f"TD 429 agotado en {interval} — salida silenciosa")
     sys.exit(0)
 
-m5 = fetch_td('5min', 120)   # v17.20: 120 velas (10 h) para construir M15 del doble suelo/techo
+m5 = fetch_td('5min', 150)   # v17.20: 120 velas (10 h) para construir M15 del doble suelo/techo
 h1 = fetch_td('1h', 30)
 
 # v15.0: H4 — sesgo macro extra (1 fetch adicional)
@@ -222,6 +233,66 @@ acum_velas, acum_label, acum_pts = detectar_acumulacion(m5_highs, m5_lows)
 # v17.0: zona_precio desde zones.json (PREMIUM / DISCOUNT / NEUTRO)
 zona_precio = zones.get('zona_precio', 'NEUTRO')
 
+# ── v17.23: RANGO M15 8h — MAPA DE LIQUIDEZ + BARRIDA PROFUNDA (ambas direcciones, sin sesgo) ──
+def _m15_de_m5(m5v):
+    c=list(reversed(m5v[1:])); out=[]; i=0
+    while i+2 < len(c):
+        if int(c[i]['datetime'][14:16]) % 15 == 0:
+            g=c[i:i+3]
+            if all(int(x['datetime'][14:16]) == int(c[i]['datetime'][14:16])+5*k for k,x in enumerate(g)):
+                out.append({'datetime':g[0]['datetime'],'open':float(g[0]['open']),'close':float(g[2]['close']),
+                            'high':max(float(x['high']) for x in g),'low':min(float(x['low']) for x in g)})
+                i+=3; continue
+        i+=1
+    return out
+liq_alerta = None; barrida = None; barrida_reciente = {}
+try:
+    _b=_m15_de_m5(m5); _H=[x['high'] for x in _b]; _L=[x['low'] for x in _b]; _C=[x['close'] for x in _b]; _O=[x['open'] for x in _b]
+    def _sweep(t):
+        """barrida de la vela t contra el rango de las 32 velas previas: dict o None"""
+        if t < 32: return None
+        hi=max(_H[t-32:t]); lo=min(_L[t-32:t]); rg=hi-lo; p=_C[t]
+        if rg < p*0.0022 or rg > p*0.011: return None
+        r=(_H[t]-_L[t]) or 1e-9
+        for short in (True, False):
+            if short and _H[t] > hi+0.3 and _C[t] < hi:
+                ext=_H[t]; body=max(_O[t],_C[t]); depth=_H[t]-hi; lvl=hi
+            elif (not short) and _L[t] < lo-0.3 and _C[t] > lo:
+                ext=_L[t]; body=min(_O[t],_C[t]); depth=lo-_L[t]; lvl=lo
+            else: continue
+            toques=sum(1 for q in range(t-32,t) if (_H[q]>=hi-rg*0.1 if short else _L[q]<=lo+rg*0.1))
+            return dict(tipo='SHORT' if short else 'LONG', hi=hi, lo=lo, rg=rg, lvl=lvl, ext=ext, depth=depth,
+                        dr=depth/rg, mecha=abs(ext-body)/r, toques=toques, ce=(ext+body)/2, t=_b[t]['datetime'], p=p)
+        return None
+    _last=len(_b)-1
+    # barrida reciente (≤8 velas) profunda → habilita zonas en lateral (cambio 4)
+    for _t in range(max(32,_last-7), _last+1):
+        _s=_sweep(_t)
+        if _s and _s['dr']>=0.15: barrida_reciente[_s['tipo']]=_s
+    # barrida profunda en la ÚLTIMA vela cerrada → señal 🧹 (cambio 3)
+    _s=_sweep(_last)
+    if _s and _s['dr']>=0.15 and _s['mecha']>=0.6:
+        _short=_s['tipo']=='SHORT'; _pad=_s['p']*0.00027
+        _sl=_s['ext']+_pad if _short else _s['ext']-_pad; _R=abs(_sl-_s['ce'])
+        if _R >= _s['p']*0.0004:
+            _tg=lambda k: _s['ce']-k*_R if _short else _s['ce']+k*_R
+            barrida=dict(_s, entrada=round(_s['ce'],2), sl=round(_sl,2), riesgo=round(_R,2),
+                         t1=round(_tg(2),2), t2=round(_tg(3),2), t3=round(_tg(5),2),
+                         lotes=max(0.01, round(50/(_R*100),2)))
+    # mapa de liquidez: la última vela cerrada es el 3.er toque del techo/piso del rango (cambio 2)
+    if _last >= 32:
+        _w=range(_last-31,_last+1); hi=max(_H[q] for q in _w); lo=min(_L[q] for q in _w); rg=hi-lo; p=_C[_last]
+        if p*0.0022 <= rg <= p*0.011:
+            th=[q for q in _w if _H[q]>=hi-rg*0.1]; tl=[q for q in _w if _L[q]<=lo+rg*0.1]
+            if len(th)==3 and th[-1]==_last and not (_s and _s['tipo']=='SHORT'):
+                liq_alerta=dict(lado='techo',tipo='SHORT',zona=(round(hi-rg*0.1,2),round(hi,2)),toques=3,
+                                gatillo=round(hi+rg*0.15,2),hi=hi,lo=lo,rg=rg)
+            elif len(tl)==3 and tl[-1]==_last and not (_s and _s['tipo']=='LONG'):
+                liq_alerta=dict(lado='piso',tipo='LONG',zona=(round(lo,2),round(lo+rg*0.1,2)),toques=3,
+                                gatillo=round(lo-rg*0.15,2),hi=hi,lo=lo,rg=rg)
+except Exception as _e:
+    print('barrida/liquidez: no disponible', _e)
+
 active_zones = []
 for z in zones.get('zones', zones if isinstance(zones, list) else []):
     zh = float(z.get('zh', z.get('high', 0)))
@@ -234,8 +305,7 @@ for z in zones.get('zones', zones if isinstance(zones, list) else []):
         active_zones.append(z)
 
 if not active_zones:
-    print("Sin zonas activas - silencio")
-    sys.exit(0)
+    print("Sin zonas activas — solo se evalúa barrida/liquidez del rango (v17.23)")
 
 # ── PASO 4: (v17.15) eliminado — leía m5_signal.json de Make; Make fuera del sistema.
 #    Además, si ese archivo tenía active=true reciente, el monitor salía (exit 2) sin señal.
@@ -537,7 +607,9 @@ for z in active_zones:
     _flip_flag = f"🔄FLIP r{z.get('retests',0)}" if z.get('origen')=='flip' else ''  # v17.18 role reversal / breaker
 
     # v17.12: zona ya recorrida — el precio ya pasó >10 más allá del borde lejano: no es punto de entrada
-    if (tipo == 'SHORT' and price_now < zl - 10) or (tipo == 'LONG' and price_now > zh + 10):
+    # v17.23: solo si el precio YA tocó la zona (últimas ~12 h de M5) y se alejó >10. Si se está acercando, sigue viva.
+    _tocada = any(h >= zl for h in m5_highs[1:]) if tipo == 'SHORT' else any(l <= zh for l in m5_lows[1:])
+    if _tocada and ((tipo == 'SHORT' and price_now < zl - 10) or (tipo == 'LONG' and price_now > zh + 10)):
         continue
     # v17.12: invalidación documentada en el skill (SHORT: precio > zh*1.005 | LONG: precio < zl*0.995)
     if (tipo == 'SHORT' and price_now > zh * 1.005) or (tipo == 'LONG' and price_now < zl * 0.995):
@@ -717,6 +789,9 @@ for z in active_zones:
     if lateral_activo:
         _sweep_alineado = (tipo=='LONG' and judas_bajo_zona and sesgo_h1=='ALCISTA') or \
                           (tipo=='SHORT' and judas_sobre_zona and sesgo_h1=='BAJISTA')
+        # v17.23: barrida profunda reciente del RANGO en la dirección del trade también vale (sin exigir H1)
+        if not _sweep_alineado and tipo in barrida_reciente:
+            _sweep_alineado = True
         if not _sweep_alineado:
             continue
         eql_flags.append(f"↔LATERAL({rango_h1_8v:.0f}p)+SWEEP")
@@ -1053,6 +1128,30 @@ if not push_needed and not red_hard:
         )
         break
 
+# v17.23: 🧹 BARRIDA PROFUNDA y 🧲 LIQUIDEZ — se arman al final (respetan HARD_BLOCK)
+if barrida and not red_hard:
+    b=barrida; sh=b['tipo']=='SHORT'; emo='🔴' if sh else '🟢'
+    linea_b = (f"🧹 Barrió {'techo' if sh else 'piso'} {b['lvl']:.2f} por {b['depth']:.1f}p ({b['dr']*100:.0f}% del rango) y cerró adentro | mecha {b['mecha']*100:.0f}% | {b['toques']} toques previos\n"
+               f"Entrada LIMIT {b['entrada']:.2f} (50% mecha, válida 1 h) | SL {b['sl']:.2f}\n"
+               f"T1 {b['t1']:.2f} (2R) | T2 {b['t2']:.2f} (3R) | T3 {b['t3']:.2f} (5R)\n"
+               f"Riesgo {b['riesgo']:.1f} | Lotes {b['lotes']} (~$50, en prueba)\n"
+               f"Rango 8h {b['lo']:.0f}–{b['hi']:.0f} | Backtest 7 meses: 19 casos, 47% a 3R, +0.89R/trade{(' '+warn_msg) if warn_msg else ''}")
+    _entrar = push_needed and 'ENTRAR' in push_title
+    if _entrar and ((sh and 'SHORT' in push_title) or ((not sh) and 'LONG' in push_title)):
+        push_message += "\n" + linea_b
+    else:
+        push_needed = True
+        push_title = f"🧹 {emo} BARRIDA PROFUNDA {b['tipo']} XAUUSD — en prueba"
+        push_message = f"{hora_col} COL | Ruptura falsa del rango ({'upthrust' if sh else 'spring'})\n" + linea_b
+elif liq_alerta and not push_needed:
+    a=liq_alerta; sh=a['tipo']=='SHORT'
+    push_needed = True
+    push_title = f"🧲 LIQUIDEZ {'arriba' if sh else 'abajo'} {a['zona'][0]:.0f}–{a['zona'][1]:.0f} ({a['toques']} toques) — referencia"
+    push_message = (f"{hora_col} COL | Rango 8h {a['lo']:.2f}–{a['hi']:.2f} ({a['rg']:.0f}p)\n"
+                    f"Stops acumulados en el {a['lado']} {a['zona'][0]:.2f}–{a['zona'][1]:.2f}\n"
+                    f"Si barre {'≥' if sh else '≤'} {a['gatillo']:.2f} y cierra adentro → posible {a['tipo']} (llega aviso 🧹)\n"
+                    f"No entrar en la ruptura: en rango ~80% fallan (Al Brooks)")
+
 result = {
     'push_needed': push_needed,
     'push_title': push_title,
@@ -1072,6 +1171,8 @@ result = {
     'signal': best_signal,
     'doble_signal': doble_signal,
     'contexto_pro': ctx_pro,
+    'barrida': barrida,
+    'liq_alerta': liq_alerta,
     'timestamp': now_utc.isoformat()
 }
 
