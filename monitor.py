@@ -115,7 +115,7 @@ def fetch_td(interval, outputsize, retries=3):
     """Fetch Twelve Data con reintentos en 429/error. v14.5"""
     for attempt in range(retries):
         subprocess.run(
-            f'curl -s "https://api.twelvedata.com/time_series?symbol=XAU%2FUSD&interval={interval}&outputsize={outputsize}&apikey={TD_KEY}" > /tmp/td_{interval}.json',
+            f'curl -s "https://api.twelvedata.com/time_series?symbol=XAU%2FUSD&interval={interval}&outputsize={outputsize}{"&timezone=UTC" if interval=="5min" else ""}&apikey={TD_KEY}" > /tmp/td_{interval}.json',
             shell=True)
         d = json.loads(open(f'/tmp/td_{interval}.json').read())
         if 'values' in d:
