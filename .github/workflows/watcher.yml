@@ -36,6 +36,8 @@ jobs:
           s['watcher_ts'] = now
           r = json.load(open('/tmp/monitor_result.json')) if os.path.exists('/tmp/monitor_result.json') else {}
           s['estado'] = {'precio': r.get('price_now'), 'push_needed': bool(r.get('push_needed')), 'hora_utc': r.get('hora_utc')} if r else {'nota': 'mercado cerrado o sin zonas activas'}
+          if r.get('trampa_estado') is not None:
+              s['trampa'] = r['trampa_estado']
           if r.get('push_needed'):
               s['ultima_senal'] = {'ts': now, 'title': r.get('push_title',''), 'message': r.get('push_message','')}
           json.dump(s, open('signal.json','w'), ensure_ascii=False, separators=(',',':'))

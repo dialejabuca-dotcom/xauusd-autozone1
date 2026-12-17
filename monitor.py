@@ -1,5 +1,10 @@
 #!/usr/bin/env python3
-"""MONITOR XAUUSD v17.23 — ejecutado desde GitHub por scheduled tasks
+"""MONITOR XAUUSD v17.24 — ejecutado desde GitHub por scheduled tasks
+   CAMBIO v17.24 (2026-12-17, pedido por Ale): 🪤 TRAMPA en prueba ($50), LONG y SHORT — ver trampa.py.
+   Rango 8 h + falso rompimiento en un borde → LIMIT en el borde contrario (18% del rango, SL 27% fuera, T1 2R,
+   válida 2 h). No cambia las señales existentes. Estado e historial en signal.json['trampa'].
+   Backtest de este mismo código, 23-may→17-dic, spread 0.40: 170 trades, 38% gan, +0.08R/trade
+   (LONG 89: −0.03R | SHORT 81: +0.20R; mitades +0.09 / +0.07). Ventaja pequeña: por eso va en prueba.
    CAMBIO v17.23 (2026-12-17): el sistema no veía rupturas falsas ni SHORT en lateral (17-dic 08:00 COL upthrust
    3697.67 sobre máximos iguales 3687–3690 → caída a 3666, +4.7R desde el 50% de la mecha). 4 arreglos:
    (1) "zona recorrida" (v17.12) descartaba zonas a las que el precio se ACERCABA (>10 p): ahora solo si el precio
@@ -1152,7 +1157,39 @@ elif liq_alerta and not push_needed:
                     f"Si barre {'≥' if sh else '≤'} {a['gatillo']:.2f} y cierra adentro → posible {a['tipo']} (llega aviso 🧹)\n"
                     f"No entrar en la ruptura: en rango ~80% fallan (Al Brooks)")
 
+# v17.24: 🪤 TRAMPA en prueba — módulo aparte; si falla no afecta al resto del monitor
+trampa_estado = None
+try:
+    import trampa as _tr
+    try: _te = json.load(open('signal.json')).get('trampa') or {}
+    except Exception: _te = {}
+    for _i in range(3):
+        _r15 = subprocess.run(['curl','-s','--max-time','20',
+            f'https://api.twelvedata.com/time_series?symbol=XAU%2FUSD&interval=15min&outputsize=120&timezone=UTC&apikey={TD_KEY}'],
+            capture_output=True, text=True)
+        try:
+            _v15 = json.loads(_r15.stdout)['values']; break
+        except Exception:
+            if _i == 2: raise
+            _time.sleep(15)
+    _b15 = [dict(t=x['datetime'], h=float(x['high']), l=float(x['low']), c=float(x['close'])) for x in reversed(_v15)]
+    _b15 = [x for x in _b15 if datetime.strptime(x['t'], _tr.FMT).replace(tzinfo=timezone.utc) + timedelta(minutes=15) <= now_utc]
+    _nuevas, _canc = _tr.procesar(_te, _b15)
+    _msg = _tr.mensajes(_te, _nuevas, _canc, senal=best_signal, precio=price_now, ahora=now_utc, bloqueado=red_hard)
+    trampa_estado = _te
+    if _msg:
+        if push_needed and ('ENTRAR' in push_title or 'BARRIDA' in push_title):
+            push_message += "\n——\n" + _msg[0] + "\n" + _msg[1]
+        elif push_needed:
+            push_message = _msg[1] + "\n——\n" + push_title + "\n" + push_message
+            push_title = _msg[0]
+        else:
+            push_needed = True; push_title, push_message = _msg
+except Exception as _e:
+    print('trampa: no disponible', type(_e).__name__)
+
 result = {
+    'trampa_estado': trampa_estado,
     'push_needed': push_needed,
     'push_title': push_title,
     'push_message': push_message,
