@@ -9,5 +9,16 @@
 "limit": true,
 "validez_min": 120,
 "riesgo_usd": 100
+},
+{
+"ts": "2026-12-18 09:45:13",
+"patron": "zona_choch",
+"tipo": "SHORT",
+"entrada": 3658.59,
+"sl": 3665.08,
+"tp": 3645.61,
+"limit": true,
+"validez_min": 120,
+"riesgo_usd": 100
 }
 ]
