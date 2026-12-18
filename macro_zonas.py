@@ -1,4 +1,4 @@
-"""🏛 ZONAS MACRO XAUUSD (v17.26) — contexto semanal / diario / 4 h que alimenta al monitor de 1 h.
+"""🏛 ZONAS MACRO XAUUSD (v17.27: + memoria de cambio de papel y zona de reacción 0.3 ATR antes del borde; v17.26) — contexto semanal / diario / 4 h que alimenta al monitor de 1 h.
 
 Por qué (Ale, 18-dic-2026): el monitor solo veía zonas de 1 h con 60 h de memoria. El nivel 3712–3730
 (soporte el 9-dic, roto el 10-dic, techo el 11, 14, 15 y 17-dic con caídas de 55–112 p) no existía para él.
@@ -113,6 +113,24 @@ def probabilidad(nv, precio, tend_d1, tend_w1):
     return papel, round(p, 2), n, rech, favor_w, favor_d, contra_d
 
 
+def memoria_papel(nv, precio, a):
+    """Cambio de papel (v17.27): un piso roto hacia abajo pasa a ser techo y al revés (role reversal).
+    Medido jun→dic 2026 (15m, nivel 4 h, a favor semanal, SL máx $20): nivel que cambió de papel 361 trades 56% a 1:1,
+    +0.31R a 2R; sin cambio de papel 31 trades 26% a 1:1, −0.71R a 2R."""
+    tq = nv.get('toques', [])
+    roto_hacia_abajo = [x['t'] for x in tq if x['desde'] == 'arriba' and x['resultado'] == 'ruptura']   # era piso y se rompió
+    roto_hacia_arriba = [x['t'] for x in tq if x['desde'] == 'abajo' and x['resultado'] == 'ruptura']   # era techo y se rompió
+    def _d(t): return datetime.strptime(t, FMT).strftime('%d-%b')
+    partes = []
+    for x in tq[-8:]:
+        rol = 'techo' if x['desde'] == 'abajo' else 'piso'
+        partes.append(f"{rol} {_d(x['t'])}" + (' ROTO' if x['resultado'] == 'ruptura' else ''))
+    return dict(roto_hacia_abajo=roto_hacia_abajo[-3:], roto_hacia_arriba=roto_hacia_arriba[-3:],
+                cambio_a_techo=bool(roto_hacia_abajo), cambio_a_piso=bool(roto_hacia_arriba),
+                historia=' → '.join(partes),
+                reaccion_desde=round(nv['lo'] - 0.3 * a, 2) if precio < nv['lo'] else round(nv['hi'] + 0.3 * a, 2))
+
+
 def construir(w1, d1, h4):
     """w1/d1/h4: listas Twelve Data más antigua primero. Devuelve el dict de zonas_macro (sin historial acumulado)."""
     Tw, Hw, Lw, Cw = _ohlc(w1); Td, Hd, Ld, Cd = _ohlc(d1); T4, H4, L4, C4 = _ohlc(h4)
@@ -121,6 +139,7 @@ def construir(w1, d1, h4):
     td = tendencia(Cd[:-1], 20, 5)     # solo días cerrados
     nivs, a = niveles_h4(T4, H4, L4, C4, len(H4) - 2)   # sin la vela H4 en formación
     for nv in nivs:
+        nv.update(memoria_papel(nv, precio, a))
         papel, p, n, rech, fw, fd, cd = probabilidad(nv, precio, td, tw)
         nv.update(papel=papel, prob_rechazo=p, toques_medidos=n, rechazos=rech, a_favor_semanal=fw, a_favor_diaria=fd, en_contra_diaria=cd,
                   dist=round(min(abs(precio - nv['lo']), abs(precio - nv['hi'])), 2))

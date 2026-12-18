@@ -1,5 +1,5 @@
 {
-  "version": "2026-12-18 v17.26",
+  "version": "2026-12-18 v17.27",
   "como_se_usa": "El monitor lee este archivo en cada corrida. estado: activo = manda señal normal | en_prueba = manda señal con riesgo reducido | referencia = aviso sin entrada | apagado = NO manda push (solo se mide). resultados.py actualiza 'real' cada domingo con trades reales y apaga solo un patrón con >=15 trades cerrados y menos de -0.20R por trade.",
   "regla_global_direccion": {
     "nombre": "Dirección primero (v17.25)",
@@ -123,11 +123,43 @@
       "resumen_datos": "7 meses: 270 casos, -0.21R/trade a 2R (deja los stops vivos; el precio vuelve)",
       "apagado_por": "sin ventaja",
       "real": {}
+    },
+    "nivel_clave": {
+      "nombre": "🔑 Nivel clave que cambió de papel",
+      "estado": "en_prueba",
+      "riesgo_usd": 50,
+      "SHORT": "Nivel macro 4 h (zonas_macro.json) que antes fue PISO y se rompió hacia abajo (ahora techo) + tendencia semanal BAJISTA; el precio llega al nivel o hasta 0.3 ATR H4 antes del borde y la vela 15m cierra bajista por debajo del nivel.",
+      "LONG": "Nivel macro 4 h que antes fue TECHO y se rompió hacia arriba (ahora piso) + tendencia semanal ALCISTA; llega al nivel o hasta 0.3 ATR antes y la vela 15m cierra alcista por encima.",
+      "entrada": "A mercado al cierre de la vela 15m.",
+      "sl": "Extremo de las últimas 9 velas 15m ± 0.1 ATR H4; se descarta si pasa de $20 (regla de Ale: normal $10–20, máx $30 casos especiales).",
+      "tp": "T1 1:1 | T2 2R | T3 3R.",
+      "resumen_datos": "jun–dic 2026 (1 aviso/nivel cada 4 h): 221 casos, 53% a 1:1, 42% a 2R (+0.27R); SHORT 57% a 1:1 y 50% a 2R; LONG 43% a 1:1 (sin ventaja aún)",
+      "backtest": {
+        "periodo": "2026-06-01→2026-12-18 (15m, niveles 4 h causales, 1 aviso/nivel/4 h)",
+        "trades": 221,
+        "pct_tp_1R": 53,
+        "pct_tp_2R": 42,
+        "r_por_trade_2R": 0.27,
+        "SHORT": {
+          "trades": 158,
+          "pct_tp_1R": 57,
+          "pct_tp_2R": 50,
+          "r_2R": 0.49
+        },
+        "LONG": {
+          "trades": 63,
+          "pct_tp_1R": 43,
+          "r_1R": -0.15
+        }
+      },
+      "real": {}
     }
   },
   "regla_global_macro": {
     "nombre": "🏛 Cruce macro (v17.26)",
     "definicion": "zonas_macro.json (cada 4 h): tendencia semanal (media 10 sem + pendiente) y diaria (media 20 d + pendiente); niveles = grupos de pivotes H4 (±5 velas) de 120 días, con su historial de toques y rechazos y probabilidad de rechazo estimada. ENTRAR se bloquea si un nivel con prob >= 0.72 está en contra entre la entrada y el TP. Todo push lleva la línea 🏛 Macro.",
     "datos": "Niveles H4 oct-2024→dic-2026: nivel al azar 46% rechazo primero vs nivel real 65% (483); 3–5 toques 69%; a favor tendencia semanal 76%; validación causal del módulo: prob estimada >=72% → 70% real (226), <62% → 56% (249). Replay monitor 30-nov→18-dic: sin macro 29 trades 41% TP +0.24R/trade; con macro 20 trades 55% TP +0.65R/trade (LONG -0.14→+0.50)."
-  }
+  },
+  "hallazgo_donde_gira": "969 giros de 4 h jun–dic 2026: 51% giran ANTES del borde del nivel (mediana 0.38 ATR antes), 40% dentro, 9% lo pasan. Entrar desde 0.3 ATR antes captura 66%.",
+  "descartado_mapa_fino_15m": "Mezclar pivotes de 15 min con los de 4 h genera demasiados niveles: 2,332 señales sin ventaja (+0.01R a 1:1). Se quedan solo los niveles de 4 h."
 }

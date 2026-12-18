@@ -1255,6 +1255,7 @@ except Exception:
 def _clave_patron(title):
     if 'ENTRAR' in title: return 'zona_choch'
     if title.startswith('🧹'): return 'barrida_profunda'
+    if title.startswith('🔑'): return 'nivel_clave'
     if title.startswith('🧲'): return 'liquidez'
     if title.startswith('🪤'): return 'trampa'
     if 'ZONA_ALCANZADA' in title: return 'zona_alcanzada'
@@ -1295,6 +1296,59 @@ if push_needed and macro_ctx:
 elif push_needed and MACRO and not macro_ctx:
     push_message += f"\n🏛 Macro: Semanal {MACRO.get('tendencia_semanal','?')} | Diaria {MACRO.get('tendencia_diaria','?')}"
 
+# ── v17.27: 🔑 NIVEL CLAVE (nivel macro 4 h que CAMBIÓ de papel + tendencia semanal + vela 15m que rechaza) ──
+# Medido jun→dic 2026 con 1 aviso/nivel cada 4 h: 221 casos, 53% a 1:1, 42% a 2R (+0.27R); SHORT 158: 57% a 1:1, 50% a 2R (+0.49R);
+# LONG 63: 43% a 1:1 (sin ventaja aún). Sin cambio de papel: −0.71R a 2R.
+nivel_clave = None
+try:
+    if MACRO and MACRO.get('niveles') and len(_b) >= 12:
+        _a = MACRO.get('atr_h4', 25); _tw = MACRO.get('tendencia_semanal'); _i = len(_b) - 1
+        for _nv in MACRO['niveles']:
+            _lo, _hi = _nv['lo'], _nv['hi']
+            _sh = _C[_i-1] < _lo and _H[_i] >= _lo - 0.3*_a and _H[_i] <= _hi + 0.25*_a and _C[_i] < min(_lo, _O[_i])
+            _lg = _C[_i-1] > _hi and _L[_i] <= _hi + 0.3*_a and _L[_i] >= _lo - 0.25*_a and _C[_i] > max(_hi, _O[_i])
+            if not (_sh or _lg): continue
+            if (_sh and _tw != 'BAJISTA') or (_lg and _tw != 'ALCISTA'): continue
+            if (_sh and not _nv.get('cambio_a_techo')) or (_lg and not _nv.get('cambio_a_piso')): continue
+            # 1 aviso por nivel y dirección cada 4 h (senales_log.json lo guarda el watcher)
+            try:
+                _log = json.load(open('senales_log.json'))
+            except Exception:
+                _log = []
+            _rep = False
+            for _x in _log[-40:]:
+                if _x.get('patron') == 'nivel_clave' and _x.get('tipo') == ('SHORT' if _sh else 'LONG') and abs(_x.get('nivel_lo', -1e9) - _lo) < 1:
+                    if (now_utc.replace(tzinfo=None) - datetime.strptime(_x['ts'], '%Y-%m-%d %H:%M:%S')).total_seconds() < 4*3600:
+                        _rep = True
+            if _rep: continue
+            _e = _C[_i]; _sw = max(_H[_i-8:_i+1]) if _sh else min(_L[_i-8:_i+1])
+            _sl = _sw + 0.1*_a if _sh else _sw - 0.1*_a; _R = abs(_e - _sl)
+            if _R < 2 or _R > 20: continue          # regla de Ale: SL normal hasta $20
+            _k = (lambda m: round(_e - m*_R, 2)) if _sh else (lambda m: round(_e + m*_R, 2))
+            _gap = (_lo - _H[_i]) if _sh else (_L[_i] - _hi)
+            nivel_clave = dict(tipo='SHORT' if _sh else 'LONG', entrada=round(_e, 2), sl=round(_sl, 2), riesgo=round(_R, 2),
+                               t1=_k(1), t2=_k(2), t3=_k(3), lotes=max(0.01, round(50/(_R*100), 2)),
+                               lo=_lo, hi=_hi, historia=_nv.get('historia', ''), prob=_nv.get('prob_rechazo'),
+                               antes=round(max(0.0, _gap), 1), t=_b[_i]['datetime'])
+            break
+except Exception as _e_nc:
+    print('nivel_clave:', _e_nc)
+if nivel_clave and not red_hard:
+    _n = nivel_clave; _shn = _n['tipo'] == 'SHORT'
+    _linea_n = (f"{'Techo' if _shn else 'Piso'} {_n['lo']:.0f}–{_n['hi']:.0f}: {_n['historia']}\n"
+                f"Vela 15m cerró {'abajo' if _shn else 'arriba'} del nivel" + (f" (giró {_n['antes']:.1f}p antes del borde)" if _n['antes'] > 0 else "") + "\n"
+                f"Rechazo histórico ~{(_n['prob'] or 0)*100:.0f}% | Semanal {MACRO.get('tendencia_semanal')} | Diaria {MACRO.get('tendencia_diaria')}\n"
+                f"Entrada {_n['entrada']:.2f} (a mercado) | SL {_n['sl']:.2f} (${_n['riesgo']:.1f})\n"
+                f"T1 {_n['t1']:.2f} (1:1) | T2 {_n['t2']:.2f} (2R) | T3 {_n['t3']:.2f} (3R)\n"
+                f"Lotes {_n['lotes']} (~$50, en prueba) | Backtest jun–dic: " + ("SHORT 158 casos, 57% a 1:1, 50% a 2R" if _shn else "⚠️ LONG sin ventaja medida aún: 63 casos, 43% a 1:1"))
+    _mismo = push_needed and (('SHORT' in push_title) == _shn) and ('ENTRAR' in push_title or push_title.startswith('🧹'))
+    if _mismo:
+        push_message += "\n🔑 " + _linea_n
+    elif not push_needed or push_title.startswith('👀') or push_title.startswith('🧲') or 'ZONA_ALCANZADA' in push_title:
+        push_needed = True
+        push_title = f"🔑 {'🔴' if _shn else '🟢'} NIVEL CLAVE {_n['tipo']} XAUUSD — en prueba"
+        push_message = f"{hora_col} COL | Nivel que cambió de papel\n" + _linea_n
+
 senal_log = None
 direccion = (dict(desp_info, texto=f"{desp_info['tipo']} — desplazamiento 15m {_col_t(desp_info['t'])} COL ({desp_info['puntos']:+.1f}p), vigente mientras no cierre {'sobre' if desp_info['tipo']=='SHORT' else 'bajo'} {desp_info['apertura']:.2f}") if desp_info else None)
 if push_needed:
@@ -1316,6 +1370,9 @@ if push_needed:
             bs = best_signal
             senal_log = dict(ts=_ts, patron=_k, tipo=bs['tipo'], entrada=round(bs['entrada'],2), sl=round(bs['sl_calc'],2),
                              tp=round(bs['t1'],2), limit=abs(bs['entrada']-price_now) > 0.5, validez_min=120, riesgo_usd=_p.get('riesgo_usd',100))
+        elif _k == 'nivel_clave' and nivel_clave:
+            senal_log = dict(ts=_ts, patron=_k, tipo=nivel_clave['tipo'], entrada=nivel_clave['entrada'], sl=nivel_clave['sl'],
+                             tp=nivel_clave['t1'], tp2r=nivel_clave['t2'], tp3r=nivel_clave['t3'], nivel_lo=nivel_clave['lo'], limit=False, validez_min=15, riesgo_usd=_p.get('riesgo_usd',50))
         elif _k == 'barrida_profunda' and barrida:
             senal_log = dict(ts=_ts, patron=_k, tipo=barrida['tipo'], entrada=barrida['entrada'], sl=barrida['sl'],
                              tp=barrida['t1'], tp3r=barrida['t2'], tp5r=barrida['t3'], limit=True, validez_min=60, riesgo_usd=_p.get('riesgo_usd',50))
@@ -1324,6 +1381,7 @@ result = {
     'trampa_estado': trampa_estado,
     'senal_log': senal_log,
     'macro': macro_ctx,
+    'nivel_clave': nivel_clave,
     'direccion': direccion,
     'push_needed': push_needed,
     'push_title': push_title,
