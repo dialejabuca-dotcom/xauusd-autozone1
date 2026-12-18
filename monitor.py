@@ -1259,6 +1259,42 @@ def _clave_patron(title):
     if title.startswith('🪤'): return 'trampa'
     if 'ZONA_ALCANZADA' in title: return 'zona_alcanzada'
     return None
+# ── v17.26: CRUCE MACRO (zonas_macro.json: semanal / diario / 4 h) ──
+try: MACRO = json.load(open('zonas_macro.json'))
+except Exception:
+    try: MACRO = gh_get('zonas_macro.json')[0]
+    except Exception: MACRO = None
+macro_ctx = None
+def _macro_cruce(tipo, entrada, tp):
+    """Niveles macro en el camino del trade. Bloquea si hay un nivel fuerte (prob >= 0.72) en contra entre la entrada y el TP."""
+    if not MACRO or not MACRO.get('niveles'): return None
+    a = MACRO.get('atr_h4', 25); lg = tipo == 'LONG'
+    obst = []; apoyo = []
+    for nv in MACRO['niveles']:
+        lo, hi, p = nv['lo'], nv['hi'], nv.get('prob_rechazo', 0)
+        if lg:
+            if lo <= max(tp, entrada) and hi >= entrada and lo >= entrada - 0.25*a: obst.append(nv)      # techo entre entrada y TP
+            if hi >= entrada - 0.5*a and lo <= entrada: apoyo.append(nv)                                  # piso bajo la entrada
+        else:
+            if hi >= min(tp, entrada) and lo <= entrada and hi <= entrada + 0.25*a: obst.append(nv)
+            if lo <= entrada + 0.5*a and hi >= entrada: apoyo.append(nv)
+    fuerte = [nv for nv in obst if nv.get('prob_rechazo', 0) >= 0.72]
+    def _t(nv, rol): return f"{rol} {nv['lo']:.0f}–{nv['hi']:.0f} ({nv['toques_medidos']} toques, {nv['rechazos']} rechazos, ~{nv['prob_rechazo']*100:.0f}% rechaza)"
+    partes = [f"Semanal {MACRO.get('tendencia_semanal','?')} | Diaria {MACRO.get('tendencia_diaria','?')}"]
+    if apoyo: partes.append("✅ " + _t(apoyo[0], 'Soporte' if lg else 'Resistencia'))
+    if obst: partes.append(("⛔ " if fuerte else "⚠️ ") + _t(obst[0], 'Techo' if lg else 'Piso') + " en el camino")
+    return dict(bloquea=bool(fuerte), linea="🏛 Macro: " + " | ".join(partes), obstaculo=(fuerte or obst or [None])[0], apoyo=apoyo[0] if apoyo else None)
+if push_needed and 'ENTRAR' in push_title and best_signal:
+    macro_ctx = _macro_cruce(best_signal['tipo'], best_signal['entrada'], best_signal['t1'])
+    if macro_ctx and macro_ctx['bloquea']:
+        print('v17.26 MACRO: ENTRAR bloqueado —', macro_ctx['linea']); push_needed = False
+elif push_needed and barrida and push_title.startswith('🧹'):
+    macro_ctx = _macro_cruce(barrida['tipo'], barrida['entrada'], barrida['t1'])
+if push_needed and macro_ctx:
+    push_message += "\n" + macro_ctx['linea']
+elif push_needed and MACRO and not macro_ctx:
+    push_message += f"\n🏛 Macro: Semanal {MACRO.get('tendencia_semanal','?')} | Diaria {MACRO.get('tendencia_diaria','?')}"
+
 senal_log = None
 direccion = (dict(desp_info, texto=f"{desp_info['tipo']} — desplazamiento 15m {_col_t(desp_info['t'])} COL ({desp_info['puntos']:+.1f}p), vigente mientras no cierre {'sobre' if desp_info['tipo']=='SHORT' else 'bajo'} {desp_info['apertura']:.2f}") if desp_info else None)
 if push_needed:
@@ -1287,6 +1323,7 @@ if push_needed:
 result = {
     'trampa_estado': trampa_estado,
     'senal_log': senal_log,
+    'macro': macro_ctx,
     'direccion': direccion,
     'push_needed': push_needed,
     'push_title': push_title,

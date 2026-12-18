@@ -1,10 +1,12 @@
 {
-  "version": "2026-12-17 v17.25",
+  "version": "2026-12-18 v17.26",
   "como_se_usa": "El monitor lee este archivo en cada corrida. estado: activo = manda señal normal | en_prueba = manda señal con riesgo reducido | referencia = aviso sin entrada | apagado = NO manda push (solo se mide). resultados.py actualiza 'real' cada domingo con trades reales y apaga solo un patrón con >=15 trades cerrados y menos de -0.20R por trade.",
   "regla_global_direccion": {
     "nombre": "Dirección primero (v17.25)",
     "definicion": "Si en las últimas 16 velas M15 (4 h) hubo un desplazamiento (vela M15 con rango >=1.5x el promedio de 20 velas y cuerpo >=60%) y ninguna vela posterior cerró más allá de su apertura, solo se permite ENTRAR en esa dirección. Un CHoCH M5 en contra no cuenta.",
-    "aplica_a": ["zona_choch"],
+    "aplica_a": [
+      "zona_choch"
+    ],
     "datos": "Replay monitor completo 30-nov→17-dic: sistema anterior 60 trades 32% TP -0.05R/trade; con dirección + CHoCH real + flip 1er retest 29 trades 41% TP +0.24R/trade."
   },
   "patrones": {
@@ -18,8 +20,13 @@
       "sl": "Borde lejano ±4 (flip) o cálculo de zona.",
       "tp": "T1 2R; T2/T3 por niveles de liquidez.",
       "reglas_extra": "Zona flip: ENTRAR solo en el 1.er retest (r0); desde el 2.º solo ZONA_ALCANZADA.",
-      "resumen_datos": "replay 17 d: 29 trades, 41% TP, +0.24R/trade",
-      "backtest": {"periodo": "2026-11-30→2026-12-17 (replay monitor)", "trades": 29, "pct_tp": 41, "r_por_trade": 0.24},
+      "resumen_datos": "replay 18 d con macro: 20 trades, 55% TP, +0.65R/trade",
+      "backtest": {
+        "periodo": "2026-11-30→2026-12-18 (replay monitor v17.26)",
+        "trades": 20,
+        "pct_tp": 55,
+        "r_por_trade": 0.65
+      },
       "real": {}
     },
     "barrida_profunda": {
@@ -32,7 +39,13 @@
       "sl": "Extremo de la mecha ± precio×0.027%.",
       "tp": "T1 2R | T2 3R | T3 5R.",
       "resumen_datos": "backtest 7 meses: 19 casos, 47% a 3R, +0.89R/trade",
-      "backtest": {"periodo": "2026-05-23→2026-12-17 (20,000 M15)", "trades": 19, "pct_tp": 47, "r_por_trade": 0.89, "objetivo": "3R"},
+      "backtest": {
+        "periodo": "2026-05-23→2026-12-17 (20,000 M15)",
+        "trades": 19,
+        "pct_tp": 47,
+        "r_por_trade": 0.89,
+        "objetivo": "3R"
+      },
       "real": {}
     },
     "liquidez": {
@@ -111,5 +124,10 @@
       "apagado_por": "sin ventaja",
       "real": {}
     }
+  },
+  "regla_global_macro": {
+    "nombre": "🏛 Cruce macro (v17.26)",
+    "definicion": "zonas_macro.json (cada 4 h): tendencia semanal (media 10 sem + pendiente) y diaria (media 20 d + pendiente); niveles = grupos de pivotes H4 (±5 velas) de 120 días, con su historial de toques y rechazos y probabilidad de rechazo estimada. ENTRAR se bloquea si un nivel con prob >= 0.72 está en contra entre la entrada y el TP. Todo push lleva la línea 🏛 Macro.",
+    "datos": "Niveles H4 oct-2024→dic-2026: nivel al azar 46% rechazo primero vs nivel real 65% (483); 3–5 toques 69%; a favor tendencia semanal 76%; validación causal del módulo: prob estimada >=72% → 70% real (226), <62% → 56% (249). Replay monitor 30-nov→18-dic: sin macro 29 trades 41% TP +0.24R/trade; con macro 20 trades 55% TP +0.65R/trade (LONG -0.14→+0.50)."
   }
 }
