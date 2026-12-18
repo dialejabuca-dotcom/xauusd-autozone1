@@ -920,6 +920,9 @@ for z in active_zones:
     # CHoCH presente (≤24v) solo cuenta si score es muy alto (sin_choch_min)
     choch_valido_entrada = choch or choch_confirmado
     puede_entrar = score>=score_entrar_min and rr_ok and not red_hard and not patron_bloquea and (choch_valido_entrada or score>=score_entrar_sin_choch)
+    # v17.28: en LATERAL no se entra sin CHoCH (replay: lateral 38% a 1:1 vs 79% fuera de lateral)
+    if puede_entrar and lateral_activo and not choch_valido_entrada:
+        puede_entrar = False; print('v17.28: ENTRAR sin CHoCH en lateral → no')
     if '4' in FIX and puede_entrar:
         try:
             for q in range(len(_b)-8, len(_b)):
@@ -1221,6 +1224,10 @@ try:
     _nuevas, _canc = _tr.procesar(_te, _b15)
     _msg = _tr.mensajes(_te, _nuevas, _canc, senal=best_signal, precio=price_now, ahora=now_utc, bloqueado=red_hard)
     trampa_estado = _te
+    def _dir_t(tt):
+        return 'SHORT' if ('SHORT' in tt or '🔴' in tt) else 'LONG' if ('LONG' in tt or '🟢' in tt) else None
+    if _msg and push_needed and _dir_t(_msg[0]) and _dir_t(push_title) and _dir_t(_msg[0]) != _dir_t(push_title):
+        print('v17.28: 🪤 en dirección contraria al push principal → no se mezcla:', _msg[0]); _msg = None
     if _msg:
         if push_needed and ('ENTRAR' in push_title or 'BARRIDA' in push_title):
             push_message += "\n——\n" + _msg[0] + "\n" + _msg[1]
@@ -1280,10 +1287,14 @@ def _macro_cruce(tipo, entrada, tp):
             if hi >= min(tp, entrada) and lo <= entrada and hi <= entrada + 0.25*a: obst.append(nv)
             if lo <= entrada + 0.5*a and hi >= entrada: apoyo.append(nv)
     fuerte = [nv for nv in obst if nv.get('prob_rechazo', 0) >= 0.72]
+    dentro = [nv for nv in MACRO['niveles'] if nv['lo'] <= entrada <= nv['hi']]          # v17.28: no etiquetar el mismo nivel como piso y techo
+    _ids = {id(nv) for nv in dentro}
+    apoyo = [nv for nv in apoyo if id(nv) not in _ids]; obst_txt = [nv for nv in obst if id(nv) not in _ids]
     def _t(nv, rol): return f"{rol} {nv['lo']:.0f}–{nv['hi']:.0f} ({nv['toques_medidos']} toques, {nv['rechazos']} rechazos, ~{nv['prob_rechazo']*100:.0f}% rechaza)"
     partes = [f"Semanal {MACRO.get('tendencia_semanal','?')} | Diaria {MACRO.get('tendencia_diaria','?')}"]
+    if dentro: partes.append(f"📍 Entrada DENTRO del nivel {dentro[0]['lo']:.0f}–{dentro[0]['hi']:.0f} ({dentro[0]['toques_medidos']} toques)")
     if apoyo: partes.append("✅ " + _t(apoyo[0], 'Soporte' if lg else 'Resistencia'))
-    if obst: partes.append(("⛔ " if fuerte else "⚠️ ") + _t(obst[0], 'Techo' if lg else 'Piso') + " en el camino")
+    if obst_txt: partes.append(("⛔ " if fuerte else "⚠️ ") + _t(obst_txt[0], 'Techo' if lg else 'Piso') + " en el camino")
     return dict(bloquea=bool(fuerte), linea="🏛 Macro: " + " | ".join(partes), obstaculo=(fuerte or obst or [None])[0], apoyo=apoyo[0] if apoyo else None)
 if push_needed and 'ENTRAR' in push_title and best_signal:
     macro_ctx = _macro_cruce(best_signal['tipo'], best_signal['entrada'], best_signal['t1'])
@@ -1309,6 +1320,7 @@ try:
             _lg = _C[_i-1] > _hi and _L[_i] <= _hi + 0.3*_a and _L[_i] >= _lo - 0.25*_a and _C[_i] > max(_hi, _O[_i])
             if not (_sh or _lg): continue
             if (_sh and _tw != 'BAJISTA') or (_lg and _tw != 'ALCISTA'): continue
+            if max(_H[_i-32:_i]) - min(_L[_i-32:_i]) < 1.0*_a: continue   # v17.28: rango 8 h muy estrecho (48% a 1:1)
             if (_sh and not _nv.get('cambio_a_techo')) or (_lg and not _nv.get('cambio_a_piso')): continue
             # 1 aviso por nivel y dirección cada 4 h (senales_log.json lo guarda el watcher)
             try:
@@ -1349,6 +1361,44 @@ if nivel_clave and not red_hard:
         push_title = f"🔑 {'🔴' if _shn else '🟢'} NIVEL CLAVE {_n['tipo']} XAUUSD — en prueba"
         push_message = f"{hora_col} COL | Nivel que cambió de papel\n" + _linea_n
 
+# ── v17.28: COORDINADOR DE SEÑALES (todos los módulos) + VIERNES ──
+# 18-dic 12:15–14:00 COL: 6 pushes en 2 h sobre la misma zona (🪤 SHORT, ⚡ SHORT ×2 con un 🪤 LONG adentro, 👀 ×3).
+aviso = None
+def _dir_de(tt):
+    return 'SHORT' if ('SHORT' in tt or '🔴' in tt) else 'LONG' if ('LONG' in tt or '🟢' in tt) else None
+def _prio(tt):
+    if tt.startswith('🔑') or 'ENTRAR' in tt or tt.startswith('🧹'): return 3
+    if tt.startswith('🪤') and 'CANCELA' not in tt: return 2
+    if tt.startswith('👀') or 'ZONA_ALCANZADA' in tt or tt.startswith('🧲'): return 1
+    return 0
+def _ancla():
+    if push_title.startswith('🔑') and nivel_clave: return nivel_clave['entrada']
+    if push_title.startswith('🧹') and barrida: return barrida['entrada']
+    if best_signal and ('ENTRAR' in push_title or 'ZONA_ALCANZADA' in push_title): return best_signal['entrada']
+    return price_now
+_ahora_col = now_utc - timedelta(hours=5)
+if push_needed:
+    _d, _p, _x = _dir_de(push_title), _prio(push_title), _ancla()
+    aviso = dict(ts=now_utc.strftime('%Y-%m-%d %H:%M:%S'), dir=_d, prio=_p, ancla=round(_x, 2), titulo=push_title[:60])
+    # viernes: después de las 15:00 COL no hay entradas nuevas (cierre 17:00 COL)
+    if _ahora_col.weekday() == 4 and _ahora_col.hour >= 15 and _p >= 2:
+        print('v17.28: viernes >= 15:00 COL → sin entradas nuevas:', push_title); push_needed = False
+    elif _p >= 1 and _d:
+        try: _av = json.load(open('avisos_log.json'))
+        except Exception: _av = []
+        for _y in reversed(_av[-60:]):
+            _age = (now_utc.replace(tzinfo=None) - datetime.strptime(_y['ts'], '%Y-%m-%d %H:%M:%S')).total_seconds()
+            if _age > 2*3600: break
+            if abs(_y.get('ancla', 0) - _x) > 10: continue        # otra zona ($10 de precio)
+            if _y.get('dir') == _d and _y.get('prio', 0) >= _p:
+                print('v17.28 coordinador: ya se avisó esta zona/dirección hace', int(_age//60), 'min →', push_title); push_needed = False; break
+            if _y.get('dir') and _y.get('dir') != _d and _y.get('prio', 0) >= 2:
+                push_message = (f"⚠️ CAMBIO DE DIRECCIÓN: hace {int(_age//60)} min el sistema avisó {_y['dir']} en esta zona; ahora ve {_d}.\n") + push_message
+                break
+    if push_needed and _ahora_col.weekday() == 4 and _p >= 2:
+        push_message += "\n⏳ Viernes: el mercado cierra 17:00 COL. Hueco de fin de semana típico $1 (máx $11.9 en 30 semanas); un SL en breakeven exacto puede saltar."
+if not push_needed: aviso = None
+
 senal_log = None
 direccion = (dict(desp_info, texto=f"{desp_info['tipo']} — desplazamiento 15m {_col_t(desp_info['t'])} COL ({desp_info['puntos']:+.1f}p), vigente mientras no cierre {'sobre' if desp_info['tipo']=='SHORT' else 'bajo'} {desp_info['apertura']:.2f}") if desp_info else None)
 if push_needed:
@@ -1382,6 +1432,7 @@ result = {
     'senal_log': senal_log,
     'macro': macro_ctx,
     'nivel_clave': nivel_clave,
+    'aviso': aviso,
     'direccion': direccion,
     'push_needed': push_needed,
     'push_title': push_title,
