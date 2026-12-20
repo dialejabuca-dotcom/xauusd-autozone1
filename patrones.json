@@ -1,5 +1,5 @@
 {
-  "version": "2026-12-20 v17.30",
+  "version": "2026-12-20 v17.31",
   "como_se_usa": "El monitor lee este archivo en cada corrida. estado: activo = manda señal normal | en_prueba = manda señal con riesgo reducido | referencia = aviso sin entrada | apagado = NO manda push (solo se mide). resultados.py actualiza 'real' cada domingo con trades reales y apaga solo un patrón con >=15 trades cerrados y menos de -0.20R por trade.",
   "regla_global_direccion": {
     "nombre": "Dirección primero (v17.25)",
@@ -177,35 +177,37 @@
       "real": {}
     },
     "hch": {
-      "nombre": "👤 Hombro-cabeza-hombro (HCH) — normal SHORT e invertido LONG, entrada en el hombro derecho",
+      "nombre": "👤 Hombro-cabeza-hombro — solo SHORT manda entrada (hombro derecho); invertido LONG se guarda",
       "estado": "en_prueba",
       "riesgo_usd": 50,
       "SHORT": "3 picos en M15 (pivotes de 3 velas, oscilación >= 1 ATR): cabeza más alta que los dos hombros; hombros parecidos (diferencia <= 50% de la altura); cuello casi plano; altura >= 1.5 ATR; tendencia alcista previa; simetría en tiempo (un lado <= 2.5x el otro).",
-      "LONG": "HCH invertido (3 valles, el del medio más bajo). EN PRUEBA (v17.30, pedido de Ale): manda entrada aunque sin ventaja medida (abr–dic: 53 casos, 25% a 2R, -0.26R).",
+      "LONG": "HCH invertido. SOLO REGISTRO (v17.31): se detecta y se guarda en senales_log como fig_HCH_LONG, sin push. Backtest abr–dic: 53 casos, 25% a 2R (−0.26R).",
       "entrada": "A mercado al cerrar la 3.ª vela después del pico del hombro derecho, si el precio sigue sobre el cuello y bajo la cabeza. SL sobre el hombro derecho + 0.1 ATR (máx $20). T1 1:1, T2 2R, T3 3R.",
       "alternativas_medidas": "Ruptura del cuello: 18 casos, 33% a 2R, 0.00R. Retest del cuello: 17 casos, 47% a 2R, +0.41R. Hombro con SL sobre la cabeza: 22 casos, 45% a 2R, +0.36R.",
       "resumen_datos": "backtest causal M15 4-abr→20-dic 2026: SHORT 29 casos, 67% a 1:1, 55% a 2R (+0.66R), 30% a 3R; 1ª mitad 64% a 2R, 2ª mitad 50% a 2R",
       "real": {}
     },
     "bandera": {
-      "nombre": "🚩 Bandera alcista LONG / bajista SHORT — entrada en la ruptura",
-      "estado": "en_prueba",
+      "nombre": "🚩 Banderas — SOLO REGISTRO (sin push), se miden cada domingo",
+      "estado": "registro",
       "riesgo_usd": 50,
       "LONG": "Mástil alcista >= 3 ATR en <= 8 velas M15 + bandera de 4–20 velas que no retrocede más del 50% del mástil ni supera su máximo; entrada al cerrar sobre la bandera.",
       "SHORT": "Bandera bajista (al revés). EN PRUEBA (v17.30, pedido de Ale): manda entrada aunque sin ventaja medida (abr–dic: 82 casos, 37% a 2R, +0.10R; 2ª mitad -0.02R).",
       "entrada": "A mercado en el cierre de ruptura. SL bajo la bandera - 0.1 ATR (máx $20). T1 1:1, T2 2R, T3 3R.",
       "resumen_datos": "backtest causal M15 4-abr→20-dic 2026: LONG 68 casos, 59% a 1:1, 43% a 2R (+0.28R); 1ª mitad +0.55R, 2ª mitad +0.05R (se está debilitando)",
-      "real": {}
+      "real": {},
+      "nota_v17_31": "Bandera LONG 43% a 2R (+0.28R) pero 2ª mitad +0.05R; bandera SHORT +0.10R (2ª −0.02R). No pasan la regla de Ale (fuerte en ambas mitades a 2R)."
     },
     "triangulos": {
-      "nombre": "🔺 Triángulos (simétrico, ascendente, descendente) — entrada en el primer cierre fuera",
+      "nombre": "🔺 Triángulos — solo DESCENDENTE SHORT manda entrada; los demás se guardan",
       "estado": "en_prueba",
       "LONG": "Ruptura por cierre de la línea superior; SL bajo el último mínimo.",
       "SHORT": "Ruptura por cierre de la línea inferior; SL sobre el último máximo.",
       "resumen_datos": "backtest causal M15 4-abr→20-dic 2026 a 2R: descendente SHORT 96 casos 42% (+0.25R, ambas mitades +); ascendente SHORT 170 39% (+0.16R, 2ª −0.09R); simétrico LONG 70 40% (+0.20R, 2ª 0.00R); simétrico SHORT 60 30% (−0.10R); ascendente LONG 50 32% (−0.04R); descendente LONG 103 30% (−0.10R)",
       "real": {},
       "riesgo_usd": 50,
-      "entrada": "A mercado en el primer cierre M15 fuera de la línea; SL al otro lado del último pivote ± 0.1 ATR (máx $20). T1 1:1, T2 2R, T3 3R."
+      "entrada": "A mercado en el primer cierre M15 fuera de la línea; SL al otro lado del último pivote ± 0.1 ATR (máx $20). T1 1:1, T2 2R, T3 3R.",
+      "nota_v17_31": "Push solo para descendente SHORT (96 casos 42% a 2R, +0.25R, ambas mitades +). Ascendente SHORT, simétrico LONG/SHORT, ascendente LONG y descendente LONG: solo registro (fig_TRIANGULO_<subtipo>_<dir>)."
     }
   },
   "regla_global_macro": {
@@ -214,5 +216,6 @@
     "datos": "Niveles H4 oct-2024→dic-2026: nivel al azar 46% rechazo primero vs nivel real 65% (483); 3–5 toques 69%; a favor tendencia semanal 76%; validación causal del módulo: prob estimada >=72% → 70% real (226), <62% → 56% (249). Replay monitor 30-nov→18-dic: sin macro 29 trades 41% TP +0.24R/trade; con macro 20 trades 55% TP +0.65R/trade (LONG -0.14→+0.50)."
   },
   "hallazgo_donde_gira": "969 giros de 4 h jun–dic 2026: 51% giran ANTES del borde del nivel (mediana 0.38 ATR antes), 40% dentro, 9% lo pasan. Entrar desde 0.3 ATR antes captura 66%.",
-  "descartado_mapa_fino_15m": "Mezclar pivotes de 15 min con los de 4 h genera demasiados niveles: 2,332 señales sin ventaja (+0.01R a 1:1). Se quedan solo los niveles de 4 h."
+  "descartado_mapa_fino_15m": "Mezclar pivotes de 15 min con los de 4 h genera demasiados niveles: 2,332 señales sin ventaja (+0.01R a 1:1). Se quedan solo los niveles de 4 h.",
+  "regla_figuras": "v17.31 (Ale 20-dic): una figura manda entrada solo si en backtest causal gana a 2R en ambas mitades del periodo. Todas las figuras detectadas se guardan en senales_log.json (push true/false) con 8 confluencias (tendencia 4h/diaria/semanal, nivel 4h, camino libre a 2R, order block H1, barrida de liquidez, sesión). resultados.py las mide cada domingo en patrones[...]['real_por_tipo']. Backtest de confluencia (587 figuras): sumar señales NO subió el % a 2R (0–1: 33%, 2–3: 40%, 4–5: 36%, 6–7: 16%); OB H1 restó (31% vs 41%)."
 }

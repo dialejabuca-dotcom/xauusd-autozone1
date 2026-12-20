@@ -1364,10 +1364,10 @@ if nivel_clave and not red_hard:
         push_title = f"🔑 {'🔴' if _shn else '🟢'} NIVEL CLAVE {_n['tipo']} XAUUSD — en prueba"
         push_message = f"{hora_col} COL | Nivel que cambió de papel\n" + _linea_n
 
-# ── v17.29/v17.30: FIGURAS CHARTISTAS (figuras_live.py) — TODAS mandan entrada en prueba (pedido de Ale 20-dic); el push dice cuáles tienen ventaja medida ──
+# ── v17.29–v17.31: FIGURAS CHARTISTAS (figuras_live.py) — solo 👤 HCH SHORT y 🔺 triángulo descendente SHORT mandan entrada; todas se guardan con confluencias ──
 # Backtest causal 4-abr→20-dic (M15, mismo código): HCH SHORT 29 casos 55% a 2R (+0.66R), ambas mitades positivas;
 # BANDERA LONG 68 casos 43% a 2R (+0.28R; 2ª mitad +0.05R). HCH invertido LONG, bandera SHORT y triángulos: solo referencia.
-figura = None; figuras_ref = []
+figura = None; figuras_ref = []; figuras_log = []
 try:
     import figuras_live as _fg
     for _i in range(3):
@@ -1381,8 +1381,14 @@ try:
             _time.sleep(15)
     _bf = [x for x in reversed(_vf) if datetime.strptime(x['datetime'], '%Y-%m-%d %H:%M:%S').replace(tzinfo=timezone.utc) + timedelta(minutes=15) <= now_utc]
     for _f in _fg.detect(_bf):
-        if 2 <= _f['riesgo'] <= 20: figura = figura or _f        # regla de Ale: SL normal hasta $20 (v17.30: todas entran en prueba)
-        else: figuras_ref.append(_f); print('figura con SL fuera de $2–$20, no entra:', _f['fig'], _f['tipo'], _f['riesgo'])
+        try: _f['conf'] = _fg.confluencias(_bf, _f, MACRO)
+        except Exception as _ec: _f['conf'] = {}; print('confluencias:', _ec)
+        # v17.31: solo HCH SHORT y triángulo descendente SHORT mandan entrada; todas se guardan (figuras_log → senales_log)
+        figuras_log.append(dict(ts=now_utc.strftime('%Y-%m-%d %H:%M:%S'), patron=_f['patron'], tipo=_f['tipo'], entrada=_f['entrada'],
+                                sl=_f['sl'], tp=_f['t2'], tp1r=_f['t1'], tp3r=_f['t3'], limit=False, validez_min=15, riesgo_usd=50,
+                                riesgo=_f['riesgo'], push=bool(_f['push'] and not red_hard), conf=_f['conf'], vela=_f['t']))
+        if _f['push']: figura = figura or _f
+        else: figuras_ref.append(_f); print('figura guardada sin push:', _f['patron'], _f['entrada'], f"SL ${_f['riesgo']}")
 except Exception as _e_fg:
     print('figuras: no disponible', type(_e_fg).__name__, _e_fg)
 if figura and not red_hard:
@@ -1414,6 +1420,7 @@ if figura and not red_hard:
     _linea_f = (f"{_det}\nEntrada {_f['entrada']:.2f} (a mercado) | SL {_f['sl']:.2f} (${_f['riesgo']:.1f})\n"
                 f"T1 {_f['t1']:.2f} (1:1) | T2 {_f['t2']:.2f} (2R) | T3 {_f['t3']:.2f} (3R)\n"
                 f"Lotes {_f['lotes']} (~$50, en prueba) | {_bt}")
+    if _f.get('conf'): _linea_f += "\n" + _fg.linea_conf(_f['conf'])
     _dir_push = ('SHORT' if ('SHORT' in push_title or '🔴' in push_title) else 'LONG' if ('LONG' in push_title or '🟢' in push_title) else None) if push_needed else None
     _fuerte = push_needed and ('ENTRAR' in push_title or push_title.startswith('🧹') or push_title.startswith('🔑'))
     if _fuerte and _dir_push == _f['tipo']:
@@ -1488,9 +1495,7 @@ if push_needed:
         elif _k == 'nivel_clave' and nivel_clave:
             senal_log = dict(ts=_ts, patron=_k, tipo=nivel_clave['tipo'], entrada=nivel_clave['entrada'], sl=nivel_clave['sl'],
                              tp=nivel_clave['t1'], tp2r=nivel_clave['t2'], tp3r=nivel_clave['t3'], nivel_lo=nivel_clave['lo'], limit=False, validez_min=15, riesgo_usd=_p.get('riesgo_usd',50))
-        elif _k in ('hch', 'bandera', 'triangulos') and figura:
-            senal_log = dict(ts=_ts, patron=_k, tipo=figura['tipo'], entrada=figura['entrada'], sl=figura['sl'],
-                             tp=figura['t2'], tp1r=figura['t1'], tp3r=figura['t3'], limit=False, validez_min=15, riesgo_usd=_p.get('riesgo_usd',50))
+        # v17.31: las figuras se registran por 'figuras_log' (todas, con y sin push), no aquí
         elif _k == 'barrida_profunda' and barrida:
             senal_log = dict(ts=_ts, patron=_k, tipo=barrida['tipo'], entrada=barrida['entrada'], sl=barrida['sl'],
                              tp=barrida['t1'], tp3r=barrida['t2'], tp5r=barrida['t3'], limit=True, validez_min=60, riesgo_usd=_p.get('riesgo_usd',50))
@@ -1502,6 +1507,7 @@ result = {
     'nivel_clave': nivel_clave,
     'figura': figura,
     'figuras_ref': figuras_ref,
+    'figuras_log': figuras_log,
     'aviso': aviso,
     'direccion': direccion,
     'push_needed': push_needed,

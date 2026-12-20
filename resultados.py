@@ -140,6 +140,12 @@ def main():
         a['pct_tp'] = round(100 * a['tp'] / cerr) if cerr else 0
         a['r_por_trade'] = round(a['r'] / cerr, 2) if cerr else 0
         pp = pats.get('patrones', {}).get(k)
+        if k.startswith('fig_'):            # v17.31: figuras → patrones.json['patrones'][hch|bandera|triangulos]['real_por_tipo'][k]
+            base = 'hch' if '_HCH_' in k else 'bandera' if '_BANDERA_' in k else 'triangulos'
+            bp = pats.get('patrones', {}).get(base)
+            if bp is not None:
+                bp.setdefault('real_por_tipo', {})[k] = dict(a, actualizado=AHORA.strftime('%Y-%m-%d'))
+            continue
         if pp is not None:
             pp['real'] = dict(a, actualizado=AHORA.strftime('%Y-%m-%d'))
             if cerr >= 15 and a['r_por_trade'] < -0.20 and pp.get('estado') in ('activo', 'en_prueba'):
@@ -153,10 +159,15 @@ def main():
         json.dump(pats, open('patrones.json', 'w'), ensure_ascii=False, indent=2)
     # push
     nombres = {k: v.get('nombre', k) for k, v in pats.get('patrones', {}).items()}
+    for k in list(por) + list(acum):
+        if k.startswith('fig_'):
+            nombres[k] = ('👤 ' if '_HCH_' in k else '🚩 ' if '_BANDERA_' in k else '🔺 ') + k[4:].replace('_', ' ') + \
+                         ('' if k in ('fig_HCH_SHORT', 'fig_TRIANGULO_descendente_SHORT') else ' (sin push)')
     lineas = [f"Semana {desde:%d-%b} → {AHORA:%d-%b} (velas reales Twelve Data)"]
     tot_tp = tot_sl = 0; tot_r = 0.0
     for k, p in sorted(por.items()):
-        tot_tp += p['tp']; tot_sl += p['sl']; tot_r += p['r']
+        if not nombres.get(k, '').endswith('(sin push)'):
+            tot_tp += p['tp']; tot_sl += p['sl']; tot_r += p['r']
         lineas.append(f"{nombres.get(k, k)}: {p['senales']} señales | {p['llenadas']} llenadas | ✅ {p['tp']} TP | ❌ {p['sl']} SL"
                       f" | {p['sin_llenar']} sin llenar | {p['r']:+.1f}R")
     if not por:

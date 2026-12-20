@@ -3,8 +3,9 @@
                   SL sobre el hombro derecho + 0.1 ATR. EN PRUEBA.
   🚩 BANDERA LONG — mástil >= 3 ATR en <= 8 velas + pausa 4–20 velas que no retrocede > 50%; entrada al cerrar sobre la bandera,
                   SL bajo la bandera − 0.1 ATR. EN PRUEBA.
-  v17.30 (pedido de Ale): TODAS mandan entrada en prueba, también HCH invertido LONG, bandera bajista SHORT y triángulos
-  (ventaja=False → el push dice que no tienen ventaja medida).
+  v17.31 (20-dic, Ale: "lo que la data diga"): SOLO mandan entrada las que ganan a 2R en ambas mitades del backtest:
+  👤 HCH SHORT y 🔺 triángulo descendente SHORT. Todas las demás se detectan y se GUARDAN (senales_log, push=False)
+  con sus confluencias para medirlas cada domingo.
 detect(bars) → lista de señales cuya vela de confirmación es la ÚLTIMA vela cerrada.
 bars: [{'datetime','open','high','low','close'}] de vieja a nueva, solo velas cerradas.
 """
@@ -113,6 +114,69 @@ def _triangulo(H,L,C,A,piv,j):
                     altura=round(alt0,2), activo=True, ventaja=False))
     return out
 
+ACTIVAS = {('HCH', 'SHORT', ''), ('TRIANGULO', 'SHORT', 'descendente')}
+def clave(f):
+    return 'fig_' + f['fig'] + ('_' + f['subtipo'] if f.get('subtipo') else '') + '_' + f['tipo']
+
+def confluencias(bars, f, macro=None, ahora_utc_hora=None):
+    """Mismas definiciones del backtest de confluencia (20-dic) cuando se puede; nivel/camino/tendencias D y W usan zonas_macro.json."""
+    from datetime import datetime as _D, timedelta as _T
+    H,L,C,A=_arr(bars); j=len(bars)-1; lg=f['tipo']=='LONG'; sg=1 if lg else -1
+    e=f['entrada']; R=f['riesgo']; t2=e+sg*2*R
+    out={}
+    # tendencia 4 h (H4 armadas con las M15: cierre vs EMA20 y EMA20 subiendo/bajando en 5 velas)
+    t=[_D.strptime(b['datetime'][:19],'%Y-%m-%d %H:%M:%S') for b in bars]
+    h4=[]
+    for i,x in enumerate(t):
+        k=x.replace(minute=0,second=0)-_T(hours=x.hour%4)
+        if not h4 or h4[-1][0]!=k: h4.append([k,C[i]])
+        else: h4[-1][1]=C[i]
+    em=[];ev=None
+    for _,c in h4: ev=c if ev is None else ev+(c-ev)*2/21; em.append(ev)
+    out['tend4'] = len(em)>=7 and ((h4[-2][1]>em[-2] and em[-2]>em[-7]) if lg else (h4[-2][1]<em[-2] and em[-2]<em[-7]))
+    m=macro or {}
+    out['tendD'] = m.get('tendencia_diaria') == ('ALCISTA' if lg else 'BAJISTA')
+    out['tendW'] = m.get('tendencia_semanal') == ('ALCISTA' if lg else 'BAJISTA')
+    ext = min(L[j-15:j+1]) if lg else max(H[j-15:j+1])
+    a4 = m.get('atr_h4') or 4*A[j]
+    nv = m.get('niveles') or []
+    out['nivel'] = any(n['lo']-0.5*a4 <= ext <= n['hi']+0.5*a4 for n in nv)
+    lo_c, hi_c = sorted((e+sg*0.2*R, t2))
+    out['camino'] = not any(n['hi'] >= lo_c and n['lo'] <= hi_c for n in nv)
+    # order block H1 (vela contraria antes de un impulso >= 1.5 ATR H1 en <= 3 velas, últimas 72 h)
+    h1=[]
+    for i,x in enumerate(t):
+        k=x.replace(minute=0,second=0)
+        if not h1 or h1[-1]['k']!=k: h1.append(dict(k=k,o=float(bars[i]['open']),h=H[i],l=L[i],c=C[i]))
+        else: h1[-1]['h']=max(h1[-1]['h'],H[i]); h1[-1]['l']=min(h1[-1]['l'],L[i]); h1[-1]['c']=C[i]
+    h1=h1[:-1] if t[-1].minute!=45 else h1          # solo horas cerradas
+    a1=[];sv=0
+    for i,x in enumerate(h1):
+        tr=x['h']-x['l'] if i==0 else max(x['h']-x['l'],abs(x['h']-h1[i-1]['c']),abs(x['l']-h1[i-1]['c']))
+        sv=tr if i==0 else sv+(tr-sv)/14; a1.append(sv)
+    ob=False
+    for i in range(max(1,len(h1)-75),len(h1)-1):
+        x=h1[i]
+        for k in range(1,4):
+            if i+k>=len(h1): break
+            y=h1[i+k]
+            if not lg and x['c']>x['o'] and x['l']-y['l']>=1.5*a1[i] and x['l']-0.2*a1[i]<=ext<=x['h']+0.2*a1[i]: ob=True
+            if lg and x['c']<x['o'] and y['h']-x['h']>=1.5*a1[i] and x['l']-0.2*a1[i]<=ext<=x['h']+0.2*a1[i]: ob=True
+            if ob: break
+        if ob: break
+    out['ob']=ob
+    prev = min(L[j-47:j-15]) if lg else max(H[j-47:j-15])
+    out['liq'] = (ext<prev and e>prev) if lg else (ext>prev and e<prev)
+    hh = t[-1].hour if ahora_utc_hora is None else ahora_utc_hora
+    out['ses'] = 7 <= hh <= 16
+    return out
+
+NOMBRES_CONF = dict(tend4='tendencia 4h', tendD='tendencia diaria', tendW='tendencia semanal', nivel='nivel 4h',
+                    camino='camino libre a 2R', ob='order block H1', liq='barrida de liquidez', ses='sesión Londres/NY')
+def linea_conf(cf):
+    n=sum(cf.values())
+    return f"🧩 Confluencias {n}/{len(cf)}: " + " · ".join(("✅ " if v else "❌ ")+NOMBRES_CONF[k] for k,v in cf.items()) + " (informativo: en backtest sumar señales no subió el % de TP)"
+
 def detect(bars, j=None):
     H,L,C,A=_arr(bars)
     j=len(bars)-1 if j is None else j
@@ -124,4 +188,6 @@ def detect(bars, j=None):
         r.update(riesgo=round(R,2), entrada=round(r['entrada'],2), sl=round(r['sl'],2),
                  t1=round(r['entrada']+sg*R,2), t2=round(r['entrada']+sg*2*R,2), t3=round(r['entrada']+sg*3*R,2),
                  lotes=max(0.01, round(50/(R*100),2)) if R>0 else 0.01, t=bars[j]['datetime'], atr=round(A[j],2))
+        r['push'] = (r['fig'], r['tipo'], r.get('subtipo','')) in ACTIVAS and 2 <= R <= 20
+        r['patron'] = clave(r)
     return res

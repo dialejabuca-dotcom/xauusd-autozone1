@@ -61,6 +61,14 @@ jobs:
               if not dup:
                   log = (log + [n])[-2000:]
                   json.dump(log, open('senales_log.json','w'), ensure_ascii=False, indent=0)
+          # v17.31: TODAS las figuras detectadas (con y sin push) para medirlas cada domingo
+          if r.get('figuras_log'):
+              try: log = json.load(open('senales_log.json'))
+              except Exception: log = []
+              for n in r['figuras_log']:
+                  if not any(x.get('patron')==n['patron'] and x.get('vela')==n.get('vela') for x in log[-80:]):
+                      log.append(n)
+              json.dump(log[-2000:], open('senales_log.json','w'), ensure_ascii=False, indent=0)
           json.dump(s, open('signal.json','w'), ensure_ascii=False, separators=(',',':'))
           print(json.dumps(s, ensure_ascii=False)[:400])
           PY
