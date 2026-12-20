@@ -27,7 +27,18 @@
         "pct_tp": 55,
         "r_por_trade": 0.65
       },
-      "real": {}
+      "real": {
+        "senales": 3,
+        "llenadas": 1,
+        "tp": 0,
+        "sl": 0,
+        "sin_llenar": 2,
+        "r": 0.28,
+        "cerrados": 0,
+        "pct_tp": 0,
+        "r_por_trade": 0,
+        "actualizado": "2026-12-20"
+      }
     },
     "barrida_profunda": {
       "nombre": "🧹 Barrida profunda del rango 8 h (falso rompimiento)",
@@ -68,7 +79,18 @@
       "tp": "T1 2R.",
       "origen": "v17.24 (trampa.py), agregado desde otro chat el 2026-12-17.",
       "resumen_datos": "en prueba; resultados reales en signal.json['trampa']['historial']",
-      "real": {}
+      "real": {
+        "senales": 5,
+        "llenadas": 1,
+        "tp": 0,
+        "sl": 0,
+        "sin_llenar": 4,
+        "r": 0.03,
+        "cerrados": 0,
+        "pct_tp": 0,
+        "r_por_trade": 0,
+        "actualizado": "2026-12-20"
+      }
     },
     "zona_alcanzada": {
       "nombre": "👀 Zona alcanzada (monitoreo)",

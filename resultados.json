@@ -1,0 +1,92 @@
+{
+ "ultima_semana": "2026-12-20",
+ "semana": {
+  "desde": "2026-12-13 22:15:16",
+  "hasta": "2026-12-20 22:15:16",
+  "por_patron": {
+   "zona_choch": {
+    "senales": 3,
+    "llenadas": 1,
+    "tp": 0,
+    "sl": 0,
+    "sin_llenar": 2,
+    "abiertas": 0,
+    "r": 0.28
+   },
+   "trampa": {
+    "senales": 5,
+    "llenadas": 1,
+    "tp": 0,
+    "sl": 0,
+    "sin_llenar": 4,
+    "abiertas": 0,
+    "r": 0.03
+   }
+  },
+  "detalle": [
+   {
+    "ts": "2026-12-17 23:00:18",
+    "patron": "zona_choch",
+    "tipo": "SHORT",
+    "entrada": 3705.98,
+    "sl": 3713.98,
+    "tp": 3689.98,
+    "limit": true,
+    "validez_min": 120,
+    "riesgo_usd": 100,
+    "resultado": "sin_llenar",
+    "r": 0.0
+   },
+   {
+    "ts": "2026-12-18 09:45:13",
+    "patron": "zona_choch",
+    "tipo": "SHORT",
+    "entrada": 3658.59,
+    "sl": 3665.08,
+    "tp": 3645.61,
+    "limit": true,
+    "validez_min": 120,
+    "riesgo_usd": 100,
+    "resultado": "sin_llenar",
+    "r": 0.0
+   },
+   {
+    "ts": "2026-12-18 18:00:39",
+    "patron": "zona_choch",
+    "tipo": "SHORT",
+    "entrada": 3656.27,
+    "sl": 3664.27,
+    "tp": 3640.27,
+    "limit": true,
+    "validez_min": 120,
+    "riesgo_usd": 100,
+    "resultado": "cerrada_24h",
+    "r": 0.28
+   }
+  ]
+ },
+ "acumulado": {
+  "zona_choch": {
+   "senales": 3,
+   "llenadas": 1,
+   "tp": 0,
+   "sl": 0,
+   "sin_llenar": 2,
+   "r": 0.28,
+   "cerrados": 0,
+   "pct_tp": 0,
+   "r_por_trade": 0
+  },
+  "trampa": {
+   "senales": 5,
+   "llenadas": 1,
+   "tp": 0,
+   "sl": 0,
+   "sin_llenar": 4,
+   "r": 0.03,
+   "cerrados": 0,
+   "pct_tp": 0,
+   "r_por_trade": 0
+  }
+ }
+}
