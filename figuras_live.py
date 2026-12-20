@@ -3,7 +3,8 @@
                   SL sobre el hombro derecho + 0.1 ATR. EN PRUEBA.
   🚩 BANDERA LONG — mástil >= 3 ATR en <= 8 velas + pausa 4–20 velas que no retrocede > 50%; entrada al cerrar sobre la bandera,
                   SL bajo la bandera − 0.1 ATR. EN PRUEBA.
-  Referencia (detectadas, no mandan entrada): HCH invertido LONG, bandera bajista SHORT, triángulos.
+  v17.30 (pedido de Ale): TODAS mandan entrada en prueba, también HCH invertido LONG, bandera bajista SHORT y triángulos
+  (ventaja=False → el push dice que no tienen ventaja medida).
 detect(bars) → lista de señales cuya vela de confirmación es la ÚLTIMA vela cerrada.
 bars: [{'datetime','open','high','low','close'}] de vieja a nueva, solo velas cerradas.
 """
@@ -53,7 +54,7 @@ def _hch(H,L,C,A,piv,j):
     if not (s*(C[j]-nk)>0 and s*(hd[1]-C[j])>0): return out
     e=C[j]; sl=rs[1]+s*0.1*a
     out.append(dict(fig='HCH', tipo='LONG' if lg else 'SHORT', entrada=e, sl=sl, cuello=round(nk,2),
-                    cabeza=hd[1], altura=round(alt,2), activo=not lg))
+                    cabeza=hd[1], altura=round(alt,2), activo=True, ventaja=not lg))
     return out
 
 def _bandera(H,L,C,A,j,polemax=8,flagmin=4,flagmax=20):
@@ -74,17 +75,50 @@ def _bandera(H,L,C,A,j,polemax=8,flagmin=4,flagmax=20):
         if not ok: continue
         fh=max(H[i+1:j]); fl=min(L[i+1:j])
         if up and C[j]>fh:
-            out.append(dict(fig='BANDERA', tipo='LONG', entrada=C[j], sl=fl-0.1*a, mastil=round(pole,2), activo=True))
+            out.append(dict(fig='BANDERA', tipo='LONG', entrada=C[j], sl=fl-0.1*a, mastil=round(pole,2), activo=True, ventaja=True))
         if dn and C[j]<fl:
-            out.append(dict(fig='BANDERA', tipo='SHORT', entrada=C[j], sl=fh+0.1*a, mastil=round(pole,2), activo=False))
+            out.append(dict(fig='BANDERA', tipo='SHORT', entrada=C[j], sl=fh+0.1*a, mastil=round(pole,2), activo=True, ventaja=False))
         if out: break
+    return out
+
+def _triangulo(H,L,C,A,piv,j):
+    """Últimos 5 pivotes confirmados: techos y pisos que se cierran. Entrada en el PRIMER cierre fuera de la línea."""
+    out=[]
+    if len(piv)<5: return out
+    p=piv[-5:]
+    hs=[x for x in p if x[2]=='H']; ls=[x for x in p if x[2]=='L']
+    if len(hs)<2 or len(ls)<2: return out
+    a=A[p[-1][0]]
+    alt0=max(x[1] for x in p)-min(x[1] for x in p)
+    if alt0<2*a: return out
+    dh=hs[-1][1]-hs[0][1]; dl=ls[-1][1]-ls[0][1]; plano=0.15*alt0
+    if dh< -plano and dl> plano: tipo='simetrico'
+    elif abs(dh)<=plano and dl> plano: tipo='ascendente'
+    elif dh< -plano and abs(dl)<=plano: tipo='descendente'
+    else: return out
+    if (hs[-1][1]-ls[-1][1]) > 0.7*alt0: return out
+    sh=(hs[-1][1]-hs[0][1])/(hs[-1][0]-hs[0][0]); sl_=(ls[-1][1]-ls[0][1])/(ls[-1][0]-ls[0][0])
+    top=lambda k: hs[0][1]+sh*(k-hs[0][0]); bot=lambda k: ls[0][1]+sl_*(k-ls[0][0])
+    st=p[-1][0]+K; w=p[-1][0]-p[0][0]
+    if not (st<=j<p[-1][0]+w): return out
+    for k in range(st,j+1):
+        if top(k)<=bot(k): return out
+    for k in range(st,j):
+        if C[k]>top(k) or C[k]<bot(k): return out              # ya rompió antes
+    d='LONG' if C[j]>top(j) else 'SHORT' if C[j]<bot(j) else None
+    if not d: return out
+    ult=[x for x in p if x[2]==('L' if d=='LONG' else 'H')][-1]
+    sl=ult[1]-0.1*a if d=='LONG' else ult[1]+0.1*a
+    out.append(dict(fig='TRIANGULO', subtipo=tipo, tipo=d, entrada=C[j], sl=sl, techo=round(top(j),2), piso=round(bot(j),2),
+                    altura=round(alt0,2), activo=True, ventaja=False))
     return out
 
 def detect(bars, j=None):
     H,L,C,A=_arr(bars)
     j=len(bars)-1 if j is None else j
     piv=_zigzag(H,L,A,j)
-    res=_hch(H,L,C,A,piv,j)+_bandera(H,L,C,A,j)
+    res=_hch(H,L,C,A,piv,j)+_bandera(H,L,C,A,j)+_triangulo(H,L,C,A,piv,j)
+    res.sort(key=lambda r: not r['ventaja'])          # primero las que tienen ventaja medida
     for r in res:
         R=abs(r['entrada']-r['sl']); sg=1 if r['tipo']=='LONG' else -1
         r.update(riesgo=round(R,2), entrada=round(r['entrada'],2), sl=round(r['sl'],2),

@@ -1265,6 +1265,7 @@ def _clave_patron(title):
     if title.startswith('🔑'): return 'nivel_clave'
     if title.startswith('👤'): return 'hch'
     if title.startswith('🚩'): return 'bandera'
+    if title.startswith('🔺'): return 'triangulos'
     if title.startswith('🧲'): return 'liquidez'
     if title.startswith('🪤'): return 'trampa'
     if 'ZONA_ALCANZADA' in title: return 'zona_alcanzada'
@@ -1363,7 +1364,7 @@ if nivel_clave and not red_hard:
         push_title = f"🔑 {'🔴' if _shn else '🟢'} NIVEL CLAVE {_n['tipo']} XAUUSD — en prueba"
         push_message = f"{hora_col} COL | Nivel que cambió de papel\n" + _linea_n
 
-# ── v17.29: FIGURAS CHARTISTAS (figuras_live.py) — 👤 HCH SHORT y 🚩 BANDERA LONG en prueba ──
+# ── v17.29/v17.30: FIGURAS CHARTISTAS (figuras_live.py) — TODAS mandan entrada en prueba (pedido de Ale 20-dic); el push dice cuáles tienen ventaja medida ──
 # Backtest causal 4-abr→20-dic (M15, mismo código): HCH SHORT 29 casos 55% a 2R (+0.66R), ambas mitades positivas;
 # BANDERA LONG 68 casos 43% a 2R (+0.28R; 2ª mitad +0.05R). HCH invertido LONG, bandera SHORT y triángulos: solo referencia.
 figura = None; figuras_ref = []
@@ -1380,18 +1381,36 @@ try:
             _time.sleep(15)
     _bf = [x for x in reversed(_vf) if datetime.strptime(x['datetime'], '%Y-%m-%d %H:%M:%S').replace(tzinfo=timezone.utc) + timedelta(minutes=15) <= now_utc]
     for _f in _fg.detect(_bf):
-        if _f['activo'] and 2 <= _f['riesgo'] <= 20: figura = figura or _f        # regla de Ale: SL normal hasta $20
-        else: figuras_ref.append(_f); print('figura (referencia, no entra):', _f['fig'], _f['tipo'], _f['entrada'])
+        if 2 <= _f['riesgo'] <= 20: figura = figura or _f        # regla de Ale: SL normal hasta $20 (v17.30: todas entran en prueba)
+        else: figuras_ref.append(_f); print('figura con SL fuera de $2–$20, no entra:', _f['fig'], _f['tipo'], _f['riesgo'])
 except Exception as _e_fg:
     print('figuras: no disponible', type(_e_fg).__name__, _e_fg)
 if figura and not red_hard:
     _f = figura; _shf = _f['tipo'] == 'SHORT'
-    _ico = '👤' if _f['fig'] == 'HCH' else '🚩'
-    _nom = 'HOMBRO-CABEZA-HOMBRO' if _f['fig'] == 'HCH' else 'BANDERA ALCISTA'
-    _det = (f"Hombro derecho confirmado bajo la cabeza {_f['cabeza']:.2f} | cuello {_f['cuello']:.2f} | altura figura ${_f['altura']:.1f}"
-            if _f['fig'] == 'HCH' else f"Mástil ${_f['mastil']:.1f} + bandera que no retrocedió más del 50%; cerró sobre la bandera")
-    _bt = ("Backtest abr–dic: 29 casos, 55% a 2R, 67% a 1:1 (+0.66R a 2R)" if _f['fig'] == 'HCH'
-           else "Backtest abr–dic: 68 casos, 43% a 2R (+0.28R) — ⚠️ 2ª mitad débil (+0.05R)")
+    # backtest causal M15 4-abr→20-dic 2026 (mismo código), resultado a 2R: casos, % a 2R, R por trade, 1ª mitad / 2ª mitad
+    _BT = {('HCH','SHORT'): "29 casos, 55% a 2R (+0.66R) | 1ª mitad +0.91R, 2ª +0.50R ✅",
+           ('HCH','LONG'): "53 casos, 25% a 2R (−0.26R) | 1ª −0.16R, 2ª −0.36R ⚠️ SIN VENTAJA MEDIDA",
+           ('BANDERA','LONG'): "68 casos, 43% a 2R (+0.28R) | 1ª +0.55R, 2ª +0.05R ⚠️ se está debilitando",
+           ('BANDERA','SHORT'): "82 casos, 37% a 2R (+0.10R) | 1ª +0.23R, 2ª −0.02R ⚠️ SIN VENTAJA MEDIDA",
+           ('ascendente','LONG'): "50 casos, 32% a 2R (−0.04R) ⚠️ SIN VENTAJA MEDIDA",
+           ('ascendente','SHORT'): "170 casos, 39% a 2R (+0.16R) | 1ª +0.37R, 2ª −0.09R ⚠️ se está debilitando",
+           ('descendente','LONG'): "103 casos, 30% a 2R (−0.10R) ⚠️ SIN VENTAJA MEDIDA",
+           ('descendente','SHORT'): "96 casos, 42% a 2R (+0.25R) | 1ª +0.33R, 2ª +0.16R ✅",
+           ('simetrico','LONG'): "70 casos, 40% a 2R (+0.20R) | 1ª +0.33R, 2ª 0.00R ⚠️ se está debilitando",
+           ('simetrico','SHORT'): "60 casos, 30% a 2R (−0.10R) ⚠️ SIN VENTAJA MEDIDA"}
+    if _f['fig'] == 'HCH':
+        _ico = '👤'; _nom = 'HOMBRO-CABEZA-HOMBRO' + (' INVERTIDO' if _f['tipo'] == 'LONG' else '')
+        _det = f"Hombro derecho confirmado {'bajo' if _shf else 'sobre'} la cabeza {_f['cabeza']:.2f} | cuello {_f['cuello']:.2f} | altura figura ${_f['altura']:.1f}"
+        _bt = _BT[('HCH', _f['tipo'])]
+    elif _f['fig'] == 'BANDERA':
+        _ico = '🚩'; _nom = 'BANDERA ' + ('ALCISTA' if _f['tipo'] == 'LONG' else 'BAJISTA')
+        _det = f"Mástil ${_f['mastil']:.1f} + bandera que no retrocedió más del 50%; cerró {'sobre' if _f['tipo']=='LONG' else 'bajo'} la bandera"
+        _bt = _BT[('BANDERA', _f['tipo'])]
+    else:
+        _ico = '🔺'; _nom = 'TRIÁNGULO ' + _f['subtipo'].upper()
+        _det = f"Cierre {'sobre el techo' if _f['tipo']=='LONG' else 'bajo el piso'} del triángulo (techo {_f['techo']:.2f} | piso {_f['piso']:.2f} | altura ${_f['altura']:.1f})"
+        _bt = _BT[(_f['subtipo'], _f['tipo'])]
+    _bt = "Backtest abr–dic: " + _bt
     _linea_f = (f"{_det}\nEntrada {_f['entrada']:.2f} (a mercado) | SL {_f['sl']:.2f} (${_f['riesgo']:.1f})\n"
                 f"T1 {_f['t1']:.2f} (1:1) | T2 {_f['t2']:.2f} (2R) | T3 {_f['t3']:.2f} (3R)\n"
                 f"Lotes {_f['lotes']} (~$50, en prueba) | {_bt}")
@@ -1412,14 +1431,14 @@ aviso = None
 def _dir_de(tt):
     return 'SHORT' if ('SHORT' in tt or '🔴' in tt) else 'LONG' if ('LONG' in tt or '🟢' in tt) else None
 def _prio(tt):
-    if tt.startswith('🔑') or 'ENTRAR' in tt or tt.startswith('🧹') or tt.startswith('👤') or tt.startswith('🚩'): return 3
+    if tt.startswith('🔑') or 'ENTRAR' in tt or tt.startswith('🧹') or tt.startswith('👤') or tt.startswith('🚩') or tt.startswith('🔺'): return 3
     if tt.startswith('🪤') and 'CANCELA' not in tt: return 2
     if tt.startswith('👀') or 'ZONA_ALCANZADA' in tt or tt.startswith('🧲'): return 1
     return 0
 def _ancla():
     if push_title.startswith('🔑') and nivel_clave: return nivel_clave['entrada']
     if push_title.startswith('🧹') and barrida: return barrida['entrada']
-    if (push_title.startswith('👤') or push_title.startswith('🚩')) and figura: return figura['entrada']
+    if (push_title.startswith('👤') or push_title.startswith('🚩') or push_title.startswith('🔺')) and figura: return figura['entrada']
     if best_signal and ('ENTRAR' in push_title or 'ZONA_ALCANZADA' in push_title): return best_signal['entrada']
     return price_now
 _ahora_col = now_utc - timedelta(hours=5)
@@ -1469,7 +1488,7 @@ if push_needed:
         elif _k == 'nivel_clave' and nivel_clave:
             senal_log = dict(ts=_ts, patron=_k, tipo=nivel_clave['tipo'], entrada=nivel_clave['entrada'], sl=nivel_clave['sl'],
                              tp=nivel_clave['t1'], tp2r=nivel_clave['t2'], tp3r=nivel_clave['t3'], nivel_lo=nivel_clave['lo'], limit=False, validez_min=15, riesgo_usd=_p.get('riesgo_usd',50))
-        elif _k in ('hch', 'bandera') and figura:
+        elif _k in ('hch', 'bandera', 'triangulos') and figura:
             senal_log = dict(ts=_ts, patron=_k, tipo=figura['tipo'], entrada=figura['entrada'], sl=figura['sl'],
                              tp=figura['t2'], tp1r=figura['t1'], tp3r=figura['t3'], limit=False, validez_min=15, riesgo_usd=_p.get('riesgo_usd',50))
         elif _k == 'barrida_profunda' and barrida:
