@@ -12,5 +12,12 @@
 "prio": 1,
 "ancla": 3656.27,
 "titulo": "👀 🟢 ZONA_ALCANZADA LONG — Monitorear"
+},
+{
+"ts": "2026-12-20 22:00:18",
+"dir": "LONG",
+"prio": 0,
+"ancla": 3653.96,
+"titulo": "🪤 CANCELA la limit LONG 3634.78"
 }
 ]
