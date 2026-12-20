@@ -1263,6 +1263,8 @@ def _clave_patron(title):
     if 'ENTRAR' in title: return 'zona_choch'
     if title.startswith('🧹'): return 'barrida_profunda'
     if title.startswith('🔑'): return 'nivel_clave'
+    if title.startswith('👤'): return 'hch'
+    if title.startswith('🚩'): return 'bandera'
     if title.startswith('🧲'): return 'liquidez'
     if title.startswith('🪤'): return 'trampa'
     if 'ZONA_ALCANZADA' in title: return 'zona_alcanzada'
@@ -1361,19 +1363,63 @@ if nivel_clave and not red_hard:
         push_title = f"🔑 {'🔴' if _shn else '🟢'} NIVEL CLAVE {_n['tipo']} XAUUSD — en prueba"
         push_message = f"{hora_col} COL | Nivel que cambió de papel\n" + _linea_n
 
+# ── v17.29: FIGURAS CHARTISTAS (figuras_live.py) — 👤 HCH SHORT y 🚩 BANDERA LONG en prueba ──
+# Backtest causal 4-abr→20-dic (M15, mismo código): HCH SHORT 29 casos 55% a 2R (+0.66R), ambas mitades positivas;
+# BANDERA LONG 68 casos 43% a 2R (+0.28R; 2ª mitad +0.05R). HCH invertido LONG, bandera SHORT y triángulos: solo referencia.
+figura = None; figuras_ref = []
+try:
+    import figuras_live as _fg
+    for _i in range(3):
+        _rf = subprocess.run(['curl','-s','--max-time','20',
+            f'https://api.twelvedata.com/time_series?symbol=XAU%2FUSD&interval=15min&outputsize=400&timezone=UTC&apikey={TD_KEY}'],
+            capture_output=True, text=True)
+        try:
+            _vf = json.loads(_rf.stdout)['values']; break
+        except Exception:
+            if _i == 2: raise
+            _time.sleep(15)
+    _bf = [x for x in reversed(_vf) if datetime.strptime(x['datetime'], '%Y-%m-%d %H:%M:%S').replace(tzinfo=timezone.utc) + timedelta(minutes=15) <= now_utc]
+    for _f in _fg.detect(_bf):
+        if _f['activo'] and 2 <= _f['riesgo'] <= 20: figura = figura or _f        # regla de Ale: SL normal hasta $20
+        else: figuras_ref.append(_f); print('figura (referencia, no entra):', _f['fig'], _f['tipo'], _f['entrada'])
+except Exception as _e_fg:
+    print('figuras: no disponible', type(_e_fg).__name__, _e_fg)
+if figura and not red_hard:
+    _f = figura; _shf = _f['tipo'] == 'SHORT'
+    _ico = '👤' if _f['fig'] == 'HCH' else '🚩'
+    _nom = 'HOMBRO-CABEZA-HOMBRO' if _f['fig'] == 'HCH' else 'BANDERA ALCISTA'
+    _det = (f"Hombro derecho confirmado bajo la cabeza {_f['cabeza']:.2f} | cuello {_f['cuello']:.2f} | altura figura ${_f['altura']:.1f}"
+            if _f['fig'] == 'HCH' else f"Mástil ${_f['mastil']:.1f} + bandera que no retrocedió más del 50%; cerró sobre la bandera")
+    _bt = ("Backtest abr–dic: 29 casos, 55% a 2R, 67% a 1:1 (+0.66R a 2R)" if _f['fig'] == 'HCH'
+           else "Backtest abr–dic: 68 casos, 43% a 2R (+0.28R) — ⚠️ 2ª mitad débil (+0.05R)")
+    _linea_f = (f"{_det}\nEntrada {_f['entrada']:.2f} (a mercado) | SL {_f['sl']:.2f} (${_f['riesgo']:.1f})\n"
+                f"T1 {_f['t1']:.2f} (1:1) | T2 {_f['t2']:.2f} (2R) | T3 {_f['t3']:.2f} (3R)\n"
+                f"Lotes {_f['lotes']} (~$50, en prueba) | {_bt}")
+    _dir_push = ('SHORT' if ('SHORT' in push_title or '🔴' in push_title) else 'LONG' if ('LONG' in push_title or '🟢' in push_title) else None) if push_needed else None
+    _fuerte = push_needed and ('ENTRAR' in push_title or push_title.startswith('🧹') or push_title.startswith('🔑'))
+    if _fuerte and _dir_push == _f['tipo']:
+        push_message += f"\n{_ico} " + _linea_f
+    elif _fuerte and _dir_push and _dir_push != _f['tipo']:
+        print('v17.29: figura en dirección contraria a una entrada ya en el push → no se mezcla')
+    else:
+        push_needed = True
+        push_title = f"{_ico} {'🔴' if _shf else '🟢'} {_nom} {_f['tipo']} XAUUSD — en prueba"
+        push_message = f"{hora_col} COL | Figura en 15m (vela {_col_t(_f['t'])} COL)\n" + _linea_f
+
 # ── v17.28: COORDINADOR DE SEÑALES (todos los módulos) + VIERNES ──
 # 18-dic 12:15–14:00 COL: 6 pushes en 2 h sobre la misma zona (🪤 SHORT, ⚡ SHORT ×2 con un 🪤 LONG adentro, 👀 ×3).
 aviso = None
 def _dir_de(tt):
     return 'SHORT' if ('SHORT' in tt or '🔴' in tt) else 'LONG' if ('LONG' in tt or '🟢' in tt) else None
 def _prio(tt):
-    if tt.startswith('🔑') or 'ENTRAR' in tt or tt.startswith('🧹'): return 3
+    if tt.startswith('🔑') or 'ENTRAR' in tt or tt.startswith('🧹') or tt.startswith('👤') or tt.startswith('🚩'): return 3
     if tt.startswith('🪤') and 'CANCELA' not in tt: return 2
     if tt.startswith('👀') or 'ZONA_ALCANZADA' in tt or tt.startswith('🧲'): return 1
     return 0
 def _ancla():
     if push_title.startswith('🔑') and nivel_clave: return nivel_clave['entrada']
     if push_title.startswith('🧹') and barrida: return barrida['entrada']
+    if (push_title.startswith('👤') or push_title.startswith('🚩')) and figura: return figura['entrada']
     if best_signal and ('ENTRAR' in push_title or 'ZONA_ALCANZADA' in push_title): return best_signal['entrada']
     return price_now
 _ahora_col = now_utc - timedelta(hours=5)
@@ -1423,6 +1469,9 @@ if push_needed:
         elif _k == 'nivel_clave' and nivel_clave:
             senal_log = dict(ts=_ts, patron=_k, tipo=nivel_clave['tipo'], entrada=nivel_clave['entrada'], sl=nivel_clave['sl'],
                              tp=nivel_clave['t1'], tp2r=nivel_clave['t2'], tp3r=nivel_clave['t3'], nivel_lo=nivel_clave['lo'], limit=False, validez_min=15, riesgo_usd=_p.get('riesgo_usd',50))
+        elif _k in ('hch', 'bandera') and figura:
+            senal_log = dict(ts=_ts, patron=_k, tipo=figura['tipo'], entrada=figura['entrada'], sl=figura['sl'],
+                             tp=figura['t2'], tp1r=figura['t1'], tp3r=figura['t3'], limit=False, validez_min=15, riesgo_usd=_p.get('riesgo_usd',50))
         elif _k == 'barrida_profunda' and barrida:
             senal_log = dict(ts=_ts, patron=_k, tipo=barrida['tipo'], entrada=barrida['entrada'], sl=barrida['sl'],
                              tp=barrida['t1'], tp3r=barrida['t2'], tp5r=barrida['t3'], limit=True, validez_min=60, riesgo_usd=_p.get('riesgo_usd',50))
@@ -1432,6 +1481,8 @@ result = {
     'senal_log': senal_log,
     'macro': macro_ctx,
     'nivel_clave': nivel_clave,
+    'figura': figura,
+    'figuras_ref': figuras_ref,
     'aviso': aviso,
     'direccion': direccion,
     'push_needed': push_needed,

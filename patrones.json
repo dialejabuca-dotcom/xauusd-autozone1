@@ -1,5 +1,5 @@
 {
-  "version": "2026-12-18 v17.27",
+  "version": "2026-12-20 v17.29",
   "como_se_usa": "El monitor lee este archivo en cada corrida. estado: activo = manda señal normal | en_prueba = manda señal con riesgo reducido | referencia = aviso sin entrada | apagado = NO manda push (solo se mide). resultados.py actualiza 'real' cada domingo con trades reales y apaga solo un patrón con >=15 trades cerrados y menos de -0.20R por trade.",
   "regla_global_direccion": {
     "nombre": "Dirección primero (v17.25)",
@@ -174,6 +174,36 @@
           "r_1R": -0.15
         }
       },
+      "real": {}
+    },
+    "hch": {
+      "nombre": "👤 Hombro-cabeza-hombro (HCH) — SHORT en el hombro derecho",
+      "estado": "en_prueba",
+      "riesgo_usd": 50,
+      "SHORT": "3 picos en M15 (pivotes de 3 velas, oscilación >= 1 ATR): cabeza más alta que los dos hombros; hombros parecidos (diferencia <= 50% de la altura); cuello casi plano; altura >= 1.5 ATR; tendencia alcista previa; simetría en tiempo (un lado <= 2.5x el otro).",
+      "LONG": "HCH invertido (3 valles, el del medio más bajo). REFERENCIA: se detecta pero no manda entrada (abr–dic: 53 casos, 25% a 2R, -0.26R).",
+      "entrada": "A mercado al cerrar la 3.ª vela después del pico del hombro derecho, si el precio sigue sobre el cuello y bajo la cabeza. SL sobre el hombro derecho + 0.1 ATR (máx $20). T1 1:1, T2 2R, T3 3R.",
+      "alternativas_medidas": "Ruptura del cuello: 18 casos, 33% a 2R, 0.00R. Retest del cuello: 17 casos, 47% a 2R, +0.41R. Hombro con SL sobre la cabeza: 22 casos, 45% a 2R, +0.36R.",
+      "resumen_datos": "backtest causal M15 4-abr→20-dic 2026: SHORT 29 casos, 67% a 1:1, 55% a 2R (+0.66R), 30% a 3R; 1ª mitad 64% a 2R, 2ª mitad 50% a 2R",
+      "real": {}
+    },
+    "bandera": {
+      "nombre": "🚩 Bandera alcista — LONG en la ruptura",
+      "estado": "en_prueba",
+      "riesgo_usd": 50,
+      "LONG": "Mástil alcista >= 3 ATR en <= 8 velas M15 + bandera de 4–20 velas que no retrocede más del 50% del mástil ni supera su máximo; entrada al cerrar sobre la bandera.",
+      "SHORT": "Bandera bajista (al revés). REFERENCIA: se detecta pero no manda entrada (abr–dic: 82 casos, 37% a 2R, +0.10R; 2ª mitad -0.02R).",
+      "entrada": "A mercado en el cierre de ruptura. SL bajo la bandera - 0.1 ATR (máx $20). T1 1:1, T2 2R, T3 3R.",
+      "resumen_datos": "backtest causal M15 4-abr→20-dic 2026: LONG 68 casos, 59% a 1:1, 43% a 2R (+0.28R); 1ª mitad +0.55R, 2ª mitad +0.05R (se está debilitando)",
+      "real": {}
+    },
+    "triangulos": {
+      "nombre": "Triángulos (simétrico, ascendente, descendente)",
+      "estado": "apagado",
+      "LONG": "Ruptura por cierre de la línea superior; SL bajo el último mínimo.",
+      "SHORT": "Ruptura por cierre de la línea inferior; SL sobre el último máximo.",
+      "resumen_datos": "M15 abr–dic: 56–174 casos por tipo, 32–39% a 2R, entre -0.05R y +0.17R; parecido a entrar al azar y se debilita en la 2ª mitad",
+      "apagado_por": "sin ventaja (v17.29, 2026-12-20)",
       "real": {}
     }
   },
