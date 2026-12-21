@@ -313,6 +313,37 @@ def main():
                mismo_minuto='cuenta SL', llegada='primer lector programado después del aviso'),
                dia=dict(desde_utc=hoy_ini.strftime(FMT), **res_dia), semana=res_sem, acumulado_por_patron=acum, hallazgos_7d=hallazgos, entradas=filas)
     json.dump(out, open('diario_resultados.json', 'w'), ensure_ascii=False, indent=1)
+    # ── MARCADOR POR PATRÓN: enviadas vs funcionaron (se acumula; una foto por día en 'historial') ──
+    def _marca(lst):
+        env = len(lst); lle = sum('llenado_utc' in f for f in lst)
+        cer = [f for f in lst if f.get('estado') in ('TP', 'SL', 'SL_antes_de_llegar', 'cerrada_24h', 'cierre_viernes')]
+        tp = sum(f['estado'] == 'TP' for f in cer); sl = sum(f['estado'] in ('SL', 'SL_antes_de_llegar') for f in cer)
+        r = round(sum(f.get('r_resultado', 0) for f in cer), 2)
+        m = dict(enviadas=env, llenadas=lle, pct_llenadas=round(100 * lle / env) if env else None,
+                 sin_llenar=sum(f.get('estado') == 'sin_llenar' for f in lst), abiertas=sum(f.get('estado') == 'abierta' for f in lst),
+                 cerradas=len(cer), tp=tp, sl=sl, pct_tp=round(100 * tp / len(cer)) if cer else None,
+                 r_total=r, r_por_trade=round(r / len(cer), 2) if cer else None, usd=round(sum(f.get('usd', 0) for f in cer), 2),
+                 primera=min(f['aviso_col'] for f in lst) if lst else None, ultima=max(f['aviso_col'] for f in lst) if lst else None)
+        av = []
+        if env >= 6 and m['pct_llenadas'] is not None and m['pct_llenadas'] < 25: av.append(f"casi nunca se llena ({lle} de {env})")
+        if len(cer) >= 8 and m['r_por_trade'] is not None and m['r_por_trade'] < -0.2: av.append(f"pierde ({m['r_por_trade']:+.2f}R por trade en {len(cer)})")
+        if len(cer) >= 8 and m['r_por_trade'] is not None and m['r_por_trade'] >= 0.3: av.append(f"funciona ({m['pct_tp']}% TP, {m['r_por_trade']:+.2f}R por trade)")
+        if len(cer) < 8: av.append(f"pocos casos cerrados ({len(cer)}), seguir midiendo")
+        m['estado'] = ' · '.join(av)
+        return m
+    grupos = {}
+    for f in filas:
+        grupos.setdefault((f['patron'], f['push']), []).append(f)
+    marc = cargar('marcador_patrones.json', {})
+    tabla = {}
+    for (pat, push), lst in sorted(grupos.items()):
+        tabla[pat + ('' if push else ' (sin push)')] = dict(nombre=nombre(pat), push=push, **_marca(lst))
+    hist = marc.get('historial', [])
+    hoy_s = COL.strftime('%Y-%m-%d')
+    hist = [h for h in hist if h.get('fecha') != hoy_s] + [dict(fecha=hoy_s, tabla={k: {x: v[x] for x in ('enviadas', 'llenadas', 'tp', 'sl', 'r_total')} for k, v in tabla.items()})]
+    json.dump(dict(actualizado=AHORA.strftime(FMT), explicacion='enviadas = avisos con push; llenadas = se ejecutó la entrada; TP = llegó a 2R; SL; r_por_trade sobre cerradas. "(sin push)" = se registra pero no te llega.',
+                   patrones=tabla, historial=hist[-400:]), open('marcador_patrones.json', 'w'), ensure_ascii=False, indent=1)
+
     cols = ['aviso_col', 'nombre', 'tipo', 'push', 'entrada_aviso', 'sl', 'riesgo_precio', 'limit', 'llegada_utc', 'precio_llegada', 'movido_a_favor_al_llegar',
             'llenado_utc', 'precio_entrada', 'estado', 'r_resultado', 'usd', 'r_flotante', 'usd_flotante', 't1_utc', 't2_utc', 't3_utc', 'sl_utc',
             'minutos_hasta_resultado', 'mfe_precio', 'mae_precio', 'tp_despues_del_sl', 'diagnostico']
@@ -333,6 +364,11 @@ def main():
     L += ['', '## Hallazgos 7 días (para mejorar el sistema)', ''] + [f"- {h}" for h in hallazgos] + ['', '## Acumulado por patrón (con push)', '']
     for p, a in sorted(acum.items()):
         L.append(f"- {nombre(p)}: {a['entradas']} entradas, {a['tp']} TP / {a['sl']} SL, {a['r']:+.2f}R, ${a['usd']:+,.0f}")
+    L += ['', '## Marcador por patrón (todo el historial: enviadas vs funcionaron)', '',
+          '| Patrón | Enviadas | Llenadas | TP | SL | Abiertas | % TP | R por trade | $ | Estado |', '|---|---|---|---|---|---|---|---|---|---|']
+    for k, m in tabla.items():
+        L.append(f"| {m['nombre']}{'' if m['push'] else ' (sin push)'} | {m['enviadas']} | {m['llenadas']} ({m['pct_llenadas']}%) | {m['tp']} | {m['sl']} | {m['abiertas']} | "
+                 f"{m['pct_tp'] if m['pct_tp'] is not None else '-'} | {m['r_por_trade'] if m['r_por_trade'] is not None else '-'} | {m['usd']:+,.0f} | {m['estado']} |")
     open('diario_analisis.md', 'w').write('\n'.join(L) + '\n')
     # push del día
     ICON = {'TP': '✅ TP 2R', 'SL': '❌ SL', 'SL_antes_de_llegar': '❌ SL (antes de llegar el push)', 'abierta': '⏳ abierta',
@@ -354,8 +390,10 @@ def main():
         lineas.append('Sin entradas enviadas hoy.')
     lineas.append('')
     lineas.append(f"7 días: ✅ {res_sem['tp']} TP · ❌ {res_sem['sl']} SL · {res_sem['r']:+.2f}R · ${res_sem['usd']:+,.0f}")
-    if hallazgos:
-        lineas.append('🔧 ' + ' | '.join(hallazgos[:3]))
+    _al = [f"{m['nombre']}: {m['estado'].split(' · ')[0]}" for m in tabla.values() if m['push'] and m['estado'] and not m['estado'].startswith('pocos casos')]
+    lineas.append('📋 Marcador: ' + ' | '.join(f"{m['nombre']} {m['enviadas']} env/{m['llenadas']} llen/{m['tp']} TP/{m['sl']} SL" for m in tabla.values() if m['push']))
+    if _al:
+        lineas.append('⚠️ ' + ' | '.join(_al))
     titulo = f"📊 DIARIO XAUUSD — hoy ✅ {res_dia['tp']} TP / ❌ {res_dia['sl']} SL / ⏳ {res_dia['abiertas']} ({res_dia['r']:+.1f}R, ${res_dia['usd']:+,.0f})"
     sig['ultima_senal'] = dict(ts=AHORA.strftime('%Y-%m-%dT%H:%M:%SZ'), title=titulo, message='\n'.join(lineas))
     json.dump(sig, open('signal.json', 'w'), ensure_ascii=False, separators=(',', ':'))

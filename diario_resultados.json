@@ -1,5 +1,5 @@
 {
- "actualizado": "2026-12-21 22:00:24",
+ "actualizado": "2026-12-21 22:10:34",
  "reglas": {
   "usd_por_dolar": 10.0,
   "objetivo_principal": "2R",
@@ -370,8 +370,8 @@
    "t3_utc": null,
    "sl_utc": null,
    "estado": "abierta",
-   "r_flotante": 1.68,
-   "usd_flotante": 335.1,
+   "r_flotante": 1.76,
+   "usd_flotante": 351.25,
    "conf": {
     "tend4": true,
     "tendD": false,
@@ -540,8 +540,8 @@
    "t3_utc": null,
    "sl_utc": null,
    "estado": "abierta",
-   "r_flotante": 0.73,
-   "usd_flotante": 75.81,
+   "r_flotante": 0.89,
+   "usd_flotante": 91.96,
    "diagnostico": []
   },
   {
@@ -592,8 +592,8 @@
    "t3_utc": null,
    "sl_utc": null,
    "estado": "abierta",
-   "r_flotante": 0.13,
-   "usd_flotante": 12.83,
+   "r_flotante": 0.29,
+   "usd_flotante": 28.98,
    "diagnostico": []
   },
   {
@@ -611,7 +611,19 @@
    "riesgo_precio": 7.86,
    "llegada_utc": "2026-12-21 22:02:00",
    "minutos_hasta_llegada": 1.6,
-   "estado": "pendiente",
+   "precio_llegada": 3617.83,
+   "movido_a_favor_al_llegar": -1.66,
+   "llenado_utc": "2026-12-21 22:02:00",
+   "precio_entrada": 3617.83,
+   "mfe_precio": 0.2,
+   "mae_precio": 0.41,
+   "t1_utc": null,
+   "t2_utc": null,
+   "t3_utc": null,
+   "sl_utc": null,
+   "estado": "abierta",
+   "r_flotante": 0.01,
+   "usd_flotante": 0.52,
    "conf": {
     "tend4": false,
     "tendD": false,

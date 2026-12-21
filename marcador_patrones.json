@@ -1,0 +1,169 @@
+{
+ "actualizado": "2026-12-21 22:10:34",
+ "explicacion": "enviadas = avisos con push; llenadas = se ejecutó la entrada; TP = llegó a 2R; SL; r_por_trade sobre cerradas. \"(sin push)\" = se registra pero no te llega.",
+ "patrones": {
+  "fig_TRIANGULO_descendente_LONG (sin push)": {
+   "nombre": "🔺 TRIANGULO descendente LONG",
+   "push": false,
+   "enviadas": 2,
+   "llenadas": 2,
+   "pct_llenadas": 100,
+   "sin_llenar": 0,
+   "abiertas": 1,
+   "cerradas": 1,
+   "tp": 0,
+   "sl": 1,
+   "pct_tp": 0,
+   "r_total": -0.7,
+   "r_por_trade": -0.7,
+   "usd": -50.47,
+   "primera": "2026-12-21 06:15",
+   "ultima": "2026-12-21 17:00",
+   "estado": "pocos casos cerrados (1), seguir midiendo"
+  },
+  "fig_TRIANGULO_descendente_SHORT": {
+   "nombre": "🔺 TRIANGULO descendente SHORT",
+   "push": true,
+   "enviadas": 2,
+   "llenadas": 2,
+   "pct_llenadas": 100,
+   "sin_llenar": 0,
+   "abiertas": 1,
+   "cerradas": 1,
+   "tp": 1,
+   "sl": 0,
+   "pct_tp": 100,
+   "r_total": 2.13,
+   "r_por_trade": 2.13,
+   "usd": 192.64,
+   "primera": "2026-12-21 02:15",
+   "ultima": "2026-12-21 07:15",
+   "estado": "pocos casos cerrados (1), seguir midiendo"
+  },
+  "nivel_clave": {
+   "nombre": "🔑 Nivel clave",
+   "push": true,
+   "enviadas": 1,
+   "llenadas": 1,
+   "pct_llenadas": 100,
+   "sin_llenar": 0,
+   "abiertas": 1,
+   "cerradas": 0,
+   "tp": 0,
+   "sl": 0,
+   "pct_tp": null,
+   "r_total": 0,
+   "r_por_trade": null,
+   "usd": 0,
+   "primera": "2026-12-21 14:15",
+   "ultima": "2026-12-21 14:15",
+   "estado": "pocos casos cerrados (0), seguir midiendo"
+  },
+  "nivel_dentro": {
+   "nombre": "🔑 Rechazo desde adentro",
+   "push": true,
+   "enviadas": 2,
+   "llenadas": 2,
+   "pct_llenadas": 100,
+   "sin_llenar": 0,
+   "abiertas": 1,
+   "cerradas": 1,
+   "tp": 1,
+   "sl": 0,
+   "pct_tp": 100,
+   "r_total": 2.06,
+   "r_por_trade": 2.06,
+   "usd": 377.56,
+   "primera": "2026-12-20 20:30",
+   "ultima": "2026-12-21 11:45",
+   "estado": "pocos casos cerrados (1), seguir midiendo"
+  },
+  "trampa": {
+   "nombre": "🪤 Trampa",
+   "push": true,
+   "enviadas": 9,
+   "llenadas": 1,
+   "pct_llenadas": 11,
+   "sin_llenar": 8,
+   "abiertas": 0,
+   "cerradas": 1,
+   "tp": 0,
+   "sl": 0,
+   "pct_tp": 0,
+   "r_total": -0.1,
+   "r_por_trade": -0.1,
+   "usd": -14.34,
+   "primera": "2026-12-17 23:45",
+   "ultima": "2026-12-21 13:15",
+   "estado": "casi nunca se llena (1 de 9) · pocos casos cerrados (1), seguir midiendo"
+  },
+  "zona_choch": {
+   "nombre": "⚡ Zona+CHoCH",
+   "push": true,
+   "enviadas": 3,
+   "llenadas": 1,
+   "pct_llenadas": 33,
+   "sin_llenar": 2,
+   "abiertas": 0,
+   "cerradas": 1,
+   "tp": 0,
+   "sl": 0,
+   "pct_tp": 0,
+   "r_total": 0.04,
+   "r_por_trade": 0.04,
+   "usd": 3.26,
+   "primera": "2026-12-17 18:00",
+   "ultima": "2026-12-18 13:00",
+   "estado": "pocos casos cerrados (1), seguir midiendo"
+  }
+ },
+ "historial": [
+  {
+   "fecha": "2026-12-21",
+   "tabla": {
+    "fig_TRIANGULO_descendente_LONG (sin push)": {
+     "enviadas": 2,
+     "llenadas": 2,
+     "tp": 0,
+     "sl": 1,
+     "r_total": -0.7
+    },
+    "fig_TRIANGULO_descendente_SHORT": {
+     "enviadas": 2,
+     "llenadas": 2,
+     "tp": 1,
+     "sl": 0,
+     "r_total": 2.13
+    },
+    "nivel_clave": {
+     "enviadas": 1,
+     "llenadas": 1,
+     "tp": 0,
+     "sl": 0,
+     "r_total": 0
+    },
+    "nivel_dentro": {
+     "enviadas": 2,
+     "llenadas": 2,
+     "tp": 1,
+     "sl": 0,
+     "r_total": 2.06
+    },
+    "trampa": {
+     "enviadas": 9,
+     "llenadas": 1,
+     "tp": 0,
+     "sl": 0,
+     "r_total": -0.1
+    },
+    "zona_choch": {
+     "enviadas": 3,
+     "llenadas": 1,
+     "tp": 0,
+     "sl": 0,
+     "r_total": 0.04
+    }
+   }
+  }
+ ]
+}
