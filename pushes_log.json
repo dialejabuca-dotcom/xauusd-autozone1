@@ -1,0 +1,352 @@
+[
+{
+"ts": "2026-12-16T02:17:28Z",
+"title": "🧪 PRUEBA sistema XAUUSD — ignorar",
+"message": "Prueba del nuevo flujo cron-job.org → GitHub → Claude. No es una señal de trading."
+},
+{
+"ts": "2026-12-16T02:45:12Z",
+"title": "⚡ 🟢 LONG XAUUSD — ENTRAR",
+"message": "21:45 COL | Score 148/80 | CHoCH✅1v 📐EQL×6 COMP4.7p JudasBajo5p 🌙AsiaBreak PDL3655 🔄SWEEP_REV\nZona: 3676–3707 | H1:BAJISTA 📉LH H4:BAJISTA | Sem:ALCISTA\nEntrada: 3685.88 | SL: 3668.33 | T1: 3720.99\nRR: 2.0x | Lotes: 0.06 (~$105) | KZ: SGE/Asia🌅\n1:1 3703.43 | T2 3726.08 | T3 3726.08\nPotencial 2.3R — contra H4: solo T1/T2, sin runner\n⚡ AMD Alc|FVG Baj M5|FVG Baj M5|FVG Alc M5"
+},
+{
+"ts": "2026-12-16T03:00:17Z",
+"title": "⚡ 🟢 LONG XAUUSD — ENTRAR",
+"message": "22:00 COL | Score 118/80 | CHoCH✅4v 📐EQL×6 COMP5.3p JudasBajo5p PDL3655 🔄SWEEP_REV\nZona: 3676–3707 | H1:BAJISTA 📉LH H4:BAJISTA | Sem:ALCISTA\nEntrada: 3685.24 | SL: 3668.33 | T1: 3719.07\nRR: 2.0x | Lotes: 0.06 (~$101) | KZ: SGE/Asia🌅\n1:1 3702.15 | T2 3726.08 | T3 3726.08\nPotencial 2.4R — contra H4: solo T1/T2, sin runner\n⚡ FVG Baj M5|FVG Baj M5|Mom Alc M5"
+},
+{
+"ts": "2026-12-16T03:15:11Z",
+"title": "⚡ 🟢 LONG XAUUSD — ENTRAR",
+"message": "22:15 COL | Score 147/80 | CHoCH✅3v 📐EQL×6 COMP5.7p JudasBajo5p 🌙AsiaBreak PDL3655 🔄SWEEP_REV\nZona: 3676–3707 | H1:BAJISTA 📉SELL_MODEL H4:BAJISTA | Sem:ALCISTA\nEntrada: 3691.22 | SL: 3668.33 | T1: 3737.01\nRR: 2.0x | Lotes: 0.04 (~$92) | KZ: SGE/Asia🌅\n1:1 3714.12 | T2 - | T3 -\nPotencial 2.0R — contra H4: solo T1/T2, sin runner\n⚡ Martillo M5|Hammer H1|BearHammer H1|FVG Baj M5"
+},
+{
+"ts": "2026-12-16T04:00:16Z",
+"title": "⚡ 🔴 SHORT XAUUSD — ENTRAR",
+"message": "23:00 COL | Score 109/75 | CHoCH🟡7v 📐EQH×8 COMP3.9p ⏱ACUM1h PDH3726\nZona: 3698–3706 | H1:BAJISTA 📉SELL_MODEL H4:BAJISTA | Sem:ALCISTA\nEntrada: 3705.98 | SL: 3713.98 | T1: 3689.98\nRR: 2.0x | Lotes: 0.12 (~$96) | KZ: ACUM⏳\n1:1 3697.98 | T2 3654.97 | T3 3654.13\n🚀 Potencial 6.5R — runner T3 válido (a favor H4)\n⚡ Hammer H1|BearHammer H1|AMD Alc|FVG Baj M5"
+},
+{
+"ts": "2026-12-16T23:15:11Z",
+"title": "⚡ 🔴 SHORT XAUUSD — ENTRAR",
+"message": "18:15 COL | Score 81/65 | CHoCH❌ 📐🔄FLIP r0 COMP3.7p ⏱ACUM2h PDH3704\nZona: 3671–3680 | H1:BAJISTA 📉LH | Sem:BAJISTA\nEntrada: 3670.81 | SL: 3684.36 | T1: 3643.71\nRR: 2.0x | Lotes: 0.07 (~$95) | KZ: ACUM⏳\n1:1 3657.26 | T2 3613.89 | T3 3613.89\nPotencial 4.2R — contra H4: solo T1/T2, sin runner\n⚡ FVG Baj M5|Mom Alc M5"
+},
+{
+"ts": "2026-12-16T23:30:15Z",
+"title": "⚡ 🔴 SHORT XAUUSD — ENTRAR",
+"message": "18:30 COL | Score 111/65 | CHoCH❌ 📐🔄FLIP r0 COMP5.5p ⏱ACUM2h PDH3704\nZona: 3671–3680 | H1:BAJISTA 📉LH | Sem:BAJISTA\nEntrada: 3670.81 | SL: 3684.36 | T1: 3643.71\nRR: 2.0x | Lotes: 0.07 (~$95) | KZ: ACUM⏳\n1:1 3657.26 | T2 3613.89 | T3 3613.89\nPotencial 4.2R — contra H4: solo T1/T2, sin runner\n⚡ FVG Baj M5|FVG Baj M5|FVG Baj M5|FVG Baj M5"
+},
+{
+"ts": "2026-12-16T23:45:13Z",
+"title": "⚡ 🔴 SHORT XAUUSD — ENTRAR",
+"message": "18:45 COL | Score 82/65 | CHoCH❌ 📐🔄FLIP r1 ⏱ACUM2h PDH3704\nZona: 3671–3680 | H1:BAJISTA 📉LH | Sem:BAJISTA\nEntrada: 3670.81 | SL: 3684.36 | T1: 3643.71\nRR: 2.0x | Lotes: 0.07 (~$95) | KZ: ACUM⏳\n1:1 3657.26 | T2 3613.89 | T3 3613.89\nPotencial 4.2R — contra H4: solo T1/T2, sin runner\n⚡ FVG Alc M5|FVG Baj M5|FVG Baj M5|FVG Baj M5"
+},
+{
+"ts": "2026-12-17T00:00:38Z",
+"title": "⚡ 🔴 SHORT XAUUSD — ENTRAR",
+"message": "19:00 COL | Score 88/65 | CHoCH❌ 📐🔄FLIP r1 COMP3.9p ⏱ACUM2h PDH3704\nZona: 3671–3680 | H1:BAJISTA 📉LH | Sem:BAJISTA\nEntrada: 3670.81 | SL: 3684.36 | T1: 3643.71\nRR: 2.0x | Lotes: 0.07 (~$95) | KZ: ACUM⏳\n1:1 3657.26 | T2 3613.89 | T3 3613.89\nPotencial 4.2R — contra H4: solo T1/T2, sin runner\n⚡ AMD Baj|FVG Alc M5|FVG Alc M5|FVG Alc M5"
+},
+{
+"ts": "2026-12-17T00:15:14Z",
+"title": "⚡ 🟢 LONG XAUUSD — ENTRAR",
+"message": "19:15 COL | Score 126/75 | CHoCH⬜16v 📐EQL×9 COMP2.2p JudasBajo17p ⏱ACUM2h\nZona: 3663–3667 | H1:ALCISTA 📈BUY_MODEL H4:ALCISTA | Sem:BAJISTA\nEntrada: 3663.28 | SL: 3655.28 | T1: 3679.28\nRR: 2.0x | Lotes: 0.12 (~$96) | KZ: ACUM⏳\n1:1 3671.28 | T2 3698.43 | T3 3726.08\n🚀 Potencial 7.8R — runner T3 válido (a favor H4)\n⚡ BearHammer H1|FVG Alc M5|FVG Alc M5|FVG Alc M5"
+},
+{
+"ts": "2026-12-17T00:30:19Z",
+"title": "⚡ 🟢 LONG XAUUSD — ENTRAR",
+"message": "19:30 COL | Score 101/75 | CHoCH✅3v 📐EQL×6 COMP3.5p JudasBajo17p ⏱ACUM2h 🔄SWEEP_REV\nZona: 3663–3667 | H1:ALCISTA 📈BUY_MODEL H4:ALCISTA | Sem:BAJISTA\nEntrada: 3663.28 | SL: 3655.28 | T1: 3679.28\nRR: 2.0x | Lotes: 0.12 (~$96) | KZ: ACUM⏳\n1:1 3671.28 | T2 3698.43 | T3 3726.08\n🚀 Potencial 7.8R — runner T3 válido (a favor H4)\n⚡ BearHammer H1|AMD Baj|FVG Baj M5|FVG Alc M5"
+},
+{
+"ts": "2026-12-17T00:45:14Z",
+"title": "⚡ 🟢 LONG XAUUSD — ENTRAR",
+"message": "19:45 COL | Score 122/75 | CHoCH✅1v 📐EQL×4 COMP4.3p JudasBajo14p ⏱ACUM2h 🔄SWEEP_REV\nZona: 3663–3667 | H1:ALCISTA 📈BUY_MODEL H4:ALCISTA | Sem:BAJISTA\nEntrada: 3663.28 | SL: 3655.28 | T1: 3679.28\nRR: 2.0x | Lotes: 0.12 (~$96) | KZ: ACUM⏳\n1:1 3671.28 | T2 3698.43 | T3 3726.08\n🚀 Potencial 7.8R — runner T3 válido (a favor H4)\n⚡ BearHammer H1|FVG Baj M5"
+},
+{
+"ts": "2026-12-17T01:00:16Z",
+"title": "👀 🟢 ZONA_ALCANZADA LONG — Monitorear",
+"message": "20:00 COL | Score 81 | CHoCH❌ 📐EQL×5 COMP3.9p JudasBajo13p ⏱ACUM2h\nZona: 3663–3667 | Precio: 3658.15\nEsperando: CHoCH❌ (o Score≥85)\nKZ: SGE/Asia🌅 | H1:ALCISTA 📈BUY_MODEL H4:ALCISTA | Sem:BAJISTA\n⚡ BearHammer H1|AMD Baj|FVG Alc M5|Mom Baj M5"
+},
+{
+"ts": "2026-12-17T01:15:12Z",
+"title": "⚡ 🔴 SHORT XAUUSD — ENTRAR",
+"message": "20:15 COL | Score 80/80 | CHoCH✅4v 📐🔄FLIP r0 COMP5.4p JudasSobre11p 🔄SWEEP_REV\nZona: 3663–3667 | H1:ALCISTA 📈BUY_MODEL H4:ALCISTA | Sem:BAJISTA\nEntrada: 3663.28 | SL: 3671.30 | T1: 3647.24\nRR: 2.0x | Lotes: 0.12 (~$96) | KZ: SGE/Asia🌅\n1:1 3655.26 | T2 3613.89 | T3 3613.89\nPotencial 6.2R — contra H4: solo T1/T2, sin runner\n⚡ BearHammer H1|AMD Alc|FVG Baj M5|FVG Alc M5"
+},
+{
+"ts": "2026-12-17T01:30:18Z",
+"title": "⚡ 🟢 LONG XAUUSD — ENTRAR",
+"message": "20:30 COL | Score 127/75 | CHoCH✅3v 📐EQL×11 JudasBajo7p 🔄SWEEP_REV\nZona: 3663–3667 | H1:ALCISTA 📈BUY_MODEL H4:ALCISTA | Sem:BAJISTA\nEntrada: 3663.28 | SL: 3655.28 | T1: 3679.28\nRR: 2.0x | Lotes: 0.12 (~$96) | KZ: SGE/Asia🌅\n1:1 3671.28 | T2 3698.43 | T3 3726.08\n🚀 Potencial 7.8R — runner T3 válido (a favor H4)\n⚡ Martillo M5|BearHammer H1|FVG Alc M5|FVG Baj M5"
+},
+{
+"ts": "2026-12-17T01:45:15Z",
+"title": "⚡ 🟢 LONG XAUUSD — ENTRAR",
+"message": "20:45 COL | Score 107/75 | CHoCH✅1v 📐EQL×11 JudasBajo7p 🔄SWEEP_REV\nZona: 3663–3667 | H1:ALCISTA 📈BUY_MODEL H4:ALCISTA | Sem:BAJISTA\nEntrada: 3663.28 | SL: 3655.28 | T1: 3679.28\nRR: 2.0x | Lotes: 0.12 (~$96) | KZ: SGE/Asia🌅\n1:1 3671.28 | T2 3698.43 | T3 3726.08\n🚀 Potencial 7.8R — runner T3 válido (a favor H4)\n⚡ BearHammer H1|FVG Baj M5|FVG Baj M5|FVG Alc M5"
+},
+{
+"ts": "2026-12-17T02:00:16Z",
+"title": "⚡ 🟢 LONG XAUUSD — ENTRAR",
+"message": "21:00 COL | Score 125/75 | CHoCH✅4v 📐EQL×10 COMP5.4p JudasBajo7p 🔄SWEEP_REV\nZona: 3663–3667 | H1:ALCISTA 📈BUY_MODEL H4:ALCISTA | Sem:BAJISTA\nEntrada: 3663.28 | SL: 3655.28 | T1: 3679.28\nRR: 2.0x | Lotes: 0.12 (~$96) | KZ: SGE/Asia🌅\n1:1 3671.28 | T2 3698.43 | T3 3726.08\n🚀 Potencial 7.8R — runner T3 válido (a favor H4)\n⚡ BearHammer H1|AMD Alc|FVG Alc M5|FVG Baj M5"
+},
+{
+"ts": "2026-12-17T07:45:16Z",
+"title": "👀🧪 🟢 DOBLE SUELO LONG — RUPTURA cuello — ENTRADA PARCIAL",
+"message": "02:45 COL | Patrón en prueba (no regla SMC)\nSuelos 3672.29 | Cuello 3683.74 roto\nEntrada 3686.08 | SL 3670.29 | Objetivo 3695.19\nRiesgo 15.8 | RR 0.58 | Lotes 0.06 (~$95)\nTamaño pequeño; la principal es el retest | Backtest ruptura: 14G/6P (+1.7R/20)"
+},
+{
+"ts": "2026-12-17T13:15:26Z",
+"title": "👀🧪 🟢 DOBLE SUELO LONG — RUPTURA cuello — ENTRADA PARCIAL",
+"message": "08:15 COL | Patrón en prueba (no regla SMC)\nSuelos 3670.68 | Cuello 3688.09 roto\nEntrada 3688.28 | SL 3668.68 | Objetivo 3705.50\nRiesgo 19.6 | RR 0.88 | Lotes 0.05 (~$98)\nTamaño pequeño; la principal es el retest | Backtest ruptura: 14G/6P (+1.7R/20)"
+},
+{
+"ts": "2026-12-17T13:30:17Z",
+"title": "👀🧪 🟢 DOBLE SUELO LONG — RETEST cuello — ENTRADA PRINCIPAL",
+"message": "08:30 COL | Patrón en prueba (no regla SMC)\nSuelos 3670.68 | Cuello 3688.09 roto\nEntrada 3691.42 | SL 3679.38 | Objetivo 3705.50\nRiesgo 12.0 | RR 1.17 | Lotes 0.08 (~$96)\nSL a mitad de figura | Backtest retest 7–16 dic: 7G/4P (+3.6R/11)"
+},
+{
+"ts": "2026-12-17T15:00:19Z",
+"title": "🧲 LIQUIDEZ abajo 3664–3667 (3 toques) — referencia",
+"message": "10:00 COL | Rango 8h 3664.01–3697.68 (34p)\nStops acumulados en el piso 3664.01–3667.38\nSi barre ≤ 3658.96 y cierra adentro → posible LONG (llega aviso 🧹)\nNo entrar en la ruptura: en rango ~80% fallan (Al Brooks)"
+},
+{
+"ts": "2026-12-17T15:45:14Z",
+"title": "🧲 LIQUIDEZ abajo 3662–3666 (3 toques) — referencia",
+"message": "10:45 COL | Rango 8h 3661.93–3697.68 (36p)\nStops acumulados en el piso 3661.93–3665.51\nSi barre ≤ 3656.57 y cierra adentro → posible LONG (llega aviso 🧹)\nNo entrar en la ruptura: en rango ~80% fallan (Al Brooks)"
+},
+{
+"ts": "2026-12-17T18:15:14Z",
+"title": "👀 🔴 ZONA_ALCANZADA SHORT — Monitorear",
+"message": "13:15 COL | Score 69 | CHoCH❌ 📐EQH×5 COMP4.4p PDH3704\nZona: 3698–3706 | Precio: 3713.04\nEsperando: Score 69<70\nKZ: ACUM⏳ | H1:NEUTRO H4:ALCISTA | Sem:BAJISTA\n⚡ FVG Baj M5|FVG Baj M5|FVG Baj M5|Mom Alc M5"
+},
+{
+"ts": "2026-12-17T18:45:12Z",
+"title": "👀 🟢 ZONA_ALCANZADA LONG — Monitorear",
+"message": "13:45 COL | Score 90 | CHoCH❌ 📐🔄FLIP r0 EQL×4 COMP5.2p JudasBajo23p\nZona: 3698–3706 | Precio: 3703.91\nEsperando: CHoCH❌ (o Score≥95)\nKZ: ACUM⏳ | H1:NEUTRO H4:ALCISTA | Sem:BAJISTA\n⚡ FVG Alc M5|FVG Alc M5|FVG Baj M5"
+},
+{
+"ts": "2026-12-17T19:00:17Z",
+"title": "👀 🟢 ZONA_ALCANZADA LONG — Monitorear",
+"message": "14:00 COL | Score 55 | CHoCH❌ 📐🔄FLIP r1 COMP5.3p JudasBajo20p\nZona: 3698–3706 | Precio: 3706.31\nEsperando: CHoCH❌ (o Score≥95) | Score 55<85\nKZ: ACUM⏳ | H1:NEUTRO H4:ALCISTA | Sem:BAJISTA\n⚡ AMD Baj|FVG Alc M5|FVG Alc M5"
+},
+{
+"ts": "2026-12-17T19:15:13Z",
+"title": "👀 🟢 ZONA_ALCANZADA LONG — Monitorear",
+"message": "14:15 COL | Score 77 | CHoCH❌ 📐🔄FLIP r1 EQL×4 COMP3.5p JudasBajo12p\nZona: 3698–3706 | Precio: 3708.63\nEsperando: CHoCH❌ (o Score≥95) | Score 77<85\nKZ: ACUM⏳ | H1:NEUTRO H4:ALCISTA | Sem:BAJISTA\n⚡ EstrelaFugaz M5|Hammer H1|BearHammer H1|FVG Alc M5"
+},
+{
+"ts": "2026-12-17T19:30:15Z",
+"title": "⚡ 🟢 LONG XAUUSD — ENTRAR",
+"message": "14:30 COL | Score 95/85 | CHoCH✅1v 📐🔄FLIP r1 COMP3.0p JudasBajo8p 🔄SWEEP_REV\nZona: 3698–3706 | H1:NEUTRO H4:ALCISTA | Sem:BAJISTA\nEntrada: 3705.98 | SL: 3694.43 | T1: 3729.08\nRR: 2.0x | Lotes: 0.09 (~$104) | KZ: ACUM⏳\n1:1 3717.53 | T2 - | T3 -\nPotencial 2.0R\n📊 Rango 8h 3662–3720 (58p) | tercio ALTO\nVela 15m: cierre a favor ✅ | mecha en contra 23% | 🔄Upthrust ⚠️contra\n⚡ Hammer H1|BearHammer H1|FVG Baj M5|Mom Alc M5"
+},
+{
+"ts": "2026-12-17T19:45:14Z",
+"title": "⚡ 🟢 LONG XAUUSD — ENTRAR",
+"message": "14:45 COL | Score 103/85 | CHoCH✅1v 📐🔄FLIP r1 EQL×11 COMP3.4p ⏱ACUM1h\nZona: 3698–3706 | H1:NEUTRO H4:ALCISTA | Sem:BAJISTA\nEntrada: 3705.98 | SL: 3694.43 | T1: 3729.08\nRR: 2.0x | Lotes: 0.09 (~$104) | KZ: ACUM⏳\n1:1 3717.53 | T2 - | T3 -\nPotencial 2.0R\n📊 Rango 8h 3662–3720 (58p) | tercio ALTO\nVela 15m: cierre en contra ⚠️ | mecha en contra 60% ⚠️ | 🔄Upthrust ⚠️contra\n⚡ Hammer H1|BearHammer H1|FVG Baj M5|FVG Baj M5"
+},
+{
+"ts": "2026-12-17T20:00:23Z",
+"title": "⚡ 🟢 LONG XAUUSD — ENTRAR",
+"message": "15:00 COL | Score 112/85 | CHoCH✅4v 📐🔄FLIP r1 EQL×13 COMP3.3p ⏱ACUM1h\nZona: 3698–3706 | H1:NEUTRO H4:ALCISTA | Sem:BAJISTA\nEntrada: 3705.98 | SL: 3694.43 | T1: 3729.08\nRR: 2.0x | Lotes: 0.09 (~$104) | KZ: ACUM⏳\n1:1 3717.53 | T2 - | T3 -\nPotencial 2.0R\n📊 Rango 8h 3662–3720 (58p) | tercio ALTO\nVela 15m: cierre a favor ✅ | mecha en contra 33% | 🔄Upthrust ⚠️contra\n⚡ Engulfing Alc M5|Hammer H1|BearHammer H1|FVG Baj M5"
+},
+{
+"ts": "2026-12-17T20:15:13Z",
+"title": "👀 🟢 ZONA_ALCANZADA LONG — Monitorear",
+"message": "15:15 COL | Score 68 | CHoCH❌ 📐🔄FLIP r1 EQL×14 COMP3.4p ⏱ACUM1h\nZona: 3698–3706 | Precio: 3710.52\nEsperando: CHoCH❌ (o Score≥95) | Score 68<85\nKZ: ACUM⏳ | H1:NEUTRO H4:ALCISTA | Sem:BAJISTA\n⚡ FVG Alc M5|FVG Baj M5"
+},
+{
+"ts": "2026-12-17T20:30:21Z",
+"title": "👀 🟢 ZONA_ALCANZADA LONG — Monitorear",
+"message": "15:30 COL | Score 73 | CHoCH❌ 📐🔄FLIP r1 EQL×17 COMP3.9p ⏱ACUM1h\nZona: 3698–3706 | Precio: 3711.33\nEsperando: CHoCH❌ (o Score≥95) | Score 73<85\nKZ: ACUM⏳ | H1:NEUTRO H4:ALCISTA | Sem:BAJISTA\n⚡ FVG Alc M5"
+},
+{
+"ts": "2026-12-17T20:45:13Z",
+"title": "⚡ 🟢 LONG XAUUSD — ENTRAR",
+"message": "15:45 COL | Score 121/85 | CHoCH✅1v 📐🔄FLIP r1 EQL×15 COMP3.5p ⏱ACUM2h\nZona: 3698–3706 | H1:NEUTRO H4:ALCISTA | Sem:BAJISTA\nEntrada: 3705.98 | SL: 3694.43 | T1: 3729.08\nRR: 2.0x | Lotes: 0.09 (~$104) | KZ: ACUM⏳\n1:1 3717.53 | T2 - | T3 -\nPotencial 2.0R\n📊 Rango 8h 3662–3720 (58p) | tercio ALTO\nVela 15m: cierre en contra ⚠️ | mecha en contra 33% | 🔄Upthrust ⚠️contra\n⚡ AMD Alc|FVG Alc M5|Mom Alc M5"
+},
+{
+"ts": "2026-12-17T21:00:23Z",
+"title": "👀 🟢 ZONA_ALCANZADA LONG — Monitorear",
+"message": "16:00 COL | Score 90 | CHoCH❌ 📐🔄FLIP r1 EQL×15 COMP3.7p ⏱ACUM2h\nZona: 3698–3706 | Precio: 3705.77\nEsperando: CHoCH❌ (o Score≥95)\nKZ: ACUM⏳ | H1:NEUTRO H4:ALCISTA | Sem:BAJISTA\n⚡ FVG Alc M5"
+},
+{
+"ts": "2026-12-17T22:00:15Z",
+"title": "⚡ 🔴 SHORT XAUUSD — ENTRAR",
+"message": "17:00 COL | Score 112/70 | CHoCH✅5v 📐EQH×5 COMP2.3p JudasSobre10p ⏱ACUM2h PDH3720 🔄SWEEP_REV\nZona: 3698–3706 | H1:BAJISTA 📉SELL_MODEL H4:ALCISTA | Sem:BAJISTA\nEntrada: 3705.98 | SL: 3713.98 | T1: 3689.98\nRR: 2.0x | Lotes: 0.12 (~$96) | KZ: ACUM⏳\n1:1 3697.98 | T2 3675.31 | T3 3613.89\nPotencial 11.5R — contra H4: solo T1/T2, sin runner\n📊 Rango 8h 3662–3720 (58p) | tercio ALTO\nVela 15m: cierre a favor ✅ | mecha en contra 10%\n⚡ Doble Techo H1|FVG Alc M5|FVG Alc M5|FVG Alc M5"
+},
+{
+"ts": "2026-12-17T23:00:21Z",
+"title": "⚡ 🔴 SHORT XAUUSD — ENTRAR",
+"message": "18:00 COL | Score 117/70 | CHoCH🟡11v 📐EQH×5 COMP0.4p JudasSobre0p ⏱ACUM2h PDH3720 🔄SWEEP_REV\nZona: 3698–3706 | H1:BAJISTA 📉SELL_MODEL H4:ALCISTA | Sem:BAJISTA\nEntrada: 3705.98 | SL: 3713.98 | T1: 3689.98\nRR: 2.0x | Lotes: 0.12 (~$96) | KZ: ACUM⏳\n1:1 3697.98 | T2 3675.31 | T3 3613.89\nPotencial 11.5R — contra H4: solo T1/T2, sin runner\n📊 Rango 8h 3662–3720 (58p) | tercio ALTO\nVela 15m: cierre en contra ⚠️ | mecha en contra 42%\n⚡ Doble Techo H1\n📘 Patrón: ⚡ Zona + CHoCH (señal principal ENTRAR) — activo | replay 17 d: 29 trades, 41% TP, +0.24R/trade\n🧭 Dirección: libre (sin desplazamiento 15m vigente en 4 h)\n🕯 15m: 04:00 ▼ cuerpo 91% cierre abajo | 04:15 ▲ cuerpo 12% cierre arriba, mecha↓61% | 04:30 ▲ cuerpo 42% cierre arriba, mecha↓42%"
+},
+{
+"ts": "2026-12-18T03:30:14Z",
+"title": "🧲 LIQUIDEZ abajo 3676–3680 (3 toques) — referencia",
+"message": "22:30 COL | Rango 8h 3676.34–3716.48 (40p)\nStops acumulados en el piso 3676.34–3680.35\nSi barre ≤ 3670.31 y cierra adentro → posible LONG (llega aviso 🧹)\nNo entrar en la ruptura: en rango ~80% fallan (Al Brooks)\n📘 Patrón: 🧲 Liquidez acumulada (referencia) — referencia | aviso, ~0.8 por día\n🧭 Dirección: SHORT — desplazamiento 15m 21:30 COL (-14.2p), vigente mientras no cierre sobre 3692.62\n🕯 15m: 21:30 ▼ cuerpo 75% cierre abajo | 21:45 ▲ cuerpo 5% cierre abajo, mecha↑95% | 22:00 ▼ cuerpo 38% cierre abajo, mecha↑51%"
+},
+{
+"ts": "2026-12-18T04:45:12Z",
+"title": "🪤 🔴 SHORT XAUUSD — pon LIMIT 3704.28 (en prueba)",
+"message": "Trampa abajo: falso rompimiento en 3671.21 (23:30 COL)\nSell LIMIT 3704.28 | SL 3722.43 | T1 3667.98 (2R)\nRiesgo 18.1 | Lotes 0.03 (~$54)\nTecho 3711.54 | Rango 8h 40p | Válida 2 h\n——\n🧲 LIQUIDEZ abajo 3672–3676 (3 toques) — referencia\n23:45 COL | Rango 8h 3672.41–3712.50 (40p)\nStops acumulados en el piso 3672.41–3676.42\nSi barre ≤ 3666.39 y cierra adentro → posible LONG (llega aviso 🧹)\nNo entrar en la ruptura: en rango ~80% fallan (Al Brooks)\n📘 Patrón: 🪤 Trampa (falso rompimiento → borde contrario) — en_prueba | en prueba; resultados reales en signal.json['trampa']['historial']\n🧭 Dirección: SHORT — desplazamiento 15m 21:30 COL (-14.2p), vigente mientras no cierre sobre 3692.62\n🕯 15m: 22:45 ▲ cuerpo 55% cierre medio, mecha↑43% | 23:00 ▼ cuerpo 43% cierre medio, mecha↓57% | 23:15 ▼ cuerpo 73% cierre abajo"
+},
+{
+"ts": "2026-12-18T06:45:20Z",
+"title": "🪤 CANCELA la limit SHORT 3704.28",
+"message": "Pasaron 2 h y no se llenó. Quita la orden, no la persigas.\n📘 Patrón: 🪤 Trampa (falso rompimiento → borde contrario) — en_prueba | en prueba; resultados reales en signal.json['trampa']['historial']\n🧭 Dirección: SHORT — desplazamiento 15m 21:30 COL (-14.2p), vigente mientras no cierre sobre 3692.62\n🕯 15m: 00:45 ▼ cuerpo 85% cierre abajo | 01:00 ▲ cuerpo 58% cierre medio, mecha↑42% | 01:15 ▼ cuerpo 31% cierre abajo, mecha↑60%"
+},
+{
+"ts": "2026-12-18T09:45:15Z",
+"title": "⚡ 🔴 SHORT XAUUSD — ENTRAR",
+"message": "04:45 COL | Score 155/65 | CHoCH🟡11v 📐🔄FLIP r0 EQH×10 COMP4.2p JudasSobre15p 🌙AsiaLow 🔄SWEEP_REV\nZona: 3659–3661 | H1:BAJISTA 📉SELL_MODEL H4:BAJISTA | Sem:BAJISTA\nEntrada: 3658.59 | SL: 3665.08 | T1: 3645.61\nRR: 2.0x | Lotes: 0.15 (~$97) | KZ: London🔥\n1:1 3652.10 | T2 3642.84 | T3 3642.84\nPotencial 2.4R\n📊 Rango 8h 3648–3712 (64p) | tercio BAJO\nVela 15m: cierre en contra ⚠️ | mecha en contra 63% ⚠️ | 🔄Spring ⚠️contra\n⚡ Doble Techo H1|FVG Alc M5\n📘 Patrón: ⚡ Zona + CHoCH (señal principal ENTRAR) — activo | replay 17 d: 29 trades, 41% TP, +0.24R/trade\n🧭 Dirección: SHORT — desplazamiento 15m 04:00 COL (-9.3p), vigente mientras no cierre sobre 3666.23\n🕯 15m: 03:45 ▼ cuerpo 67% cierre abajo | 04:00 ▼ cuerpo 61% cierre abajo | 04:15 ▼ cuerpo 32% cierre medio, mecha↓63%"
+},
+{
+"ts": "2026-12-18T10:00:20Z",
+"title": "⚡ 🔴 SHORT XAUUSD — ENTRAR",
+"message": "05:00 COL | Score 124/65 | CHoCH⬜14v 📐🔄FLIP r0 EQH×7 COMP2.9p JudasSobre15p\nZona: 3659–3661 | H1:BAJISTA 📉SELL_MODEL H4:BAJISTA | Sem:BAJISTA\nEntrada: 3658.59 | SL: 3665.08 | T1: 3645.61\nRR: 2.0x | Lotes: 0.15 (~$97) | KZ: LondonExt🌅\n1:1 3652.10 | T2 3642.84 | T3 3642.84\nPotencial 2.4R\n📊 Rango 8h 3648–3712 (64p) | tercio BAJO\nVela 15m: cierre a favor ✅ | mecha en contra 34% | 🔄Spring ⚠️contra\n⚡ Doble Techo H1|Martillo M5\n📘 Patrón: ⚡ Zona + CHoCH (señal principal ENTRAR) — activo | replay 17 d: 29 trades, 41% TP, +0.24R/trade\n🧭 Dirección: SHORT — desplazamiento 15m 04:00 COL (-9.3p), vigente mientras no cierre sobre 3666.23\n🕯 15m: 04:00 ▼ cuerpo 61% cierre abajo | 04:15 ▼ cuerpo 32% cierre medio, mecha↓63% | 04:30 ▼ cuerpo 37% cierre medio"
+},
+{
+"ts": "2026-12-18T10:45:16Z",
+"title": "⚡ 🔴 SHORT XAUUSD — ENTRAR",
+"message": "05:45 COL | Score 146/65 | CHoCH✅6v 📐🔄FLIP r0 EQH×4 COMP2.5p JudasSobre8p ⏱ACUM1h ↔LATERAL(37p)+SWEEP 🔄SWEEP_REV\nZona: 3659–3661 | H1:BAJISTA 📉SELL_MODEL H4:BAJISTA | Sem:BAJISTA\nEntrada: 3658.59 | SL: 3665.08 | T1: 3645.61\nRR: 2.0x | Lotes: 0.15 (~$97) | KZ: LondonExt🌅\n1:1 3652.10 | T2 3643.65 | T3 3642.84\nPotencial 2.4R\n📊 Rango 8h 3644–3695 (52p) | tercio BAJO ⚠️LATERAL ⚠️venta en piso\nVela 15m: cierre en contra ⚠️ | mecha en contra 60% ⚠️ | 🔄Spring ⚠️contra\n⚡ Doble Techo H1|FVG Alc M5|Mom Alc M5\n📘 Patrón: ⚡ Zona + CHoCH (señal principal ENTRAR) — activo | replay 17 d: 29 trades, 41% TP, +0.24R/trade\n🧭 Dirección: SHORT — desplazamiento 15m 04:00 COL (-9.3p), vigente mientras no cierre sobre 3666.23\n🕯 15m: 04:45 ▲ cuerpo 12% cierre arriba, mecha↓80% | 05:00 ▼ cuerpo 52% cierre abajo | 05:15 ▼ cuerpo 13% cierre medio, mecha↓60%"
+},
+{
+"ts": "2026-12-18T11:00:39Z",
+"title": "⚡ 🔴 SHORT XAUUSD — ENTRAR",
+"message": "06:00 COL | Score 124/65 | CHoCH🟡9v 📐🔄FLIP r0 COMP2.0p JudasSobre8p ⏱ACUM1h ↔LATERAL(37p)+SWEEP 🔄SWEEP_REV\nZona: 3659–3661 | H1:BAJISTA 📉SELL_MODEL H4:BAJISTA | Sem:BAJISTA\nEntrada: 3658.59 | SL: 3665.08 | T1: 3645.61\nRR: 2.0x | Lotes: 0.15 (~$97) | KZ: LondonExt🌅\n1:1 3652.10 | T2 3643.65 | T3 3642.84\nPotencial 2.4R\n📊 Rango 8h 3644–3686 (43p) | tercio MEDIO ⚠️LATERAL\nVela 15m: cierre en contra ⚠️ | mecha en contra 18% | 🔄Spring ⚠️contra\n⚡ Doble Techo H1|Engulfing Alc M5|Mom Alc M5\n——\n🪤 🔴 SHORT XAUUSD — pon LIMIT 3674.34 (en prueba)\nTrampa abajo: falso rompimiento en 3669.93 (23:45 COL)\nSell LIMIT 3674.34 | SL 3691.18 | T1 3640.66 (2R)\nRiesgo 16.8 | Lotes 0.03 (~$51)\nTecho 3681.07 | Rango 8h 37p | Válida 2 h\n📘 Patrón: ⚡ Zona + CHoCH (señal principal ENTRAR) — activo | replay 17 d: 29 trades, 41% TP, +0.24R/trade\n🧭 Dirección: SHORT — desplazamiento 15m 04:00 COL (-9.3p), vigente mientras no cierre sobre 3666.23\n🕯 15m: 05:00 ▼ cuerpo 52% cierre abajo | 05:15 ▼ cuerpo 13% cierre medio, mecha↓60% | 05:30 ▲ cuerpo 65% cierre arriba"
+},
+{
+"ts": "2026-12-18T13:00:24Z",
+"title": "🪤 CANCELA la limit SHORT 3674.34",
+"message": "Pasaron 2 h y no se llenó. Quita la orden, no la persigas.\n📘 Patrón: 🪤 Trampa (falso rompimiento → borde contrario) — en_prueba | en prueba; resultados reales en signal.json['trampa']['historial']\n🧭 Dirección: SHORT — desplazamiento 15m 04:00 COL (-9.3p), vigente mientras no cierre sobre 3666.23\n🕯 15m: 07:00 ▲ cuerpo 80% cierre arriba | 07:15 ▲ cuerpo 19% cierre medio, mecha↑56% | 07:30 ▲ cuerpo 22% cierre arriba, mecha↓48%"
+},
+{
+"ts": "2026-12-18T17:15:20Z",
+"title": "🪤 🔴 SHORT XAUUSD — pon LIMIT 3654.51 (en prueba)",
+"message": "Trampa abajo: falso rompimiento en 3633.21 (08:30 COL)\nSell LIMIT 3654.51 | SL 3668.76 | T1 3626.00 (2R)\nRiesgo 14.2 | Lotes 0.04 (~$57)\nTecho 3660.21 | Rango 8h 32p | Válida 2 h\n🏛 Macro: Semanal BAJISTA | Diaria MIXTA\n📘 Patrón: 🪤 Trampa (falso rompimiento → borde contrario) — en_prueba | en prueba; resultados reales en signal.json['trampa']['historial']\n🧭 Dirección: libre (sin desplazamiento 15m vigente en 4 h)\n🕯 15m: 11:15 ▲ cuerpo 80% cierre arriba | 11:30 ▼ cuerpo 51% cierre abajo | 11:45 ▲ cuerpo 75% cierre arriba"
+},
+{
+"ts": "2026-12-18T18:00:41Z",
+"title": "⚡ 🔴 SHORT XAUUSD — ENTRAR",
+"message": "13:00 COL | Score 110/65 | CHoCH❌ 📐EQH×6 COMP3.9p JudasSobre1p ⏱ACUM2h ↔LATERAL(32p)+SWEEP\nZona: 3650–3656 | H1:BAJISTA 📉SELL_MODEL H4:BAJISTA | Sem:BAJISTA\nEntrada: 3656.27 | SL: 3664.27 | T1: 3640.27\nRR: 2.0x | Lotes: 0.12 (~$96) | KZ: ACUM⏳\n1:1 3648.27 | T2 3639.03 | T3 3628.54\nPotencial 3.5R\n📊 Rango 8h 3629–3660 (32p) | tercio ALTO ⚠️LATERAL\nVela 15m: cierre en contra ⚠️ | mecha en contra 21%\n⚡ AMD Alc|FVG Baj M5|FVG Baj M5|FVG Alc M5\n🏛 Macro: Semanal BAJISTA | Diaria MIXTA | ✅ Resistencia 3640–3657 (7 toques, 4 rechazos, ~61% rechaza) | ⚠️ Piso 3640–3657 (7 toques, 4 rechazos, ~61% rechaza) en el camino\n📘 Patrón: ⚡ Zona + CHoCH (señal principal ENTRAR) — activo | replay 18 d con macro: 20 trades, 55% TP, +0.65R/trade\n🧭 Dirección: libre (sin desplazamiento 15m vigente en 4 h)\n🕯 15m: 12:00 ▼ cuerpo 75% cierre abajo | 12:15 ▼ cuerpo 54% cierre medio, mecha↓46% | 12:30 ▲ cuerpo 75% cierre arriba"
+},
+{
+"ts": "2026-12-18T18:15:32Z",
+"title": "⚡ 🔴 SHORT XAUUSD — ENTRAR",
+"message": "13:15 COL | Score 94/65 | CHoCH❌ 📐EQH×3 COMP4.1p JudasSobre7p ⏱ACUM2h ↔LATERAL(35p)+SWEEP\nZona: 3650–3656 | H1:BAJISTA 📉SELL_MODEL | Sem:BAJISTA\nEntrada: 3656.27 | SL: 3664.27 | T1: 3640.27\nRR: 2.0x | Lotes: 0.12 (~$96) | KZ: ACUM⏳\n1:1 3648.27 | T2 3639.03 | T3 3628.54\nPotencial 3.5R — contra H4: solo T1/T2, sin runner\n📊 Rango 8h 3629–3660 (32p) | tercio ALTO ⚠️LATERAL\nVela 15m: cierre en contra ⚠️ | mecha en contra 54% ⚠️\n⚡ FVG Baj M5|FVG Baj M5|FVG Baj M5|Mom Alc M5\n——\n🪤 🟢 LONG XAUUSD — pon LIMIT 3634.78 (en prueba)\nTrampa arriba: falso rompimiento en 3663.24 (13:00 COL)\nBuy LIMIT 3634.78 | SL 3619.17 | T1 3666.02 (2R)\nRiesgo 15.6 | Lotes 0.03 (~$47)\nPiso 3628.54 | Rango 8h 35p | Válida 2 h\n🏛 Macro: Semanal BAJISTA | Diaria MIXTA | ✅ Resistencia 3640–3657 (7 toques, 4 rechazos, ~61% rechaza) | ⚠️ Piso 3640–3657 (7 toques, 4 rechazos, ~61% rechaza) en el camino\n📘 Patrón: ⚡ Zona + CHoCH (señal principal ENTRAR) — activo | replay 18 d con macro: 20 trades, 55% TP, +0.65R/trade\n🧭 Dirección: libre (sin desplazamiento 15m vigente en 4 h)\n🕯 15m: 12:15 ▼ cuerpo 54% cierre medio, mecha↓46% | 12:30 ▲ cuerpo 75% cierre arriba | 12:45 ▼ cuerpo 3% cierre medio, mecha↑43%, mecha↓54%"
+},
+{
+"ts": "2026-12-18T18:30:36Z",
+"title": "👀 🔴 ZONA_ALCANZADA SHORT — Monitorear",
+"message": "13:30 COL | Score 97 | CHoCH❌ 📐🔄FLIP r2 EQH×6 COMP3.2p JudasSobre2p ⏱ACUM2h ↔LATERAL(35p)+SWEEP\nZona: 3659–3661 | Precio: 3660.42\nEsperando: Esperar confirmación\nKZ: ACUM⏳ | H1:BAJISTA 📉SELL_MODEL | Sem:BAJISTA\n⚡ Martillo M5|FVG Baj M5\n🏛 Macro: Semanal BAJISTA | Diaria MIXTA\n📘 Patrón: 👀 Zona alcanzada (monitoreo) — activo | solo monitoreo\n🧭 Dirección: libre (sin desplazamiento 15m vigente en 4 h)\n🕯 15m: 12:30 ▲ cuerpo 75% cierre arriba | 12:45 ▼ cuerpo 3% cierre medio, mecha↑43%, mecha↓54% | 13:00 ▲ cuerpo 44% cierre medio, mecha↑56%"
+},
+{
+"ts": "2026-12-18T18:45:17Z",
+"title": "👀 🔴 ZONA_ALCANZADA SHORT — Monitorear",
+"message": "13:45 COL | Score 93 | CHoCH❌ 📐🔄FLIP r2 EQH×9 COMP3.3p JudasSobre2p ⏱ACUM2h ↔LATERAL(35p)+SWEEP\nZona: 3659–3661 | Precio: 3656.84\nEsperando: Esperar confirmación\nKZ: ACUM⏳ | H1:BAJISTA 📉SELL_MODEL | Sem:BAJISTA\n⚡ AMD Baj\n🏛 Macro: Semanal BAJISTA | Diaria MIXTA\n📘 Patrón: 👀 Zona alcanzada (monitoreo) — activo | solo monitoreo\n🧭 Dirección: libre (sin desplazamiento 15m vigente en 4 h)\n🕯 15m: 12:45 ▼ cuerpo 3% cierre medio, mecha↑43%, mecha↓54% | 13:00 ▲ cuerpo 44% cierre medio, mecha↑56% | 13:15 ▲ cuerpo 62% cierre arriba"
+},
+{
+"ts": "2026-12-18T19:00:24Z",
+"title": "👀 🔴 ZONA_ALCANZADA SHORT — Monitorear",
+"message": "14:00 COL | Score 75 | CHoCH❌ 📐🔄FLIP r2 EQH×9 COMP3.0p JudasSobre2p ⏱ACUM2h ↔LATERAL(35p)+SWEEP\nZona: 3659–3661 | Precio: 3656.51\nEsperando: Esperar confirmación\nKZ: ACUM⏳ | H1:BAJISTA 📉SELL_MODEL | Sem:BAJISTA\n⚡ Engulfing Alc M5\n🏛 Macro: Semanal BAJISTA | Diaria MIXTA\n📘 Patrón: 👀 Zona alcanzada (monitoreo) — activo | solo monitoreo\n🧭 Dirección: libre (sin desplazamiento 15m vigente en 4 h)\n🕯 15m: 13:00 ▲ cuerpo 44% cierre medio, mecha↑56% | 13:15 ▲ cuerpo 62% cierre arriba | 13:30 ▼ cuerpo 30% cierre abajo"
+},
+{
+"ts": "2026-12-18T20:15:16Z",
+"title": "🪤 CANCELA la limit LONG 3634.78",
+"message": "Pasaron 2 h y no se llenó. Quita la orden, no la persigas.\n——\n👀 🟢 ZONA_ALCANZADA LONG — Monitorear\n15:15 COL | Score 142 | CHoCH❌ 📐🔄FLIP r1 EQL×12 COMP2.3p JudasBajo2p ⏱ACUM2h PDL3643 ↔LATERAL(35p)+SWEEP\nZona: 3650–3656 | Precio: 3655.54\nEsperando: Esperar confirmación\nKZ: ACUM⏳ | H1:ALCISTA 📈BUY_MODEL H4:ALCISTA | Sem:BAJISTA\n⚡ Engulfing Alc M5|Hammer H1\n🏛 Macro: Semanal BAJISTA | Diaria MIXTA\n📘 Patrón: 🪤 Trampa (falso rompimiento → borde contrario) — en_prueba | en prueba; resultados reales en signal.json['trampa']['historial']\n🧭 Dirección: libre (sin desplazamiento 15m vigente en 4 h)\n🕯 15m: 14:15 ▼ cuerpo 79% cierre abajo | 14:30 ▲ cuerpo 89% cierre arriba | 14:45 ▲ cuerpo 21% cierre arriba, mecha↓60%"
+},
+{
+"ts": "2026-12-18T20:45:18Z",
+"title": "👀 🟢 ZONA_ALCANZADA LONG — Monitorear",
+"message": "15:45 COL | Score 151 | CHoCH✅6v 📐🔄FLIP r1 EQL×17 COMP2.6p JudasBajo2p ⏱ACUM2h PDL3629 ↔LATERAL(35p)+SWEEP\nZona: 3650–3656 | Precio: 3654.52\nEsperando: Esperar confirmación\nKZ: ACUM⏳ | H1:ALCISTA 📈BUY_MODEL H4:ALCISTA | Sem:ALCISTA\n⚡ EstrelaFugaz M5|Hammer H1|Mom Baj M5\n🏛 Macro: Semanal BAJISTA | Diaria MIXTA\n📘 Patrón: 👀 Zona alcanzada (monitoreo) — activo | solo monitoreo\n🧭 Dirección: libre (sin desplazamiento 15m vigente en 4 h)\n🕯 15m: 14:45 ▲ cuerpo 21% cierre arriba, mecha↓60% | 15:00 ▲ cuerpo 32% cierre arriba, mecha↓66% | 15:15 ▼ cuerpo 15% cierre arriba, mecha↓74%"
+},
+{
+"ts": "2026-12-20T22:00:20Z",
+"title": "🪤 CANCELA la limit LONG 3634.78",
+"message": "Pasaron 2 h y no se llenó. Quita la orden, no la persigas.\n🏛 Macro: Semanal BAJISTA | Diaria MIXTA\n📘 Patrón: 🪤 Trampa (falso rompimiento → borde contrario) — en_prueba | en prueba; resultados reales en signal.json['trampa']['historial']\n🧭 Dirección: libre (sin desplazamiento 15m vigente en 4 h)\n🕯 15m: 16:00 ▼ cuerpo 3% cierre abajo, mecha↑92% | 16:15 ▼ cuerpo 5% cierre abajo, mecha↑75% | 16:30 ▲ cuerpo 18% cierre abajo, mecha↑73%"
+},
+{
+"ts": "2026-12-20T22:15:16Z",
+"title": "📊 RESULTADO SEMANAL XAUUSD — 0 TP / 0 SL (+0.3R)",
+"message": "Semana 13-Dec → 20-Dec (velas reales Twelve Data)\n🪤 Trampa (falso rompimiento → borde contrario): 5 señales | 1 llenadas | ✅ 0 TP | ❌ 0 SL | 4 sin llenar | +0.0R\n⚡ Zona + CHoCH (señal principal ENTRAR): 3 señales | 1 llenadas | ✅ 0 TP | ❌ 0 SL | 2 sin llenar | +0.3R\nTOTAL: ✅ 0 TP | ❌ 0 SL | +0.3R"
+},
+{
+"ts": "2026-12-21T00:00:21Z",
+"title": "🧲 LIQUIDEZ arriba 3668–3670 (3 toques) — referencia",
+"message": "19:00 COL | Rango 8h 3652.97–3669.72 (17p)\nStops acumulados en el techo 3668.05–3669.72\nSi barre ≥ 3672.24 y cierra adentro → posible SHORT (llega aviso 🧹)\nNo entrar en la ruptura: en rango ~80% fallan (Al Brooks)\n🏛 Macro: Semanal BAJISTA | Diaria MIXTA\n📘 Patrón: 🧲 Liquidez acumulada (referencia) — referencia | aviso, ~0.8 por día\n🧭 Dirección: LONG — desplazamiento 15m 18:00 COL (+11.9p), vigente mientras no cierre bajo 3657.48\n🕯 15m: 18:00 ▲ cuerpo 97% cierre arriba | 18:15 ▼ cuerpo 28% cierre medio, mecha↓57% | 18:30 ▲ cuerpo 28% cierre medio, mecha↑49%"
+},
+{
+"ts": "2026-12-21T00:15:15Z",
+"title": "🪤 🟢 LONG XAUUSD — pon LIMIT 3657.13 (en prueba)",
+"message": "Trampa arriba: falso rompimiento en 3676.11 (19:00 COL)\nBuy LIMIT 3657.13 | SL 3646.72 | T1 3677.96 (2R)\nRiesgo 10.4 | Lotes 0.05 (~$52)\nPiso 3652.97 | Rango 8h 23p | Válida 2 h\n🏛 Macro: Semanal BAJISTA | Diaria MIXTA\n📘 Patrón: 🪤 Trampa (falso rompimiento → borde contrario) — en_prueba | en prueba; resultados reales en signal.json['trampa']['historial']\n🧭 Dirección: LONG — desplazamiento 15m 18:00 COL (+11.9p), vigente mientras no cierre bajo 3657.48\n🕯 15m: 18:15 ▼ cuerpo 28% cierre medio, mecha↓57% | 18:30 ▲ cuerpo 28% cierre medio, mecha↑49% | 18:45 ▲ cuerpo 56% cierre medio"
+},
+{
+"ts": "2026-12-21T01:15:17Z",
+"title": "🧲 LIQUIDEZ arriba 3684–3688 (3 toques) — referencia",
+"message": "20:15 COL | Rango 8h 3652.97–3687.86 (35p)\nStops acumulados en el techo 3684.37–3687.86\nSi barre ≥ 3693.09 y cierra adentro → posible SHORT (llega aviso 🧹)\nNo entrar en la ruptura: en rango ~80% fallan (Al Brooks)\n🏛 Macro: Semanal BAJISTA | Diaria MIXTA\n📘 Patrón: 🧲 Liquidez acumulada (referencia) — referencia | aviso, ~0.8 por día\n🧭 Dirección: LONG — desplazamiento 15m 19:15 COL (+12.5p), vigente mientras no cierre bajo 3673.40\n🕯 15m: 19:15 ▲ cuerpo 97% cierre arriba | 19:30 ▲ cuerpo 35% cierre arriba, mecha↓51% | 19:45 ▼ cuerpo 36% cierre medio, mecha↓64%"
+},
+{
+"ts": "2026-12-21T01:30:17Z",
+"title": "🔑 🔴 NIVEL CLAVE SHORT XAUUSD — en prueba",
+"message": "⚠️ CAMBIO DE DIRECCIÓN: hace 75 min el sistema avisó LONG en esta zona; ahora ve SHORT.\n20:30 COL | Rechazo desde adentro del techo\nTecho 3684–3690: techo 23-Nov → techo 27-Nov → techo 29-Nov → techo 03-Dec ROTO → piso 04-Dec ROTO → piso 10-Dec → piso 14-Dec → techo 17-Dec ROTO\nEl precio entró al techo y la vela 15m rechazó desde adentro (cuerpo bajista >= 50%, cerró bajo 3684.29)\nRechazo ~76% (promedio de niveles) | este nivel como techo: 5 visitas, 2 rechazos, 1 para ambos lados, 2 rupturas\nSemanal BAJISTA | Diaria MIXTA\nEntrada 3671.94 (a mercado) | SL 3690.25 ($18.3)\nT1 3653.62 (1:1) | T2 3635.31 (2R) | T3 3616.99 (3R)\nLotes 0.03 (~$50, en prueba) | Backtest: rechazo desde adentro, 49 casos, 60% a 1:1, 41% a 2R, 39% a 3R (abr–dic)\n📘 Patrón: 🔑 Rechazo desde adentro del techo (SHORT) — en_prueba | backtest causal M15 6-abr→20-dic 2026: 49 casos, 60% a 1:1, 41% a 2R (+0.22R), 39% a 3R (+0.55R); 1ª mitad +0.33R, 2ª +0.16R a 2R\n🧭 Dirección: SHORT — desplazamiento 15m 20:00 COL (-12.1p), vigente mientras no cierre sobre 3684.04\n🕯 15m: 19:30 ▲ cuerpo 35% cierre arriba, mecha↓51% | 19:45 ▼ cuerpo 36% cierre medio, mecha↓64% | 20:00 ▼ cuerpo 75% cierre abajo"
+},
+{
+"ts": "2026-12-21T02:15:30Z",
+"title": "🪤 CANCELA la limit LONG 3657.13",
+"message": "Pasaron 2 h y no se llenó. Quita la orden, no la persigas.\n🏛 Macro: Semanal BAJISTA | Diaria MIXTA\n📘 Patrón: 🪤 Trampa (falso rompimiento → borde contrario) — en_prueba | en prueba; resultados reales en signal.json['trampa']['historial']\n🧭 Dirección: SHORT — desplazamiento 15m 20:00 COL (-12.1p), vigente mientras no cierre sobre 3684.04\n🕯 15m: 20:15 ▼ cuerpo 67% cierre abajo | 20:30 ▲ cuerpo 6% cierre abajo, mecha↑91% | 20:45 ▲ cuerpo 4% cierre abajo, mecha↑90%"
+},
+{
+"ts": "2026-12-21T02:45:17Z",
+"title": "👀 🟢 ZONA_ALCANZADA LONG — Monitorear",
+"message": "21:45 COL | Score 141 | CHoCH❌ 📐EQL×3 COMP4.0p JudasBajo5p ⏱ACUM1h 🌙AsiaBreak PDL3654 ↔LATERAL(40p)+SWEEP\nZona: 3654–3657 | Precio: 3648.68\nEsperando: Esperar confirmación\nKZ: SGE/Asia🌅 | H1:ALCISTA 📈BUY_MODEL | Sem:ALCISTA\n⚡ FVG Alc M5|FVG Alc M5|FVG Alc M5|FVG Alc M5\n🏛 Macro: Semanal BAJISTA | Diaria MIXTA\n📘 Patrón: 👀 Zona alcanzada (monitoreo) — activo | solo monitoreo\n🧭 Dirección: SHORT — desplazamiento 15m 21:15 COL (-8.9p), vigente mientras no cierre sobre 3663.80\n🕯 15m: 20:45 ▲ cuerpo 4% cierre abajo, mecha↑90% | 21:00 ▼ cuerpo 67% cierre abajo | 21:15 ▼ cuerpo 96% cierre abajo"
+},
+{
+"ts": "2026-12-21T07:15:30Z",
+"title": "🔺 🔴 TRIÁNGULO DESCENDENTE SHORT XAUUSD — en prueba",
+"message": "02:15 COL | Figura en 15m (vela 02:00 COL)\nCierre bajo el piso del triángulo (techo 3660.75 | piso 3653.62 | altura $44.2)\nEntrada 3650.77 (a mercado) | SL 3670.77 ($20.0)\nT1 3630.78 (1:1) | T2 3610.79 (2R) | T3 3590.79 (3R)\nLotes 0.03 (~$50, en prueba) | Backtest abr–dic: 96 casos, 42% a 2R (+0.25R) | 1ª +0.33R, 2ª +0.16R ✅\n🧩 Confluencias 4/8: ✅ tendencia 4h · ❌ tendencia diaria · ✅ tendencia semanal · ❌ nivel 4h · ❌ camino libre a 2R · ✅ order block H1 · ❌ barrida de liquidez · ✅ sesión Londres/NY (informativo: en backtest sumar señales no subió el % de TP)\n📘 Patrón: 🔺 Triángulos — solo DESCENDENTE SHORT manda entrada; los demás se guardan — en_prueba | backtest causal M15 4-abr→20-dic 2026 a 2R: descendente SHORT 96 casos 42% (+0.25R, ambas mitades +); ascendente SHORT 170 39% (+0.16R, 2ª −0.09R); simétrico LONG 70 40% (+0.20R, 2ª 0.00R); simétrico SHORT 60 30% (−0.10R); ascendente LONG 50 32% (−0.04R); descendente LONG 103 30% (−0.10R)\n🧭 Dirección: libre (sin desplazamiento 15m vigente en 4 h)\n🕯 15m: 01:15 ▲ cuerpo 23% cierre medio, mecha↑62% | 01:30 ▼ cuerpo 23% cierre medio, mecha↑40% | 01:45 ▼ cuerpo 30% cierre medio, mecha↓42%"
+},
+{
+"ts": "2026-12-21T12:15:17Z",
+"title": "🔺 🔴 TRIÁNGULO DESCENDENTE SHORT XAUUSD — en prueba",
+"message": "07:15 COL | Figura en 15m (vela 07:00 COL)\nCierre bajo el piso del triángulo (techo 3645.58 | piso 3642.08 | altura $29.3)\nEntrada 3640.48 (a mercado) | SL 3649.52 ($9.0)\nT1 3631.44 (1:1) | T2 3622.41 (2R) | T3 3613.37 (3R)\nLotes 0.06 (~$50, en prueba) | Backtest abr–dic: 96 casos, 42% a 2R (+0.25R) | 1ª +0.33R, 2ª +0.16R ✅\n🧩 Confluencias 4/8: ✅ tendencia 4h · ❌ tendencia diaria · ✅ tendencia semanal · ❌ nivel 4h · ❌ camino libre a 2R · ✅ order block H1 · ❌ barrida de liquidez · ✅ sesión Londres/NY (informativo: en backtest sumar señales no subió el % de TP)\n📘 Patrón: 🔺 Triángulos — solo DESCENDENTE SHORT manda entrada; los demás se guardan — en_prueba | backtest causal M15 4-abr→20-dic 2026 a 2R: descendente SHORT 96 casos 42% (+0.25R, ambas mitades +); ascendente SHORT 170 39% (+0.16R, 2ª −0.09R); simétrico LONG 70 40% (+0.20R, 2ª 0.00R); simétrico SHORT 60 30% (−0.10R); ascendente LONG 50 32% (−0.04R); descendente LONG 103 30% (−0.10R)\n🧭 Dirección: libre (sin desplazamiento 15m vigente en 4 h)\n🕯 15m: 06:15 ▼ cuerpo 33% cierre medio, mecha↓54% | 06:30 ▼ cuerpo 65% cierre abajo | 06:45 ▲ cuerpo 24% cierre arriba, mecha↓50%"
+},
+{
+"ts": "2026-12-21T13:00:23Z",
+"title": "🧲 LIQUIDEZ abajo 3635–3639 (3 toques) — referencia",
+"message": "08:00 COL | Rango 8h 3635.44–3670.13 (35p)\nStops acumulados en el piso 3635.44–3638.91\nSi barre ≤ 3630.23 y cierra adentro → posible LONG (llega aviso 🧹)\nNo entrar en la ruptura: en rango ~80% fallan (Al Brooks)\n🏛 Macro: Semanal BAJISTA | Diaria MIXTA\n📘 Patrón: 🧲 Liquidez acumulada (referencia) — referencia | aviso, ~0.8 por día\n🧭 Dirección: libre (sin desplazamiento 15m vigente en 4 h)\n🕯 15m: 07:00 ▼ cuerpo 38% cierre medio, mecha↓62% | 07:15 ▼ cuerpo 23% cierre abajo, mecha↑51% | 07:30 ▼ cuerpo 67% cierre abajo"
+},
+{
+"ts": "2026-12-21T13:30:19Z",
+"title": "🧲 LIQUIDEZ abajo 3634–3637 (3 toques) — referencia",
+"message": "08:30 COL | Rango 8h 3634.25–3664.37 (30p)\nStops acumulados en el piso 3634.25–3637.26\nSi barre ≤ 3629.73 y cierra adentro → posible LONG (llega aviso 🧹)\nNo entrar en la ruptura: en rango ~80% fallan (Al Brooks)\n🏛 Macro: Semanal BAJISTA | Diaria MIXTA\n📘 Patrón: 🧲 Liquidez acumulada (referencia) — referencia | aviso, ~0.8 por día\n🧭 Dirección: LONG — desplazamiento 15m 08:00 COL (+10.4p), vigente mientras no cierre bajo 3635.52\n🕯 15m: 07:30 ▼ cuerpo 67% cierre abajo | 07:45 ▼ cuerpo 51% cierre abajo | 08:00 ▲ cuerpo 82% cierre arriba"
+},
+{
+"ts": "2026-12-21T15:45:34Z",
+"title": "🪤 CANCELA la limit SHORT 3655.63",
+"message": "Pasaron 2 h y no se llenó. Quita la orden, no la persigas.\n——\n🧲 LIQUIDEZ abajo 3615–3619 (3 toques) — referencia\n10:45 COL | Rango 8h 3615.07–3654.55 (39p)\nStops acumulados en el piso 3615.07–3619.02\nSi barre ≤ 3609.15 y cierra adentro → posible LONG (llega aviso 🧹)\nNo entrar en la ruptura: en rango ~80% fallan (Al Brooks)\n🏛 Macro: Semanal BAJISTA | Diaria MIXTA\n📘 Patrón: 🪤 Trampa (falso rompimiento → borde contrario) — en_prueba | en prueba; resultados reales en signal.json['trampa']['historial']\n🧭 Dirección: SHORT — desplazamiento 15m 08:45 COL (-7.9p), vigente mientras no cierre sobre 3636.30\n🕯 15m: 09:45 ▲ cuerpo 3% cierre abajo, mecha↑82% | 10:00 ▼ cuerpo 50% cierre medio, mecha↓40% | 10:15 ▼ cuerpo 42% cierre abajo, mecha↑42%"
+},
+{
+"ts": "2026-12-21T16:00:23Z",
+"title": "🪤 🔴 SHORT XAUUSD — pon LIMIT 3645.32 (en prueba)",
+"message": "Trampa abajo: falso rompimiento en 3615.07 (09:30 COL)\nSell LIMIT 3645.32 | SL 3661.93 | T1 3612.12 (2R)\nRiesgo 16.6 | Lotes 0.03 (~$50)\nTecho 3651.96 | Rango 8h 37p | Válida 2 h\n🏛 Macro: Semanal BAJISTA | Diaria MIXTA\n📘 Patrón: 🪤 Trampa (falso rompimiento → borde contrario) — en_prueba | en prueba; resultados reales en signal.json['trampa']['historial']\n🧭 Dirección: SHORT — desplazamiento 15m 08:45 COL (-7.9p), vigente mientras no cierre sobre 3636.30\n🕯 15m: 10:00 ▼ cuerpo 50% cierre medio, mecha↓40% | 10:15 ▼ cuerpo 42% cierre abajo, mecha↑42% | 10:30 ▲ cuerpo 78% cierre arriba"
+},
+{
+"ts": "2026-12-21T16:45:19Z",
+"title": "🔑 🔴 NIVEL CLAVE SHORT XAUUSD — en prueba",
+"message": "11:45 COL | Rechazo desde adentro del techo\nTecho 3628–3632: piso 19-Nov ROTO → techo 23-Nov → techo 27-Nov ROTO → piso 30-Nov ROTO → techo 02-Dec ROTO → piso 04-Dec → piso 16-Dec → piso 18-Dec\nEl precio entró al techo y la vela 15m rechazó desde adentro (cuerpo bajista >= 50%, cerró bajo 3627.74)\nRechazo ~76% (promedio de niveles) | este nivel como techo: 3 visitas, 1 rechazos, 0 para ambos lados, 2 rupturas\nSemanal BAJISTA | Diaria MIXTA\nEntrada 3625.63 (a mercado) | SL 3635.97 ($10.3)\nT1 3615.30 (1:1) | T2 3604.96 (2R) | T3 3594.63 (3R)\nLotes 0.05 (~$50, en prueba) | Backtest: rechazo desde adentro, 49 casos, 60% a 1:1, 41% a 2R, 39% a 3R (abr–dic)\n📘 Patrón: 🔑 Rechazo desde adentro del techo (SHORT) — en_prueba | backtest causal M15 6-abr→20-dic 2026: 49 casos, 60% a 1:1, 41% a 2R (+0.22R), 39% a 3R (+0.55R); 1ª mitad +0.33R, 2ª +0.16R a 2R\n🧭 Dirección: SHORT — desplazamiento 15m 08:45 COL (-7.9p), vigente mientras no cierre sobre 3636.30\n🕯 15m: 10:45 ▲ cuerpo 98% cierre arriba | 11:00 ▲ cuerpo 7% cierre arriba, mecha↓79% | 11:15 ▼ cuerpo 89% cierre abajo"
+},
+{
+"ts": "2026-12-21T18:00:24Z",
+"title": "🪤 CANCELA la limit SHORT 3645.32",
+"message": "Pasaron 2 h y no se llenó. Quita la orden, no la persigas.\n🏛 Macro: Semanal BAJISTA | Diaria MIXTA\n📘 Patrón: 🪤 Trampa (falso rompimiento → borde contrario) — en_prueba | en prueba; resultados reales en signal.json['trampa']['historial']\n🧭 Dirección: SHORT — desplazamiento 15m 08:45 COL (-7.9p), vigente mientras no cierre sobre 3636.30\n🕯 15m: 12:00 ▼ cuerpo 86% cierre abajo | 12:15 ▼ cuerpo 21% cierre abajo, mecha↑75% | 12:30 ▲ cuerpo 87% cierre arriba"
+},
+{
+"ts": "2026-12-21T19:15:16Z",
+"title": "🔑 🔴 NIVEL CLAVE SHORT XAUUSD — en prueba",
+"message": "14:15 COL | Nivel que cambió de papel\nTecho 3628–3632: piso 19-Nov ROTO → techo 23-Nov → techo 27-Nov ROTO → piso 30-Nov ROTO → techo 02-Dec ROTO → piso 04-Dec → piso 16-Dec → piso 18-Dec\nVela 15m cerró abajo del nivel (giró 1.7p antes del borde)\nRechazo ~76% (promedio de niveles) | este nivel como techo: 3 visitas, 1 rechazos, 0 para ambos lados, 2 rupturas\nSemanal BAJISTA | Diaria MIXTA\nEntrada 3619.66 (a mercado) | SL 3629.62 ($9.9)\nT1 3609.71 (1:1) | T2 3599.76 (2R) | T3 3589.81 (3R)\nLotes 0.05 (~$50, en prueba) | Backtest: SHORT 158 casos, 57% a 1:1, 50% a 2R (jun–dic)\n📘 Patrón: 🔑 Nivel clave que cambió de papel — en_prueba | jun–dic 2026 (1 aviso/nivel cada 4 h): 221 casos, 53% a 1:1, 42% a 2R (+0.27R); SHORT 57% a 1:1 y 50% a 2R; LONG 43% a 1:1 (sin ventaja aún)\n🧭 Dirección: libre (sin desplazamiento 15m vigente en 4 h)\n🕯 15m: 13:15 ▲ cuerpo 57% cierre arriba | 13:30 ▲ cuerpo 81% cierre arriba | 13:45 ▼ cuerpo 52% cierre abajo, mecha↑46%"
+},
+{
+"ts": "2026-12-21T20:15:18Z",
+"title": "🪤 CANCELA la limit SHORT 3642.87",
+"message": "Pasaron 2 h y no se llenó. Quita la orden, no la persigas.\n🏛 Macro: Semanal BAJISTA | Diaria MIXTA\n📘 Patrón: 🪤 Trampa (falso rompimiento → borde contrario) — en_prueba | en prueba; resultados reales en signal.json['trampa']['historial']\n🧭 Dirección: libre (sin desplazamiento 15m vigente en 4 h)\n🕯 15m: 14:15 ▼ cuerpo 91% cierre abajo | 14:30 ▲ cuerpo 23% cierre medio, mecha↑60% | 14:45 ▲ cuerpo 62% cierre arriba"
+},
+{
+"ts": "2026-12-21T22:00:24Z",
+"title": "📊 DIARIO XAUUSD — hoy ✅ 2 TP / ❌ 0 SL / ⏳ 3 (+4.2R, $+570)",
+"message": "Corte 17:00 COL · velas de 1 min · $10 por $1 de precio\n19:15 🪤 Trampa LONG 3657.13 → sin_llenar ⚠️ LIMIT no se llenó\n20:30 🔑 Rechazo desde adentro SHORT 3671.94 → TP +2.06R\n02:15 🔺 TRIANGULO descendente SHORT SHORT 3650.77 → abierta +1.68R\n07:15 🔺 TRIANGULO descendente SHORT SHORT 3640.48 → TP +2.13R\n08:45 🪤 Trampa SHORT 3655.63 → sin_llenar ⚠️ LIMIT no se llenó\n11:00 🪤 Trampa SHORT 3645.32 → sin_llenar ⚠️ LIMIT no se llenó\n11:45 🔑 Rechazo desde adentro SHORT 3625.63 → abierta +0.73R\n13:15 🪤 Trampa SHORT 3642.87 → sin_llenar ⚠️ LIMIT no se llenó\n14:15 🔑 Nivel clave SHORT 3619.66 → abierta +0.13R\n7 días: ✅ 2 TP · ❌ 0 SL · +4.13R · $+559\n🔧 🪤 Trampa: LIMIT no se llenó ×8 | ⚡ Zona+CHoCH: LIMIT no se llenó ×2 | ⚡ Zona+CHoCH: tocó 1R y no llegó a 2R antes del cierre ×1"
+}
+]

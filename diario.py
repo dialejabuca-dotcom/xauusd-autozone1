@@ -93,6 +93,12 @@ def entradas():
         out.append(dict(id=f"{s['patron']}|{s['ts']}", patron=s['patron'], tipo=s['tipo'], aviso_utc=t, entrada=float(s['entrada']),
                         sl=float(s['sl']), objetivo_aviso=s.get('tp'), limit=bool(s.get('limit')), validez_min=int(s.get('validez_min', 15)),
                         push=s.get('push', True) is not False, extra={k: s[k] for k in ('conf', 'record', 'vela') if k in s}))
+    # entradas del 16–17 dic reconstruidas del historial de signal.json (antes de que existiera senales_log)
+    for s in cargar('entradas_historicas.json', []):
+        t = datetime.strptime(s['ts'], FMT)
+        out.append(dict(id=f"hist|{s['patron']}|{s['ts']}", patron=s['patron'], tipo=s['tipo'], aviso_utc=t, entrada=float(s['entrada']),
+                        sl=float(s['sl']), objetivo_aviso=s.get('tp'), limit=bool(s.get('limit')), validez_min=int(s.get('validez_min', 15)),
+                        push=True, extra={'n_pushes': s.get('n_pushes', 1)}))
     tr = cargar('signal.json', {}).get('trampa') or {}
     vistos = set()
     for h in list(tr.get('historial', [])) + list((tr.get('lados') or {}).values()):
@@ -239,7 +245,7 @@ def diagnostico(e, r):
 
 
 NOMBRES = {'zona_choch': '⚡ Zona+CHoCH', 'nivel_clave': '🔑 Nivel clave', 'nivel_dentro': '🔑 Rechazo desde adentro',
-           'barrida_profunda': '🧹 Barrida', 'trampa': '🪤 Trampa', 'nivel_dentro_temprana': '🔑 temprana (sin push)'}
+           'barrida_profunda': '🧹 Barrida', 'trampa': '🪤 Trampa', 'doble_suelo_techo': '👀🧪 Doble suelo/techo (apagado 17-dic)', 'nivel_dentro_temprana': '🔑 temprana (sin push)'}
 def nombre(p):
     if p.startswith('fig_'):
         return ('👤 ' if '_HCH_' in p else '🚩 ' if '_BANDERA_' in p else '🔺 ') + p[4:].replace('_', ' ')
@@ -338,11 +344,28 @@ def main():
     tabla = {}
     for (pat, push), lst in sorted(grupos.items()):
         tabla[pat + ('' if push else ' (sin push)')] = dict(nombre=nombre(pat), push=push, **_marca(lst))
+    def _clave_p(f): return f['patron'] + ('' if f['push'] else ' (sin push)')
+    por_dia, por_sem = {}, {}
+    for f in filas:
+        d0 = datetime.strptime(f['aviso_col'], '%Y-%m-%d %H:%M')
+        dia_k = d0.strftime('%Y-%m-%d')
+        sem_k = (d0 - timedelta(days=(d0.weekday() + 1) % 7)).strftime('%Y-%m-%d')   # semana de trading: domingo apertura → viernes
+        por_dia.setdefault(dia_k, {}).setdefault(_clave_p(f), []).append(f)
+        por_sem.setdefault(sem_k, {}).setdefault(_clave_p(f), []).append(f)
+    def _corto(lst):
+        m = _marca(lst); return {k: m[k] for k in ('enviadas', 'llenadas', 'sin_llenar', 'abiertas', 'tp', 'sl', 'r_total', 'usd')}
+    vista_dia = {k: {pp: _corto(l) for pp, l in sorted(v.items())} for k, v in sorted(por_dia.items())}
+    vista_sem = {('semana del ' + k): {pp: _corto(l) for pp, l in sorted(v.items())} for k, v in sorted(por_sem.items())}
+    for vista in (vista_dia, vista_sem):
+        for k, v in vista.items():
+            conp = [x for pp, x in v.items() if not pp.endswith('(sin push)')]
+            v['TOTAL (con push)'] = {c: round(sum(x[c] for x in conp), 2) for c in ('enviadas', 'llenadas', 'sin_llenar', 'abiertas', 'tp', 'sl', 'r_total', 'usd')}
     hist = marc.get('historial', [])
     hoy_s = COL.strftime('%Y-%m-%d')
     hist = [h for h in hist if h.get('fecha') != hoy_s] + [dict(fecha=hoy_s, tabla={k: {x: v[x] for x in ('enviadas', 'llenadas', 'tp', 'sl', 'r_total')} for k, v in tabla.items()})]
     json.dump(dict(actualizado=AHORA.strftime(FMT), explicacion='enviadas = avisos con push; llenadas = se ejecutó la entrada; TP = llegó a 2R; SL; r_por_trade sobre cerradas. "(sin push)" = se registra pero no te llega.',
-                   patrones=tabla, historial=hist[-400:]), open('marcador_patrones.json', 'w'), ensure_ascii=False, indent=1)
+                   desde=min(f['aviso_col'] for f in filas) if filas else None, patrones=tabla, por_semana=vista_sem, por_dia=vista_dia,
+                   historial=hist[-400:]), open('marcador_patrones.json', 'w'), ensure_ascii=False, indent=1)
 
     cols = ['aviso_col', 'nombre', 'tipo', 'push', 'entrada_aviso', 'sl', 'riesgo_precio', 'limit', 'llegada_utc', 'precio_llegada', 'movido_a_favor_al_llegar',
             'llenado_utc', 'precio_entrada', 'estado', 'r_resultado', 'usd', 'r_flotante', 'usd_flotante', 't1_utc', 't2_utc', 't3_utc', 'sl_utc',
@@ -364,7 +387,15 @@ def main():
     L += ['', '## Hallazgos 7 días (para mejorar el sistema)', ''] + [f"- {h}" for h in hallazgos] + ['', '## Acumulado por patrón (con push)', '']
     for p, a in sorted(acum.items()):
         L.append(f"- {nombre(p)}: {a['entradas']} entradas, {a['tp']} TP / {a['sl']} SL, {a['r']:+.2f}R, ${a['usd']:+,.0f}")
-    L += ['', '## Marcador por patrón (todo el historial: enviadas vs funcionaron)', '',
+    L += ['', '## Por semana (todas las entradas con push)', '', '| Semana (dom→vie) | Enviadas | Llenadas | Sin llenar | TP | SL | Abiertas | R | $ |', '|---|---|---|---|---|---|---|---|---|']
+    for k, v in vista_sem.items():
+        t_ = v['TOTAL (con push)']
+        L.append(f"| {k[11:]} | {t_['enviadas']} | {t_['llenadas']} | {t_['sin_llenar']} | {t_['tp']} | {t_['sl']} | {t_['abiertas']} | {t_['r_total']:+.2f} | {t_['usd']:+,.0f} |")
+    L += ['', '## Por día (todas las entradas con push)', '', '| Día | Enviadas | Llenadas | Sin llenar | TP | SL | Abiertas | R | $ |', '|---|---|---|---|---|---|---|---|---|']
+    for k, v in vista_dia.items():
+        t_ = v['TOTAL (con push)']
+        L.append(f"| {k} | {t_['enviadas']} | {t_['llenadas']} | {t_['sin_llenar']} | {t_['tp']} | {t_['sl']} | {t_['abiertas']} | {t_['r_total']:+.2f} | {t_['usd']:+,.0f} |")
+    L += ['', '## Marcador por patrón (desde el 15-dic: enviadas vs funcionaron)', '',
           '| Patrón | Enviadas | Llenadas | TP | SL | Abiertas | % TP | R por trade | $ | Estado |', '|---|---|---|---|---|---|---|---|---|---|']
     for k, m in tabla.items():
         L.append(f"| {m['nombre']}{'' if m['push'] else ' (sin push)'} | {m['enviadas']} | {m['llenadas']} ({m['pct_llenadas']}%) | {m['tp']} | {m['sl']} | {m['abiertas']} | "
