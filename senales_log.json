@@ -45,5 +45,31 @@
 "limit": false,
 "validez_min": 15,
 "riesgo_usd": 50
+},
+{
+"ts": "2026-12-21 07:15:28",
+"patron": "fig_TRIANGULO_descendente_SHORT",
+"tipo": "SHORT",
+"entrada": 3650.77,
+"sl": 3670.77,
+"tp": 3610.79,
+"tp1r": 3630.78,
+"tp3r": 3590.79,
+"limit": false,
+"validez_min": 15,
+"riesgo_usd": 50,
+"riesgo": 19.99,
+"push": true,
+"conf": {
+"tend4": true,
+"tendD": false,
+"tendW": true,
+"nivel": false,
+"camino": false,
+"ob": true,
+"liq": false,
+"ses": true
+},
+"vela": "2026-12-21 07:00:00"
 }
 ]
