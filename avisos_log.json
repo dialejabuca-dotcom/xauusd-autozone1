@@ -117,5 +117,12 @@
 "prio": 0,
 "ancla": 3622.77,
 "titulo": "🪤 CANCELA la limit SHORT 3645.32"
+},
+{
+"ts": "2026-12-21 19:15:14",
+"dir": "SHORT",
+"prio": 3,
+"ancla": 3619.66,
+"titulo": "🔑 🔴 NIVEL CLAVE SHORT XAUUSD — en prueba"
 }
 ]
