@@ -76,12 +76,16 @@ jobs:
         env:
           TD_KEY: ${{ secrets.TD_KEY_MONITOR }}
         run: python3 resultados.py || echo "resultados salio con codigo $?"
+      - name: Diario de resultados (Lun–Jue >= 17:00 COL, Vie >= 16:30 COL, una vez por día)
+        env:
+          TD_KEY: ${{ secrets.TD_KEY_MONITOR }}
+        run: python3 diario.py || echo "diario salio con codigo $?"
       - name: Guardar signal.json
         run: |
           git config user.email "watcher@xauusd.system"
           git config user.name "WATCHER"
           git add signal.json
-          for f in senales_log.json resultados.json patrones.json zonas_macro.json avisos_log.json; do [ -f "$f" ] && git add "$f"; done
+          for f in senales_log.json resultados.json patrones.json zonas_macro.json avisos_log.json diario_resultados.json diario_resultados.csv diario_analisis.md diario_estado.json; do [ -f "$f" ] && git add "$f"; done
           git commit -m "watcher: signal $(date -u +%H:%M)" || { echo "sin cambios"; exit 0; }
           for i in 1 2 3; do
             git pull --rebase -X theirs origin main && git push origin main && exit 0
