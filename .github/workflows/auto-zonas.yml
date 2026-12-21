@@ -9,6 +9,9 @@ on:
     - cron: '17,41 21-23 * * 0'
   workflow_dispatch:  # permite disparo manual para tests
 
+concurrency:
+  group: auto-zonas
+  cancel-in-progress: false
 jobs:
   update-zones:
     runs-on: ubuntu-latest
@@ -156,7 +159,8 @@ jobs:
           git remote set-url origin https://x-access-token:${{ secrets.GH_PAT }}@github.com/dialejabuca-dotcom/xauusd-autozone1.git
           # 2026-12-15: si otro commit llegó mientras corría, integrarlo y reintentar (hasta 3 veces)
           for i in 1 2 3; do
-            git pull --rebase origin main && git push origin main && exit 0
+            git pull --rebase -X theirs origin main && git push origin main && exit 0
+            git rebase --abort 2>/dev/null || true
             echo "push rechazado, reintento $i"; sleep 5
           done
           exit 1

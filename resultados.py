@@ -160,6 +160,10 @@ def main():
     # push
     nombres = {k: v.get('nombre', k) for k, v in pats.get('patrones', {}).items()}
     for k in list(por) + list(acum):
+        if k == 'nivel_dentro_temprana':
+            nombres[k] = '🔑 entrada temprana dentro del techo (sin push)'
+        if k == 'nivel_dentro':
+            nombres[k] = '🔑 rechazo desde adentro del techo'
         if k.startswith('fig_'):
             nombres[k] = ('👤 ' if '_HCH_' in k else '🚩 ' if '_BANDERA_' in k else '🔺 ') + k[4:].replace('_', ' ') + \
                          ('' if k in ('fig_HCH_SHORT', 'fig_TRIANGULO_descendente_SHORT') else ' (sin push)')

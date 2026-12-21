@@ -1,5 +1,5 @@
 {
-  "version": "2026-12-20 v17.31",
+  "version": "2026-12-20 v17.32",
   "como_se_usa": "El monitor lee este archivo en cada corrida. estado: activo = manda señal normal | en_prueba = manda señal con riesgo reducido | referencia = aviso sin entrada | apagado = NO manda push (solo se mide). resultados.py actualiza 'real' cada domingo con trades reales y apaga solo un patrón con >=15 trades cerrados y menos de -0.20R por trade.",
   "regla_global_direccion": {
     "nombre": "Dirección primero (v17.25)",
@@ -208,6 +208,24 @@
       "riesgo_usd": 50,
       "entrada": "A mercado en el primer cierre M15 fuera de la línea; SL al otro lado del último pivote ± 0.1 ATR (máx $20). T1 1:1, T2 2R, T3 3R.",
       "nota_v17_31": "Push solo para descendente SHORT (96 casos 42% a 2R, +0.25R, ambas mitades +). Ascendente SHORT, simétrico LONG/SHORT, ascendente LONG y descendente LONG: solo registro (fig_TRIANGULO_<subtipo>_<dir>)."
+    },
+    "nivel_dentro": {
+      "nombre": "🔑 Rechazo desde adentro del techo (SHORT)",
+      "estado": "en_prueba",
+      "riesgo_usd": 50,
+      "SHORT": "Nivel macro 4 h (zonas_macro.json); el precio llegó desde abajo en las últimas 8 velas, la vela anterior cerró DENTRO del nivel y la vela 15m actual es bajista con cuerpo >= 50% de su rango y cierra bajo el nivel. Sin filtro de tendencia semanal ni cambio de papel (los datos fueron mejores sin ellos).",
+      "LONG": "No (en pisos: 49 casos, 22% a 2R, −0.33R).",
+      "entrada": "A mercado al cierre; SL sobre el máximo de 9 velas o el techo del nivel (el mayor) + 0.1 ATR4, máx $20. T1 1:1, T2 2R, T3 3R.",
+      "resumen_datos": "backtest causal M15 6-abr→20-dic 2026: 49 casos, 60% a 1:1, 41% a 2R (+0.22R), 39% a 3R (+0.55R); 1ª mitad +0.33R, 2ª +0.16R a 2R",
+      "origen": "rechazo de 3684–3690 del 20-dic 19:15–20:15 COL (Ale)",
+      "real": {}
+    },
+    "nivel_dentro_temprana": {
+      "nombre": "🔑 Entrada temprana dentro del techo — SOLO REGISTRO",
+      "estado": "registro",
+      "SHORT": "1.ª vela bajista que cierra bajo la anterior con el precio todavía dentro del nivel (como 20-dic 19:45 COL: 3684.64, SL $5.5, llegó a 2R).",
+      "resumen_datos": "backtest causal: 131 casos, 47% a 1:1, 36% a 2R (+0.08R) — no pasa la regla de Ale; se guarda en senales_log para medir en real",
+      "real": {}
     }
   },
   "regla_global_macro": {

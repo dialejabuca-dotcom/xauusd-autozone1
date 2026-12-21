@@ -1276,6 +1276,11 @@ except Exception:
     try: MACRO = gh_get('zonas_macro.json')[0]
     except Exception: MACRO = None
 macro_ctx = None
+def _record_nivel(nv, sh):
+    """v17.32: historial PROPIO del nivel en el papel actual (techo = visitas desde abajo, piso = desde arriba)."""
+    tq = [x for x in nv.get('toques', []) if x.get('desde') == ('abajo' if sh else 'arriba') and x.get('resultado') != 'pendiente']
+    r = sum(x['resultado'] == 'rechazo' for x in tq); am = sum(x['resultado'] == 'ambos' for x in tq); ru = sum(x['resultado'] == 'ruptura' for x in tq)
+    return f"este nivel como {'techo' if sh else 'piso'}: {len(tq)} visitas, {r} rechazos, {am} para ambos lados, {ru} rupturas"
 def _macro_cruce(tipo, entrada, tp):
     """Niveles macro en el camino del trade. Bloquea si hay un nivel fuerte (prob >= 0.72) en contra entre la entrada y el TP."""
     if not MACRO or not MACRO.get('niveles'): return None
@@ -1293,7 +1298,7 @@ def _macro_cruce(tipo, entrada, tp):
     dentro = [nv for nv in MACRO['niveles'] if nv['lo'] <= entrada <= nv['hi']]          # v17.28: no etiquetar el mismo nivel como piso y techo
     _ids = {id(nv) for nv in dentro}
     apoyo = [nv for nv in apoyo if id(nv) not in _ids]; obst_txt = [nv for nv in obst if id(nv) not in _ids]
-    def _t(nv, rol): return f"{rol} {nv['lo']:.0f}–{nv['hi']:.0f} ({nv['toques_medidos']} toques, {nv['rechazos']} rechazos, ~{nv['prob_rechazo']*100:.0f}% rechaza)"
+    def _t(nv, rol): return f"{rol} {nv['lo']:.0f}–{nv['hi']:.0f} (~{nv['prob_rechazo']*100:.0f}% promedio; {_record_nivel(nv, rol in ('Techo', 'Resistencia'))})"
     partes = [f"Semanal {MACRO.get('tendencia_semanal','?')} | Diaria {MACRO.get('tendencia_diaria','?')}"]
     if dentro: partes.append(f"📍 Entrada DENTRO del nivel {dentro[0]['lo']:.0f}–{dentro[0]['hi']:.0f} ({dentro[0]['toques_medidos']} toques)")
     if apoyo: partes.append("✅ " + _t(apoyo[0], 'Soporte' if lg else 'Resistencia'))
@@ -1313,7 +1318,15 @@ elif push_needed and MACRO and not macro_ctx:
 # ── v17.27: 🔑 NIVEL CLAVE (nivel macro 4 h que CAMBIÓ de papel + tendencia semanal + vela 15m que rechaza) ──
 # Medido jun→dic 2026 con 1 aviso/nivel cada 4 h: 221 casos, 53% a 1:1, 42% a 2R (+0.27R); SHORT 158: 57% a 1:1, 50% a 2R (+0.49R);
 # LONG 63: 43% a 1:1 (sin ventaja aún). Sin cambio de papel: −0.71R a 2R.
-nivel_clave = None
+nivel_clave = None; niveles_log = []
+def _repetido(patron, tipo, lo, horas=4):
+    try: _log = json.load(open('senales_log.json'))
+    except Exception: _log = []
+    for _x in _log[-80:]:
+        if _x.get('patron') == patron and _x.get('tipo') == tipo and abs(_x.get('nivel_lo', -1e9) - lo) < 1:
+            if (now_utc.replace(tzinfo=None) - datetime.strptime(_x['ts'], '%Y-%m-%d %H:%M:%S')).total_seconds() < horas*3600:
+                return True
+    return False
 try:
     if MACRO and MACRO.get('niveles') and len(_b) >= 12:
         _a = MACRO.get('atr_h4', 25); _tw = MACRO.get('tendencia_semanal'); _i = len(_b) - 1
@@ -1321,22 +1334,34 @@ try:
             _lo, _hi = _nv['lo'], _nv['hi']
             _sh = _C[_i-1] < _lo and _H[_i] >= _lo - 0.3*_a and _H[_i] <= _hi + 0.25*_a and _C[_i] < min(_lo, _O[_i])
             _lg = _C[_i-1] > _hi and _L[_i] <= _hi + 0.3*_a and _L[_i] >= _lo - 0.25*_a and _C[_i] > max(_hi, _O[_i])
-            if not (_sh or _lg): continue
-            if (_sh and _tw != 'BAJISTA') or (_lg and _tw != 'ALCISTA'): continue
-            if max(_H[_i-32:_i]) - min(_L[_i-32:_i]) < 1.0*_a: continue   # v17.28: rango 8 h muy estrecho (48% a 1:1)
-            if (_sh and not _nv.get('cambio_a_techo')) or (_lg and not _nv.get('cambio_a_piso')): continue
+            # v17.32: rechazo DESDE ADENTRO del techo (el precio entró, se quedó y rechaza). Solo SHORT.
+            # Backtest causal M15 6-abr→20-dic: 49 casos, 60% a 1:1, 41% a 2R (+0.22R), 39% a 3R (+0.55R); 1ª mitad +0.33R, 2ª +0.16R.
+            # LONG (en pisos): 49 casos, 22% a 2R (−0.33R) → no.
+            _vino = min(_C[_i-8:_i-1]) < _lo
+            _dentro_prev = _vino and _lo <= _C[_i-1] <= _hi + 0.25*_a and _H[_i] <= _hi + 0.25*_a and max(_C[_i-8:_i]) <= _hi + 0.25*_a
+            _rg = _H[_i] - _L[_i]
+            _dentro = _dentro_prev and _C[_i] < _O[_i] and _rg > 0 and (_O[_i] - _C[_i]) >= 0.5*_rg and _C[_i] < _lo
+            # entrada temprana (1.ª vela bajista dentro del nivel): 131 casos, 36% a 2R (+0.08R) → SOLO REGISTRO, sin push
+            _temprana = _dentro_prev and _C[_i] < _O[_i] and _C[_i] < _C[_i-1] and not _dentro
+            if _temprana and not _repetido('nivel_dentro_temprana', 'SHORT', _lo):
+                _e = _C[_i]; _sl = max(max(_H[_i-8:_i+1]), _hi) + 0.1*_a; _R = _sl - _e
+                if 2 <= _R <= 20:
+                    niveles_log.append(dict(ts=now_utc.strftime('%Y-%m-%d %H:%M:%S'), patron='nivel_dentro_temprana', tipo='SHORT',
+                                            entrada=round(_e, 2), sl=round(_sl, 2), tp=round(_e-2*_R, 2), tp1r=round(_e-_R, 2), tp3r=round(_e-3*_R, 2),
+                                            limit=False, validez_min=15, riesgo_usd=50, riesgo=round(_R, 2), push=False, nivel_lo=_lo,
+                                            vela=_b[_i]['datetime'], record=_record_nivel(_nv, True)))
+            if not (_sh or _lg or _dentro): continue
+            if _dentro:
+                _sh, _lg = True, False; _pat = 'nivel_dentro'
+            else:
+                _pat = 'nivel_clave'
+                if (_sh and _tw != 'BAJISTA') or (_lg and _tw != 'ALCISTA'): continue
+                if max(_H[_i-32:_i]) - min(_L[_i-32:_i]) < 1.0*_a: continue   # v17.28: rango 8 h muy estrecho (48% a 1:1)
+                if (_sh and not _nv.get('cambio_a_techo')) or (_lg and not _nv.get('cambio_a_piso')): continue
             # 1 aviso por nivel y dirección cada 4 h (senales_log.json lo guarda el watcher)
-            try:
-                _log = json.load(open('senales_log.json'))
-            except Exception:
-                _log = []
-            _rep = False
-            for _x in _log[-40:]:
-                if _x.get('patron') == 'nivel_clave' and _x.get('tipo') == ('SHORT' if _sh else 'LONG') and abs(_x.get('nivel_lo', -1e9) - _lo) < 1:
-                    if (now_utc.replace(tzinfo=None) - datetime.strptime(_x['ts'], '%Y-%m-%d %H:%M:%S')).total_seconds() < 4*3600:
-                        _rep = True
-            if _rep: continue
+            if _repetido(_pat, 'SHORT' if _sh else 'LONG', _lo): continue
             _e = _C[_i]; _sw = max(_H[_i-8:_i+1]) if _sh else min(_L[_i-8:_i+1])
+            if _dentro: _sw = max(_sw, _hi)                                   # SL sobre el techo completo
             _sl = _sw + 0.1*_a if _sh else _sw - 0.1*_a; _R = abs(_e - _sl)
             if _R < 2 or _R > 20: continue          # regla de Ale: SL normal hasta $20
             _k = (lambda m: round(_e - m*_R, 2)) if _sh else (lambda m: round(_e + m*_R, 2))
@@ -1344,25 +1369,28 @@ try:
             nivel_clave = dict(tipo='SHORT' if _sh else 'LONG', entrada=round(_e, 2), sl=round(_sl, 2), riesgo=round(_R, 2),
                                t1=_k(1), t2=_k(2), t3=_k(3), lotes=max(0.01, round(50/(_R*100), 2)),
                                lo=_lo, hi=_hi, historia=_nv.get('historia', ''), prob=_nv.get('prob_rechazo'),
-                               antes=round(max(0.0, _gap), 1), t=_b[_i]['datetime'])
+                               antes=round(max(0.0, _gap), 1), t=_b[_i]['datetime'], patron=_pat, record=_record_nivel(_nv, _sh))
             break
 except Exception as _e_nc:
     print('nivel_clave:', _e_nc)
 if nivel_clave and not red_hard:
     _n = nivel_clave; _shn = _n['tipo'] == 'SHORT'
     _linea_n = (f"{'Techo' if _shn else 'Piso'} {_n['lo']:.0f}–{_n['hi']:.0f}: {_n['historia']}\n"
-                f"Vela 15m cerró {'abajo' if _shn else 'arriba'} del nivel" + (f" (giró {_n['antes']:.1f}p antes del borde)" if _n['antes'] > 0 else "") + "\n"
-                f"Rechazo histórico ~{(_n['prob'] or 0)*100:.0f}% | Semanal {MACRO.get('tendencia_semanal')} | Diaria {MACRO.get('tendencia_diaria')}\n"
+                + (f"El precio entró al techo y la vela 15m rechazó desde adentro (cuerpo bajista >= 50%, cerró bajo {_n['lo']:.2f})\n" if _n['patron'] == 'nivel_dentro' else
+                   f"Vela 15m cerró {'abajo' if _shn else 'arriba'} del nivel" + (f" (giró {_n['antes']:.1f}p antes del borde)" if _n['antes'] > 0 else "") + "\n")
+                + f"Rechazo ~{(_n['prob'] or 0)*100:.0f}% (promedio de niveles) | {_n['record']}\n"
+                f"Semanal {MACRO.get('tendencia_semanal')} | Diaria {MACRO.get('tendencia_diaria')}\n"
                 f"Entrada {_n['entrada']:.2f} (a mercado) | SL {_n['sl']:.2f} (${_n['riesgo']:.1f})\n"
                 f"T1 {_n['t1']:.2f} (1:1) | T2 {_n['t2']:.2f} (2R) | T3 {_n['t3']:.2f} (3R)\n"
-                f"Lotes {_n['lotes']} (~$50, en prueba) | Backtest jun–dic: " + ("SHORT 158 casos, 57% a 1:1, 50% a 2R" if _shn else "⚠️ LONG sin ventaja medida aún: 63 casos, 43% a 1:1"))
+                f"Lotes {_n['lotes']} (~$50, en prueba) | Backtest: " + ("rechazo desde adentro, 49 casos, 60% a 1:1, 41% a 2R, 39% a 3R (abr–dic)" if _n['patron'] == 'nivel_dentro'
+                    else "SHORT 158 casos, 57% a 1:1, 50% a 2R (jun–dic)" if _shn else "⚠️ LONG sin ventaja medida aún: 63 casos, 43% a 1:1"))
     _mismo = push_needed and (('SHORT' in push_title) == _shn) and ('ENTRAR' in push_title or push_title.startswith('🧹'))
     if _mismo:
         push_message += "\n🔑 " + _linea_n
     elif not push_needed or push_title.startswith('👀') or push_title.startswith('🧲') or 'ZONA_ALCANZADA' in push_title:
         push_needed = True
         push_title = f"🔑 {'🔴' if _shn else '🟢'} NIVEL CLAVE {_n['tipo']} XAUUSD — en prueba"
-        push_message = f"{hora_col} COL | Nivel que cambió de papel\n" + _linea_n
+        push_message = f"{hora_col} COL | " + ("Rechazo desde adentro del techo" if _n['patron'] == 'nivel_dentro' else "Nivel que cambió de papel") + "\n" + _linea_n
 
 # ── v17.29–v17.31: FIGURAS CHARTISTAS (figuras_live.py) — solo 👤 HCH SHORT y 🔺 triángulo descendente SHORT mandan entrada; todas se guardan con confluencias ──
 # Backtest causal 4-abr→20-dic (M15, mismo código): HCH SHORT 29 casos 55% a 2R (+0.66R), ambas mitades positivas;
@@ -1493,7 +1521,7 @@ if push_needed:
             senal_log = dict(ts=_ts, patron=_k, tipo=bs['tipo'], entrada=round(bs['entrada'],2), sl=round(bs['sl_calc'],2),
                              tp=round(bs['t1'],2), limit=abs(bs['entrada']-price_now) > 0.5, validez_min=120, riesgo_usd=_p.get('riesgo_usd',100))
         elif _k == 'nivel_clave' and nivel_clave:
-            senal_log = dict(ts=_ts, patron=_k, tipo=nivel_clave['tipo'], entrada=nivel_clave['entrada'], sl=nivel_clave['sl'],
+            senal_log = dict(ts=_ts, patron=nivel_clave.get('patron', _k), tipo=nivel_clave['tipo'], entrada=nivel_clave['entrada'], sl=nivel_clave['sl'],
                              tp=nivel_clave['t1'], tp2r=nivel_clave['t2'], tp3r=nivel_clave['t3'], nivel_lo=nivel_clave['lo'], limit=False, validez_min=15, riesgo_usd=_p.get('riesgo_usd',50))
         # v17.31: las figuras se registran por 'figuras_log' (todas, con y sin push), no aquí
         elif _k == 'barrida_profunda' and barrida:
@@ -1508,6 +1536,7 @@ result = {
     'figura': figura,
     'figuras_ref': figuras_ref,
     'figuras_log': figuras_log,
+    'niveles_log': niveles_log,
     'aviso': aviso,
     'direccion': direccion,
     'push_needed': push_needed,
