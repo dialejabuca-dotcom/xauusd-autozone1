@@ -1,0 +1,11 @@
+aviso_col,nombre,tipo,push,entrada_aviso,sl,riesgo_precio,limit,llegada_utc,precio_llegada,movido_a_favor_al_llegar,llenado_utc,precio_entrada,estado,r_resultado,usd,r_flotante,usd_flotante,t1_utc,t2_utc,t3_utc,sl_utc,minutos_hasta_resultado,mfe_precio,mae_precio,tp_despues_del_sl,diagnostico
+2026-12-17 18:00,⚡ Zona+CHoCH,SHORT,True,3705.98,3713.98,8.0,True,2026-12-17 23:02:00,3697.42,8.56,,,sin_llenar,,,,,,,,,,,,,LIMIT no se llenó
+2026-12-17 23:45,🪤 Trampa,SHORT,True,3704.28,3722.43,18.15,True,2026-12-18 05:02:00,3671.89,32.39,,,sin_llenar,,,,,,,,,,,,,LIMIT no se llenó
+2026-12-18 04:45,⚡ Zona+CHoCH,SHORT,True,3658.59,3665.08,6.49,True,2026-12-18 10:02:00,3652.58,6.01,,,sin_llenar,,,,,,,,,,,,,LIMIT no se llenó
+2026-12-18 06:00,🪤 Trampa,SHORT,True,3674.34,3691.18,16.84,True,2026-12-18 11:02:00,3654.21,20.13,,,sin_llenar,,,,,,,,,,,,,LIMIT no se llenó
+2026-12-18 12:15,🪤 Trampa,SHORT,True,3654.51,3668.76,14.25,True,2026-12-18 17:17:00,3648.07,6.44,2026-12-18 17:43:00,3654.51,cierre_viernes,-0.1,-14.34,,,,,,,,8.35,8.73,,
+2026-12-18 13:00,⚡ Zona+CHoCH,SHORT,True,3656.27,3664.27,8.0,True,2026-12-18 18:02:00,3656.97,-0.7,2026-12-18 18:33:00,3656.27,cierre_viernes,0.04,3.26,,,2026-12-18 20:59:00,,,,,10.11,4.34,,tocó 1R y no llegó a 2R antes del cierre
+2026-12-18 13:15,🪤 Trampa,LONG,True,3634.78,3619.17,15.61,True,2026-12-18 18:17:00,3659.06,24.28,,,sin_llenar,,,,,,,,,,,,,LIMIT no se llenó
+2026-12-18 15:30,🪤 Trampa,LONG,True,3634.78,3619.17,15.61,True,2026-12-18 20:32:00,3654.92,20.14,,,sin_llenar,,,,,,,,,,,,,LIMIT no se llenó
+2026-12-20 19:15,🪤 Trampa,LONG,True,3657.13,3646.72,10.41,True,2026-12-21 00:32:00,3684.67,27.54,,,orden_viva,,,,,,,,,,,,,
+2026-12-20 20:30,🔑 Rechazo desde adentro,SHORT,True,3671.94,3690.25,18.31,False,2026-12-21 01:32:00,3673.08,-1.14,2026-12-21 01:32:00,3673.08,abierta,,,-0.05,-9.89,,,,,,4.02,5.83,,
