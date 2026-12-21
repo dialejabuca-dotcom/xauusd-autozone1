@@ -131,5 +131,12 @@
 "prio": 0,
 "ancla": 3614.42,
 "titulo": "🪤 CANCELA la limit SHORT 3642.87"
+},
+{
+"ts": "2026-12-21 23:00:21",
+"dir": "SHORT",
+"prio": 2,
+"ancla": 3618.38,
+"titulo": "🪤 🔴 SHORT XAUUSD — pon LIMIT 3628.01 (en prueba)"
 }
 ]

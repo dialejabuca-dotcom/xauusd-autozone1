@@ -348,5 +348,10 @@
 "ts": "2026-12-21T22:00:24Z",
 "title": "📊 DIARIO XAUUSD — hoy ✅ 2 TP / ❌ 0 SL / ⏳ 3 (+4.2R, $+570)",
 "message": "Corte 17:00 COL · velas de 1 min · $10 por $1 de precio\n19:15 🪤 Trampa LONG 3657.13 → sin_llenar ⚠️ LIMIT no se llenó\n20:30 🔑 Rechazo desde adentro SHORT 3671.94 → TP +2.06R\n02:15 🔺 TRIANGULO descendente SHORT SHORT 3650.77 → abierta +1.68R\n07:15 🔺 TRIANGULO descendente SHORT SHORT 3640.48 → TP +2.13R\n08:45 🪤 Trampa SHORT 3655.63 → sin_llenar ⚠️ LIMIT no se llenó\n11:00 🪤 Trampa SHORT 3645.32 → sin_llenar ⚠️ LIMIT no se llenó\n11:45 🔑 Rechazo desde adentro SHORT 3625.63 → abierta +0.73R\n13:15 🪤 Trampa SHORT 3642.87 → sin_llenar ⚠️ LIMIT no se llenó\n14:15 🔑 Nivel clave SHORT 3619.66 → abierta +0.13R\n7 días: ✅ 2 TP · ❌ 0 SL · +4.13R · $+559\n🔧 🪤 Trampa: LIMIT no se llenó ×8 | ⚡ Zona+CHoCH: LIMIT no se llenó ×2 | ⚡ Zona+CHoCH: tocó 1R y no llegó a 2R antes del cierre ×1"
+},
+{
+"ts": "2026-12-21T23:00:24Z",
+"title": "🪤 🔴 SHORT XAUUSD — pon LIMIT 3628.01 (en prueba)",
+"message": "Trampa abajo: falso rompimiento en 3612.19 (15:15 COL)\nSell LIMIT 3628.01 | SL 3636.68 | T1 3610.65 (2R)\nRiesgo 8.7 | Lotes 0.06 (~$52)\nTecho 3631.48 | Rango 8h 19p | Válida 2 h\n🏛 Macro: Semanal BAJISTA | Diaria MIXTA\n📘 Patrón: 🪤 Trampa (falso rompimiento → borde contrario) — en_prueba | en prueba; resultados reales en signal.json['trampa']['historial']\n🧭 Dirección: libre (sin desplazamiento 15m vigente en 4 h)\n🕯 15m: 17:00 ▼ cuerpo 73% cierre abajo | 17:15 ▲ cuerpo 0% cierre medio, mecha↓62% | 17:30 ▲ cuerpo 51% cierre arriba"
 }
 ]
