@@ -335,13 +335,24 @@ def main():
         L.append(f"- {nombre(p)}: {a['entradas']} entradas, {a['tp']} TP / {a['sl']} SL, {a['r']:+.2f}R, ${a['usd']:+,.0f}")
     open('diario_analisis.md', 'w').write('\n'.join(L) + '\n')
     # push del día
-    lineas = [f"Corte {COL:%H:%M} COL · velas de 1 min · $10 por $1 de precio"]
-    for f in [x for x in dia]:
-        est_ = f.get('estado'); rr = f.get('r_resultado', f.get('r_flotante'))
-        lineas.append(f"{f['aviso_col'][11:]} {f['nombre']} {f['tipo']} {f['entrada_aviso']} → {est_}" + (f" {rr:+.2f}R" if rr is not None else '')
-                      + (f" ⚠️ {f['diagnostico'][0]}" if f.get('diagnostico') else ''))
+    ICON = {'TP': '✅ TP 2R', 'SL': '❌ SL', 'SL_antes_de_llegar': '❌ SL (antes de llegar el push)', 'abierta': '⏳ abierta',
+            'sin_llenar': '⌛ no se llenó', 'orden_viva': '⌛ LIMIT viva', 'cerrada_24h': '🔒 cerrada 24 h', 'cierre_viernes': '🔒 cierre viernes',
+            'pendiente': '… pendiente', 'sin_datos': '? sin datos'}
+    DIAS = ['lun', 'mar', 'mié', 'jue', 'vie', 'sáb', 'dom']
+    lineas = [f"Corte {COL:%H:%M} COL · velas de 1 min · $10 por $1 de precio", '']
+    for n, f in enumerate(dia, 1):
+        lg = f['tipo'] == 'LONG'; R = f.get('riesgo_precio') or abs(f['entrada_aviso'] - f['sl']); sg = 1 if lg else -1
+        t_av = datetime.strptime(f['aviso_col'], '%Y-%m-%d %H:%M')
+        cuando = t_av.strftime('%H:%M') if t_av.date() == COL.date() else f"{DIAS[t_av.weekday()]} {t_av:%H:%M}"
+        nom = f['nombre'].replace(' SHORT', '').replace(' LONG', '').replace('TRIANGULO', 'Triángulo')
+        est_ = f.get('estado'); rr = f.get('r_resultado', f.get('r_flotante')); usd = f.get('usd', f.get('usd_flotante'))
+        res = ICON.get(est_, est_) + (f" {rr:+.2f}R (${usd:+,.0f})" if rr is not None and est_ not in ('sin_llenar', 'orden_viva') else '')
+        lineas.append(f"{n}. {f['tipo']} {cuando} COL {nom}{' LIMIT' if f.get('limit') else ''}")
+        lineas.append(f"   E {f['entrada_aviso']:.2f} | SL {f['sl']:.2f} | T1 {f['entrada_aviso'] + sg * R:.2f} | T2 {f['entrada_aviso'] + sg * 2 * R:.2f}")
+        lineas.append(f"   → {res}" + (f" · {f['diagnostico'][0]}" if f.get('diagnostico') and est_ != 'sin_llenar' else ''))
     if not dia:
         lineas.append('Sin entradas enviadas hoy.')
+    lineas.append('')
     lineas.append(f"7 días: ✅ {res_sem['tp']} TP · ❌ {res_sem['sl']} SL · {res_sem['r']:+.2f}R · ${res_sem['usd']:+,.0f}")
     if hallazgos:
         lineas.append('🔧 ' + ' | '.join(hallazgos[:3]))
