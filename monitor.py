@@ -1502,7 +1502,9 @@ if not push_needed: aviso = None
 senal_log = None
 direccion = (dict(desp_info, texto=f"{desp_info['tipo']} — desplazamiento 15m {_col_t(desp_info['t'])} COL ({desp_info['puntos']:+.1f}p), vigente mientras no cierre {'sobre' if desp_info['tipo']=='SHORT' else 'bajo'} {desp_info['apertura']:.2f}") if desp_info else None)
 if push_needed:
-    _k = _clave_patron(push_title); _p = PATRONES.get(_k, {}) if _k else {}
+    _k = _clave_patron(push_title)
+    if _k == 'nivel_clave' and nivel_clave and nivel_clave.get('patron') == 'nivel_dentro': _k = 'nivel_dentro'
+    _p = PATRONES.get(_k, {}) if _k else {}
     if _p.get('estado') == 'apagado':
         print('patrones.json: patrón apagado → sin push:', _k); push_needed = False
     else:
@@ -1520,7 +1522,7 @@ if push_needed:
             bs = best_signal
             senal_log = dict(ts=_ts, patron=_k, tipo=bs['tipo'], entrada=round(bs['entrada'],2), sl=round(bs['sl_calc'],2),
                              tp=round(bs['t1'],2), limit=abs(bs['entrada']-price_now) > 0.5, validez_min=120, riesgo_usd=_p.get('riesgo_usd',100))
-        elif _k == 'nivel_clave' and nivel_clave:
+        elif _k in ('nivel_clave', 'nivel_dentro') and nivel_clave:
             senal_log = dict(ts=_ts, patron=nivel_clave.get('patron', _k), tipo=nivel_clave['tipo'], entrada=nivel_clave['entrada'], sl=nivel_clave['sl'],
                              tp=nivel_clave['t1'], tp2r=nivel_clave['t2'], tp3r=nivel_clave['t3'], nivel_lo=nivel_clave['lo'], limit=False, validez_min=15, riesgo_usd=_p.get('riesgo_usd',50))
         # v17.31: las figuras se registran por 'figuras_log' (todas, con y sin push), no aquí
