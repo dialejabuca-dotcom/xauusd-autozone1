@@ -275,5 +275,31 @@
 "nivel_lo": 3605.2,
 "vela": "2026-12-22 06:00:00",
 "record": "este nivel como techo: 3 visitas, 1 rechazos, 0 para ambos lados, 2 rupturas"
+},
+{
+"ts": "2026-12-22 06:45:14",
+"patron": "fig_BANDERA_SHORT",
+"tipo": "SHORT",
+"entrada": 3596.11,
+"sl": 3611.85,
+"tp": 3564.65,
+"tp1r": 3580.38,
+"tp3r": 3548.92,
+"limit": false,
+"validez_min": 15,
+"riesgo_usd": 50,
+"riesgo": 15.73,
+"push": false,
+"conf": {
+"tend4": true,
+"tendD": false,
+"tendW": true,
+"nivel": true,
+"camino": true,
+"ob": true,
+"liq": false,
+"ses": false
+},
+"vela": "2026-12-22 06:30:00"
 }
 ]

@@ -388,5 +388,10 @@
 "ts": "2026-12-22T06:30:22Z",
 "title": "🪤 CANCELA la limit SHORT 3624.44",
 "message": "Pasaron 2 h y no se llenó. Quita la orden, no la persigas.\n🏛 Macro: Semanal BAJISTA | Diaria MIXTA\n📘 Patrón: 🪤 Trampa (falso rompimiento → borde contrario) — en_prueba | en prueba; resultados reales en signal.json['trampa']['historial']\n🧭 Dirección: SHORT — desplazamiento 15m 23:00 COL (-7.2p), vigente mientras no cierre sobre 3610.96\n🕯 15m: 00:30 ▼ cuerpo 58% cierre abajo | 00:45 ▲ cuerpo 86% cierre arriba | 01:00 ▼ cuerpo 41% cierre abajo, mecha↑58%"
+},
+{
+"ts": "2026-12-22T06:45:17Z",
+"title": "🪤 🔴 SHORT XAUUSD — pon LIMIT 3623.69 (en prueba)",
+"message": "Trampa abajo: falso rompimiento en 3594.81 (00:00 COL)\nSell LIMIT 3623.69 | SL 3639.54 | T1 3592.00 (2R)\nRiesgo 15.8 | Lotes 0.03 (~$48)\nTecho 3630.03 | Rango 8h 35p | Válida 2 h\n🏛 Macro: Semanal BAJISTA | Diaria MIXTA\n📘 Patrón: 🪤 Trampa (falso rompimiento → borde contrario) — en_prueba | en prueba; resultados reales en signal.json['trampa']['historial']\n🧭 Dirección: SHORT — desplazamiento 15m 23:00 COL (-7.2p), vigente mientras no cierre sobre 3610.96\n🕯 15m: 00:45 ▲ cuerpo 86% cierre arriba | 01:00 ▼ cuerpo 41% cierre abajo, mecha↑58% | 01:15 ▼ cuerpo 60% cierre abajo"
 }
 ]
