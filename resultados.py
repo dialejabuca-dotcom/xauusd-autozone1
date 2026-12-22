@@ -120,7 +120,8 @@ def main():
             continue
         if cerr < desde:
             continue
-        p = por.setdefault('trampa', dict(senales=0, llenadas=0, tp=0, sl=0, sin_llenar=0, abiertas=0, r=0.0))
+        _k_tr = 'trampa' if h.get('creada', '') < '2026-12-22 17:10:00' else 'trampa_registro'   # v17.34: sin push desde 22-dic
+        p = por.setdefault(_k_tr, dict(senales=0, llenadas=0, tp=0, sl=0, sin_llenar=0, abiertas=0, r=0.0))
         p['senales'] += 1; rr = h.get('resultado')
         if rr == 'sin_llenar': p['sin_llenar'] += 1
         else:
@@ -160,6 +161,8 @@ def main():
     # push
     nombres = {k: v.get('nombre', k) for k, v in pats.get('patrones', {}).items()}
     for k in list(por) + list(acum):
+        if k == 'trampa_registro':
+            nombres[k] = '🪤 Trampa (sin push)'
         if k == 'nivel_dentro_temprana':
             nombres[k] = '🔑 entrada temprana dentro del techo (sin push)'
         if k == 'nivel_dentro':

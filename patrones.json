@@ -1,5 +1,5 @@
 {
-  "version": "2026-12-20 v17.32",
+  "version": "2026-12-22 v17.34",
   "como_se_usa": "El monitor lee este archivo en cada corrida. estado: activo = manda señal normal | en_prueba = manda señal con riesgo reducido | referencia = aviso sin entrada | apagado = NO manda push (solo se mide). resultados.py actualiza 'real' cada domingo con trades reales y apaga solo un patrón con >=15 trades cerrados y menos de -0.20R por trade.",
   "regla_global_direccion": {
     "nombre": "Dirección primero (v17.25)",
@@ -70,7 +70,7 @@
     },
     "trampa": {
       "nombre": "🪤 Trampa (falso rompimiento → borde contrario)",
-      "estado": "en_prueba",
+      "estado": "registro",
       "riesgo_usd": 50,
       "LONG": "Rango 8 h con >=3 toques en el piso + falso rompimiento ARRIBA en las últimas 8 h → LIMIT en piso + 18% del rango.",
       "SHORT": "Rango 8 h con >=3 toques en el techo + falso rompimiento ABAJO en las últimas 8 h → LIMIT en techo − 18% del rango.",
@@ -90,7 +90,10 @@
         "pct_tp": 0,
         "r_por_trade": 0,
         "actualizado": "2026-12-20"
-      }
+      },
+      "apagado_push": "2026-12-22 (Ale): solo registro en GitHub, sin push",
+      "motivo": "714 órdenes abr–dic (M15, mismo trampa.py): 34% llenadas, 34% TP 2R de las llenadas, +0.007R por señal (1ª +0.009, 2ª +0.005; LONG −0.022, SHORT +0.032). Filtros: a favor semanal −0.029, en contra +0.036, a favor 4h +0.003, en contra +0.011 — ninguno estable. SL +$1 +0.039, mixta −0.010.",
+      "reactivar_si": "con trades reales (diario, \"🪤 Trampa (sin push)\") >= 15 cerradas y >= +0.3R por trade"
     },
     "zona_alcanzada": {
       "nombre": "👀 Zona alcanzada (monitoreo)",

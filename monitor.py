@@ -1234,6 +1234,13 @@ try:
     _b15 = [x for x in _b15 if datetime.strptime(x['t'], _tr.FMT).replace(tzinfo=timezone.utc) + timedelta(minutes=15) <= now_utc]
     _nuevas, _canc = _tr.procesar(_te, _b15)
     _msg = _tr.mensajes(_te, _nuevas, _canc, senal=best_signal, precio=price_now, ahora=now_utc, bloqueado=red_hard)
+    # v17.34 (Ale 22-dic): 🪤 SIN PUSH, solo registro. 714 órdenes abr–dic: 34% llenadas, 34% TP 2R, +0.007R por señal; ningún filtro (semanal, 4h) le da ventaja.
+    # El módulo sigue corriendo y guardando signal.json['trampa']['historial']; el diario lo mide como "🪤 Trampa (sin push)".
+    try: _tr_estado = json.load(open('patrones.json'))['patrones']['trampa'].get('estado')
+    except Exception: _tr_estado = 'registro'
+    if _tr_estado in ('registro', 'apagado'):
+        if _msg: print('🪤 solo registro (sin push):', _msg[0])
+        _msg = None
     trampa_estado = _te
     def _dir_t(tt):
         return 'SHORT' if ('SHORT' in tt or '🔴' in tt) else 'LONG' if ('LONG' in tt or '🟢' in tt) else None
@@ -1527,7 +1534,7 @@ try:
                                   hasta=_t0 + timedelta(minutes=int(_x.get('validez_min', 120)))))
     try: _tre = json.load(open('signal.json')).get('trampa') or {}
     except Exception: _tre = {}
-    for _o in list((_tre.get('lados') or {}).values()) + list(_tre.get('historial', []))[-6:]:
+    for _o in ([] if (PATRONES.get('trampa') or {}).get('estado', 'registro') in ('registro', 'apagado') else list((_tre.get('lados') or {}).values()) + list(_tre.get('historial', []))[-6:]):
         try: _c0 = datetime.strptime(_o['creada'], '%Y-%m-%d %H:%M:%S')
         except Exception: continue
         _abiertas.append(dict(id=f"trampa|{_o['creada']}|{_o['lado']}", nombre='🪤', tipo='LONG' if _o['lado'] == 1 else 'SHORT',

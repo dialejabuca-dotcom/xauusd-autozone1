@@ -30,6 +30,7 @@ TD_KEY = os.environ.get('TD_KEY', '')
 USD_POR_DOLAR = 10.0            # Ale: $100 por cada $10 de precio
 OBJ_PRINCIPAL = 2               # su mínimo 1:2
 MAX_DIAS_ABIERTA = 3
+TRAMPA_SIN_PUSH_DESDE = '2026-12-22 17:10:00'   # UTC
 
 
 def cargar(f, d):
@@ -114,7 +115,7 @@ def entradas():
         aviso = cre + timedelta(minutes=15)          # la vela 'creada' cierra 15 min después; el monitor la ve en esa corrida
         out.append(dict(id=f"trampa|{h['creada']}|{tipo}", patron='trampa', tipo=tipo, aviso_utc=aviso, entrada=float(h['entrada']),
                         sl=float(h['sl']), objetivo_aviso=h.get('t1'), limit=True, validez_min=120, vence_utc=cre + timedelta(hours=2),
-                        push=True, extra={}))
+                        push=h['creada'] < TRAMPA_SIN_PUSH_DESDE, extra={}))     # v17.34: desde el 22-dic 12:10 COL la 🪤 es solo registro
     return out
 
 
