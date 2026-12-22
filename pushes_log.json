@@ -423,5 +423,10 @@
 "ts": "2026-12-22T13:00:23Z",
 "title": "🪤 🔴 SHORT XAUUSD — pon LIMIT 3604.48 (en prueba)",
 "message": "Trampa abajo: falso rompimiento en 3587.44 (04:30 COL)\nSell LIMIT 3604.48 | SL 3621.15 | T1 3571.15 (2R)\nRiesgo 16.7 | Lotes 0.03 (~$50)\nTecho 3611.15 | Rango 8h 37p | Válida 2 h\n🏛 Macro: Semanal BAJISTA | Diaria MIXTA\n📘 Patrón: 🪤 Trampa (falso rompimiento → borde contrario) — en_prueba | en prueba; resultados reales en signal.json['trampa']['historial']\n🧭 Dirección: libre (sin desplazamiento 15m vigente en 4 h)\n🕯 15m: 07:00 ▲ cuerpo 5% cierre medio, mecha↑53%, mecha↓42% | 07:15 ▼ cuerpo 44% cierre abajo, mecha↑49% | 07:30 ▼ cuerpo 94% cierre abajo"
+},
+{
+"ts": "2026-12-22T13:30:20Z",
+"title": "🧹 🟢 BARRIDA PROFUNDA LONG XAUUSD — en prueba",
+"message": "⚠️ CAMBIO DE DIRECCIÓN: hace 29 min el sistema avisó SHORT en esta zona; ahora ve LONG.\n08:30 COL | Ruptura falsa del rango (spring)\n🧹 Barrió piso 3574.11 por 6.5p (18% del rango) y cerró adentro | mecha 86% | 1 toques previos\nEntrada LIMIT 3571.53 (50% mecha, válida 1 h) | SL 3566.64\nT1 3581.33 (2R) | T2 3586.22 (3R) | T3 3596.01 (5R)\nRiesgo 4.9 | Lotes 0.1 (~$50, en prueba)\nRango 8h 3574–3611 | Backtest 7 meses: 19 casos, 47% a 3R, +0.89R/trade\n🏛 Macro: Semanal BAJISTA | Diaria MIXTA\n📘 Patrón: 🧹 Barrida profunda del rango 8 h (falso rompimiento) — en_prueba | backtest 7 meses: 19 casos, 47% a 3R, +0.89R/trade\n🧭 Dirección: SHORT — desplazamiento 15m 07:45 COL (-8.9p), vigente mientras no cierre sobre 3583.82\n🕯 15m: 07:30 ▼ cuerpo 94% cierre abajo | 07:45 ▼ cuerpo 75% cierre abajo | 08:00 ▲ cuerpo 5% cierre arriba, mecha↓86%"
 }
 ]

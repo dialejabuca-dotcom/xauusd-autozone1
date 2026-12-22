@@ -367,5 +367,18 @@
 "ses": true
 },
 "vela": "2026-12-22 09:45:00"
+},
+{
+"ts": "2026-12-22 13:30:18",
+"patron": "barrida_profunda",
+"tipo": "LONG",
+"entrada": 3571.53,
+"sl": 3566.64,
+"tp": 3581.33,
+"tp3r": 3586.22,
+"tp5r": 3596.01,
+"limit": true,
+"validez_min": 60,
+"riesgo_usd": 50
 }
 ]
