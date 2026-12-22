@@ -1,11 +1,12 @@
 {
- "actualizado": "2026-12-22 22:00:20",
+ "actualizado": "2026-12-22 22:41:51",
  "explicacion": "enviadas = avisos con push; llenadas = se ejecutó la entrada; TP = llegó a 2R; SL; r_por_trade sobre cerradas. \"(sin push)\" = se registra pero no te llega.",
  "desde": "2026-12-15 21:45",
  "patrones": {
-  "barrida_profunda": {
-   "nombre": "🧹 Barrida",
+  "barrida_profunda (antes de v17.33)": {
+   "nombre": "🧹 Barrida (antes de v17.33)",
    "push": true,
+   "etapa_actual": false,
    "enviadas": 1,
    "llenadas": 0,
    "pct_llenadas": 0,
@@ -25,6 +26,7 @@
   "doble_suelo_techo": {
    "nombre": "👀🧪 Doble suelo/techo (apagado 17-dic)",
    "push": true,
+   "etapa_actual": false,
    "enviadas": 3,
    "llenadas": 3,
    "pct_llenadas": 100,
@@ -44,6 +46,7 @@
   "fig_BANDERA_SHORT (sin push)": {
    "nombre": "🚩 BANDERA SHORT",
    "push": false,
+   "etapa_actual": true,
    "enviadas": 1,
    "llenadas": 1,
    "pct_llenadas": 100,
@@ -63,6 +66,7 @@
   "fig_TRIANGULO_descendente_LONG (sin push)": {
    "nombre": "🔺 TRIANGULO descendente LONG",
    "push": false,
+   "etapa_actual": true,
    "enviadas": 5,
    "llenadas": 5,
    "pct_llenadas": 100,
@@ -82,6 +86,7 @@
   "fig_TRIANGULO_descendente_SHORT": {
    "nombre": "🔺 TRIANGULO descendente SHORT",
    "push": true,
+   "etapa_actual": true,
    "enviadas": 3,
    "llenadas": 3,
    "pct_llenadas": 100,
@@ -101,6 +106,7 @@
   "nivel_clave": {
    "nombre": "🔑 Nivel clave",
    "push": true,
+   "etapa_actual": true,
    "enviadas": 4,
    "llenadas": 4,
    "pct_llenadas": 100,
@@ -120,6 +126,7 @@
   "nivel_dentro": {
    "nombre": "🔑 Rechazo desde adentro",
    "push": true,
+   "etapa_actual": true,
    "enviadas": 3,
    "llenadas": 3,
    "pct_llenadas": 100,
@@ -137,8 +144,9 @@
    "estado": "pocos casos cerrados (3), seguir midiendo"
   },
   "nivel_dentro_temprana (sin push)": {
-   "nombre": "🔑 temprana (sin push)",
+   "nombre": "🔑 Entrada temprana",
    "push": false,
+   "etapa_actual": true,
    "enviadas": 2,
    "llenadas": 2,
    "pct_llenadas": 100,
@@ -158,6 +166,7 @@
   "trampa": {
    "nombre": "🪤 Trampa",
    "push": true,
+   "etapa_actual": false,
    "enviadas": 14,
    "llenadas": 3,
    "pct_llenadas": 21,
@@ -174,24 +183,45 @@
    "ultima": "2026-12-22 08:00",
    "estado": "casi nunca se llena (3 de 14) · pocos casos cerrados (2), seguir midiendo"
   },
-  "zona_choch": {
-   "nombre": "⚡ Zona+CHoCH",
+  "zona_choch (antes de v17.25/26)": {
+   "nombre": "⚡ Zona+CHoCH (antes de v17.25/26)",
    "push": true,
-   "enviadas": 12,
-   "llenadas": 7,
-   "pct_llenadas": 58,
-   "sin_llenar": 5,
-   "abiertas": 1,
-   "cerradas": 6,
+   "etapa_actual": false,
+   "enviadas": 8,
+   "llenadas": 5,
+   "pct_llenadas": 62,
+   "sin_llenar": 3,
+   "abiertas": 0,
+   "cerradas": 5,
    "tp": 1,
    "sl": 4,
-   "pct_tp": 17,
-   "r_total": -1.96,
-   "r_por_trade": -0.33,
-   "usd": -492.14,
+   "pct_tp": 20,
+   "r_total": -2.0,
+   "r_por_trade": -0.4,
+   "usd": -495.4,
    "primera": "2026-12-15 21:45",
+   "ultima": "2026-12-17 18:00",
+   "estado": "pocos casos cerrados (5), seguir midiendo"
+  },
+  "zona_choch (antes de v17.33)": {
+   "nombre": "⚡ Zona+CHoCH (antes de v17.33)",
+   "push": true,
+   "etapa_actual": false,
+   "enviadas": 4,
+   "llenadas": 2,
+   "pct_llenadas": 50,
+   "sin_llenar": 2,
+   "abiertas": 1,
+   "cerradas": 1,
+   "tp": 0,
+   "sl": 0,
+   "pct_tp": 0,
+   "r_total": 0.04,
+   "r_por_trade": 0.04,
+   "usd": 3.26,
+   "primera": "2026-12-18 04:45",
    "ultima": "2026-12-22 11:30",
-   "estado": "pocos casos cerrados (6), seguir midiendo"
+   "estado": "pocos casos cerrados (1), seguir midiendo"
   }
  },
  "por_semana": {
@@ -704,7 +734,7 @@
   {
    "fecha": "2026-12-22",
    "tabla": {
-    "barrida_profunda": {
+    "barrida_profunda (antes de v17.33)": {
      "enviadas": 1,
      "llenadas": 0,
      "tp": 0,
@@ -767,12 +797,19 @@
      "sl": 0,
      "r_total": 1.9
     },
-    "zona_choch": {
-     "enviadas": 12,
-     "llenadas": 7,
+    "zona_choch (antes de v17.25/26)": {
+     "enviadas": 8,
+     "llenadas": 5,
      "tp": 1,
      "sl": 4,
-     "r_total": -1.96
+     "r_total": -2.0
+    },
+    "zona_choch (antes de v17.33)": {
+     "enviadas": 4,
+     "llenadas": 2,
+     "tp": 0,
+     "sl": 0,
+     "r_total": 0.04
     }
    }
   }

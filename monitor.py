@@ -581,7 +581,9 @@ except:
     ni_cats = {}
 
 HARD_BLOCK=['NFP','CPI','FOMC']
-WARNING_CATS=['PPI','GDP','ISM_MANUFACTURERO','ISM_SERVICIOS','JOLTS','ADP','RETAIL_SALES']
+# v17.35 (22-dic): + PCE / ingreso personal, confianza del consumidor y solicitudes de desempleo (solo ⚠️, no bloquean).
+# Porqué: el 22-dic el 🔺 SHORT 3589.03 tocó SL 09:44 COL en la subida previa a la confianza del consumidor (10:00 COL), que no estaba en el calendario.
+WARNING_CATS=['PPI','GDP','ISM_MANUFACTURERO','ISM_SERVICIOS','JOLTS','ADP','RETAIL_SALES','PCE','INGRESO_PERSONAL','CONFIANZA_CONSUMIDOR','DESEMPLEO']
 red_hard = False; warnings = []; aviso_temprano = []; news_ctx = []
 red_hard_ev = None  # evento que causa el HARD_BLOCK
 for ev in eventos:

@@ -245,8 +245,24 @@ def diagnostico(e, r):
     return d
 
 
+# v17.35 (22-dic): ETAPAS — un patrón se mide por versión. Una entrada anterior a un cambio importante se marca "(antes de …)"
+# y queda separada en el marcador; las propuestas de pausar se basan solo en la etapa actual.
+ETAPAS = {
+    'zona_choch': [('2026-12-17 23:30:00', 'v17.25/26: CHoCH real, dirección por desplazamiento, macro'),
+                   ('2026-12-22 16:40:00', 'v17.33: zonas a <= $15')],
+    'barrida_profunda': [('2026-12-22 16:40:00', 'v17.33: entrada mixta')],
+}
+INACTIVOS = {'doble_suelo_techo', 'trampa'}     # ya no mandan push (apagado 17-dic / solo registro desde 22-dic)
+def etapa(patron, aviso_utc):
+    cortes = ETAPAS.get(patron, [])
+    if not cortes or aviso_utc >= cortes[-1][0]:
+        return ''
+    sig = next(c for c in cortes if aviso_utc < c[0])
+    return f" (antes de {sig[1].split(':')[0]})"
+
+
 NOMBRES = {'zona_choch': '⚡ Zona+CHoCH', 'nivel_clave': '🔑 Nivel clave', 'nivel_dentro': '🔑 Rechazo desde adentro',
-           'barrida_profunda': '🧹 Barrida', 'trampa': '🪤 Trampa', 'doble_suelo_techo': '👀🧪 Doble suelo/techo (apagado 17-dic)', 'nivel_dentro_temprana': '🔑 temprana (sin push)'}
+           'barrida_profunda': '🧹 Barrida', 'trampa': '🪤 Trampa', 'doble_suelo_techo': '👀🧪 Doble suelo/techo (apagado 17-dic)', 'nivel_dentro_temprana': '🔑 Entrada temprana'}
 def nombre(p):
     if p.startswith('fig_'):
         return ('👤 ' if '_HCH_' in p else '🚩 ' if '_BANDERA_' in p else '🔺 ') + p[4:].replace('_', ' ')
@@ -297,6 +313,9 @@ def main():
                  entrada_aviso=e['entrada'], sl=e['sl'], limit=e['limit'], objetivo_aviso=e['objetivo_aviso'], **r, **e['extra'])
         f['diagnostico'] = diagnostico(e, r)
         filas.append(f)
+    for f in filas:
+        f['etapa'] = etapa(f['patron'], f['aviso_utc'])
+        f['nombre'] = nombre(f['patron'])
     filas.sort(key=lambda f: f['aviso_utc'])
     # "hoy" = desde el corte anterior (17:00 COL del día hábil anterior; el lunes incluye la apertura del domingo)
     hoy_ini = (COL.replace(hour=17, minute=0, second=0, microsecond=0) - timedelta(days=3 if COL.weekday() == 0 else 1)) + timedelta(hours=5)
@@ -306,12 +325,13 @@ def main():
     res_dia = resumen(dia); res_sem = resumen(sem)
     por = {}
     for f in con_push:
-        por.setdefault(f['patron'], []).append(f)
+        por.setdefault(f['patron'] + f.get('etapa', ''), []).append(f)
     acum = {p: resumen(v) for p, v in por.items()}
     # hallazgos (loop de ingeniería): conteo de diagnósticos en 7 días
     from collections import Counter
     cnt = Counter()
     for f in sem:
+        if f.get('etapa'): continue
         for d in f.get('diagnostico', []):
             k = d.split(':')[0].split(' (')[0]
             cnt[(f['patron'], k)] += 1
@@ -340,11 +360,12 @@ def main():
         return m
     grupos = {}
     for f in filas:
-        grupos.setdefault((f['patron'], f['push']), []).append(f)
+        grupos.setdefault((f['patron'] + f.get('etapa', ''), f['push']), []).append(f)
     marc = cargar('marcador_patrones.json', {})
     tabla = {}
     for (pat, push), lst in sorted(grupos.items()):
-        tabla[pat + ('' if push else ' (sin push)')] = dict(nombre=nombre(pat), push=push, **_marca(lst))
+        _base = pat.split(' (antes de')[0]; _et = pat[len(_base):]
+        tabla[pat + ('' if push else ' (sin push)')] = dict(nombre=nombre(_base) + _et, push=push, etapa_actual=(not _et) and _base not in INACTIVOS, **_marca(lst))
     def _clave_p(f): return f['patron'] + ('' if f['push'] else ' (sin push)')
     por_dia, por_sem = {}, {}
     for f in filas:
@@ -387,7 +408,7 @@ def main():
                  + ('' if not f.get('diagnostico') else ' — ' + '; '.join(f['diagnostico'])))
     L += ['', '## Hallazgos 7 días (para mejorar el sistema)', ''] + [f"- {h}" for h in hallazgos] + ['', '## Acumulado por patrón (con push)', '']
     for p, a in sorted(acum.items()):
-        L.append(f"- {nombre(p)}: {a['entradas']} entradas, {a['tp']} TP / {a['sl']} SL, {a['r']:+.2f}R, ${a['usd']:+,.0f}")
+        L.append(f"- {nombre(p.split(' (antes de')[0]) + p[len(p.split(' (antes de')[0]):]}: {a['entradas']} entradas, {a['tp']} TP / {a['sl']} SL, {a['r']:+.2f}R, ${a['usd']:+,.0f}")
     L += ['', '## Por semana (todas las entradas con push)', '', '| Semana (dom→vie) | Enviadas | Llenadas | Sin llenar | TP | SL | Abiertas | R | $ |', '|---|---|---|---|---|---|---|---|---|']
     for k, v in vista_sem.items():
         t_ = v['TOTAL (con push)']
@@ -422,8 +443,8 @@ def main():
         lineas.append('Sin entradas enviadas hoy.')
     lineas.append('')
     lineas.append(f"7 días: ✅ {res_sem['tp']} TP · ❌ {res_sem['sl']} SL · {res_sem['r']:+.2f}R · ${res_sem['usd']:+,.0f}")
-    _al = [f"{m['nombre']}: {m['estado'].split(' · ')[0]}" for m in tabla.values() if m['push'] and m['estado'] and not m['estado'].startswith('pocos casos')]
-    lineas.append('📋 Marcador: ' + ' | '.join(f"{m['nombre']} {m['enviadas']} env/{m['llenadas']} llen/{m['tp']} TP/{m['sl']} SL" for m in tabla.values() if m['push']))
+    _al = [f"{m['nombre']}: {m['estado'].split(' · ')[0]}" for m in tabla.values() if m['push'] and m.get('etapa_actual') and m['estado'] and not m['estado'].startswith('pocos casos')]
+    lineas.append('📋 Marcador (versión actual): ' + ' | '.join(f"{m['nombre']} {m['enviadas']} env/{m['llenadas']} llen/{m['tp']} TP/{m['sl']} SL" for m in tabla.values() if m['push'] and m.get('etapa_actual')))
     if _al:
         lineas.append('⚠️ ' + ' | '.join(_al))
     titulo = f"📊 DIARIO XAUUSD — hoy ✅ {res_dia['tp']} TP / ❌ {res_dia['sl']} SL / ⏳ {res_dia['abiertas']} ({res_dia['r']:+.1f}R, ${res_dia['usd']:+,.0f})"

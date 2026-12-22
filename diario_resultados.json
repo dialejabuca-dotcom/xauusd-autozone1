@@ -1,5 +1,5 @@
 {
- "actualizado": "2026-12-22 22:00:20",
+ "actualizado": "2026-12-22 22:41:51",
  "reglas": {
   "usd_por_dolar": 10.0,
   "objetivo_principal": "2R",
@@ -31,16 +31,16 @@
   "pct_tp": 45
  },
  "acumulado_por_patron": {
-  "zona_choch": {
-   "entradas": 12,
-   "llenadas": 7,
+  "zona_choch (antes de v17.25/26)": {
+   "entradas": 8,
+   "llenadas": 5,
    "tp": 1,
    "sl": 4,
-   "abiertas": 1,
-   "sin_llenar": 5,
-   "r": -1.96,
-   "usd": -492.14,
-   "pct_tp": 17
+   "abiertas": 0,
+   "sin_llenar": 3,
+   "r": -2.0,
+   "usd": -495.4,
+   "pct_tp": 20
   },
   "doble_suelo_techo": {
    "entradas": 3,
@@ -63,6 +63,17 @@
    "r": 1.9,
    "usd": 159.06,
    "pct_tp": 50
+  },
+  "zona_choch (antes de v17.33)": {
+   "entradas": 4,
+   "llenadas": 2,
+   "tp": 0,
+   "sl": 0,
+   "abiertas": 1,
+   "sin_llenar": 2,
+   "r": 0.04,
+   "usd": 3.26,
+   "pct_tp": 0
   },
   "nivel_dentro": {
    "entradas": 3,
@@ -97,7 +108,7 @@
    "usd": 442.57,
    "pct_tp": 67
   },
-  "barrida_profunda": {
+  "barrida_profunda (antes de v17.33)": {
    "entradas": 1,
    "llenadas": 0,
    "tp": 0,
@@ -111,13 +122,11 @@
  },
  "hallazgos_7d": [
   "🪤 Trampa: LIMIT no se llenó ×11",
-  "⚡ Zona+CHoCH: LIMIT no se llenó ×5",
   "👀🧪 Doble suelo/techo (apagado 17-dic): SL y DESPUÉS fue a 2R ×2",
-  "⚡ Zona+CHoCH: tocó 1R antes del SL ×1",
-  "⚡ Zona+CHoCH: TP pero casi SL ×1",
-  "⚡ Zona+CHoCH: tocó 1R y no llegó a 2R antes del cierre ×1",
   "🔑 Nivel clave: SL y DESPUÉS fue a 2R ×1",
-  "🪤 Trampa: ⚠️ otro aviso lo reemplazó antes de que el lector lo leyera ×1"
+  "🪤 Trampa: ⚠️ otro aviso lo reemplazó antes de que el lector lo leyera ×1",
+  "🔑 Nivel clave: TP pero casi SL ×1",
+  "🔺 TRIANGULO descendente SHORT: tocó 1R antes del SL ×1"
  ],
  "entradas": [
   {
@@ -151,7 +160,8 @@
    "usd": -175.5,
    "minutos_hasta_resultado": 335,
    "toco_1R_antes_del_SL": false,
-   "diagnostico": []
+   "diagnostico": [],
+   "etapa": " (antes de v17.25/26)"
   },
   {
    "id": "hist|zona_choch|2026-12-16 03:15:11",
@@ -184,7 +194,8 @@
    "usd": -228.9,
    "minutos_hasta_resultado": 285,
    "toco_1R_antes_del_SL": false,
-   "diagnostico": []
+   "diagnostico": [],
+   "etapa": " (antes de v17.25/26)"
   },
   {
    "id": "hist|zona_choch|2026-12-16 04:00:16",
@@ -207,7 +218,8 @@
    "estado": "sin_llenar",
    "diagnostico": [
     "LIMIT no se llenó"
-   ]
+   ],
+   "etapa": " (antes de v17.25/26)"
   },
   {
    "id": "hist|zona_choch|2026-12-16 23:15:11",
@@ -242,7 +254,8 @@
    "toco_1R_antes_del_SL": true,
    "diagnostico": [
     "tocó 1R antes del SL: con breakeven en 1R no se perdía"
-   ]
+   ],
+   "etapa": " (antes de v17.25/26)"
   },
   {
    "id": "hist|zona_choch|2026-12-17 00:15:14",
@@ -276,7 +289,8 @@
    "minutos_hasta_resultado": 95,
    "diagnostico": [
     "TP pero casi SL: fue $7.4 en contra (entrada temprana)"
-   ]
+   ],
+   "etapa": " (antes de v17.25/26)"
   },
   {
    "id": "hist|zona_choch|2026-12-17 01:15:12",
@@ -299,12 +313,13 @@
    "estado": "sin_llenar",
    "diagnostico": [
     "LIMIT no se llenó"
-   ]
+   ],
+   "etapa": " (antes de v17.25/26)"
   },
   {
    "id": "hist|doble_suelo_techo|2026-12-17 07:45:16",
    "patron": "doble_suelo_techo",
-   "nombre": "doble_suelo_techo",
+   "nombre": "👀🧪 Doble suelo/techo (apagado 17-dic)",
    "tipo": "LONG",
    "push": true,
    "aviso_utc": "2026-12-17 07:45:16",
@@ -335,12 +350,13 @@
    "tp_despues_del_sl": "2026-12-17 18:26:00",
    "diagnostico": [
     "SL y DESPUÉS fue a 2R (18:26 UTC): SL muy ajustado o entrada temprana"
-   ]
+   ],
+   "etapa": ""
   },
   {
    "id": "hist|doble_suelo_techo|2026-12-17 13:15:26",
    "patron": "doble_suelo_techo",
-   "nombre": "doble_suelo_techo",
+   "nombre": "👀🧪 Doble suelo/techo (apagado 17-dic)",
    "tipo": "LONG",
    "push": true,
    "aviso_utc": "2026-12-17 13:15:26",
@@ -368,12 +384,13 @@
    "usd": -185.85,
    "minutos_hasta_resultado": 49,
    "toco_1R_antes_del_SL": false,
-   "diagnostico": []
+   "diagnostico": [],
+   "etapa": ""
   },
   {
    "id": "hist|doble_suelo_techo|2026-12-17 13:30:17",
    "patron": "doble_suelo_techo",
-   "nombre": "doble_suelo_techo",
+   "nombre": "👀🧪 Doble suelo/techo (apagado 17-dic)",
    "tipo": "LONG",
    "push": true,
    "aviso_utc": "2026-12-17 13:30:17",
@@ -404,7 +421,8 @@
    "tp_despues_del_sl": "2026-12-17 18:15:00",
    "diagnostico": [
     "SL y DESPUÉS fue a 2R (18:15 UTC): SL muy ajustado o entrada temprana"
-   ]
+   ],
+   "etapa": ""
   },
   {
    "id": "hist|zona_choch|2026-12-17 19:30:15",
@@ -437,7 +455,8 @@
    "usd": -115.5,
    "minutos_hasta_resultado": 50,
    "toco_1R_antes_del_SL": false,
-   "diagnostico": []
+   "diagnostico": [],
+   "etapa": " (antes de v17.25/26)"
   },
   {
    "id": "zona_choch|2026-12-17 23:00:18",
@@ -459,7 +478,8 @@
    "estado": "sin_llenar",
    "diagnostico": [
     "LIMIT no se llenó"
-   ]
+   ],
+   "etapa": " (antes de v17.25/26)"
   },
   {
    "id": "trampa|2026-12-18 04:30:00|SHORT",
@@ -481,7 +501,8 @@
    "estado": "sin_llenar",
    "diagnostico": [
     "LIMIT no se llenó"
-   ]
+   ],
+   "etapa": ""
   },
   {
    "id": "zona_choch|2026-12-18 09:45:13",
@@ -503,7 +524,8 @@
    "estado": "sin_llenar",
    "diagnostico": [
     "LIMIT no se llenó"
-   ]
+   ],
+   "etapa": " (antes de v17.33)"
   },
   {
    "id": "trampa|2026-12-18 10:45:00|SHORT",
@@ -525,7 +547,8 @@
    "estado": "sin_llenar",
    "diagnostico": [
     "LIMIT no se llenó"
-   ]
+   ],
+   "etapa": ""
   },
   {
    "id": "trampa|2026-12-18 17:00:00|SHORT",
@@ -557,7 +580,8 @@
    "precio_cierre": 3655.94,
    "r_resultado": -0.1,
    "usd": -14.34,
-   "diagnostico": []
+   "diagnostico": [],
+   "etapa": ""
   },
   {
    "id": "zona_choch|2026-12-18 18:00:39",
@@ -591,7 +615,8 @@
    "usd": 3.26,
    "diagnostico": [
     "tocó 1R y no llegó a 2R antes del cierre"
-   ]
+   ],
+   "etapa": " (antes de v17.33)"
   },
   {
    "id": "trampa|2026-12-18 18:00:00|LONG",
@@ -613,7 +638,8 @@
    "estado": "sin_llenar",
    "diagnostico": [
     "LIMIT no se llenó"
-   ]
+   ],
+   "etapa": ""
   },
   {
    "id": "trampa|2026-12-18 20:15:00|LONG",
@@ -635,7 +661,8 @@
    "estado": "sin_llenar",
    "diagnostico": [
     "LIMIT no se llenó"
-   ]
+   ],
+   "etapa": ""
   },
   {
    "id": "trampa|2026-12-21 00:00:00|LONG",
@@ -657,7 +684,8 @@
    "estado": "sin_llenar",
    "diagnostico": [
     "LIMIT no se llenó"
-   ]
+   ],
+   "etapa": ""
   },
   {
    "id": "nivel_dentro|2026-12-21 01:30:15",
@@ -688,7 +716,8 @@
    "r_resultado": 2.06,
    "usd": 377.56,
    "minutos_hasta_resultado": 681,
-   "diagnostico": []
+   "diagnostico": [],
+   "etapa": ""
   },
   {
    "id": "fig_TRIANGULO_descendente_SHORT|2026-12-21 07:15:28",
@@ -730,7 +759,8 @@
     "ses": true
    },
    "vela": "2026-12-21 07:00:00",
-   "diagnostico": []
+   "diagnostico": [],
+   "etapa": ""
   },
   {
    "id": "fig_TRIANGULO_descendente_LONG|2026-12-21 11:15:15",
@@ -773,7 +803,8 @@
     "ses": true
    },
    "vela": "2026-12-21 11:00:00",
-   "diagnostico": []
+   "diagnostico": [],
+   "etapa": ""
   },
   {
    "id": "fig_TRIANGULO_descendente_SHORT|2026-12-21 12:15:15",
@@ -815,7 +846,8 @@
     "ses": true
    },
    "vela": "2026-12-21 12:00:00",
-   "diagnostico": []
+   "diagnostico": [],
+   "etapa": ""
   },
   {
    "id": "trampa|2026-12-21 13:30:00|SHORT",
@@ -837,7 +869,8 @@
    "estado": "sin_llenar",
    "diagnostico": [
     "LIMIT no se llenó"
-   ]
+   ],
+   "etapa": ""
   },
   {
    "id": "trampa|2026-12-21 15:45:00|SHORT",
@@ -859,7 +892,8 @@
    "estado": "sin_llenar",
    "diagnostico": [
     "LIMIT no se llenó"
-   ]
+   ],
+   "etapa": ""
   },
   {
    "id": "nivel_dentro|2026-12-21 16:45:17",
@@ -890,7 +924,8 @@
    "r_resultado": 2.14,
    "usd": 221.25,
    "minutos_hasta_resultado": 501,
-   "diagnostico": []
+   "diagnostico": [],
+   "etapa": ""
   },
   {
    "id": "trampa|2026-12-21 18:00:00|SHORT",
@@ -912,7 +947,8 @@
    "estado": "sin_llenar",
    "diagnostico": [
     "LIMIT no se llenó"
-   ]
+   ],
+   "etapa": ""
   },
   {
    "id": "nivel_clave|2026-12-21 19:15:14",
@@ -947,7 +983,8 @@
    "tp_despues_del_sl": "2026-12-22 04:23:00",
    "diagnostico": [
     "SL y DESPUÉS fue a 2R (04:23 UTC): SL muy ajustado o entrada temprana"
-   ]
+   ],
+   "etapa": ""
   },
   {
    "id": "fig_TRIANGULO_descendente_LONG|2026-12-21 22:00:21",
@@ -992,7 +1029,8 @@
    "vela": "2026-12-21 21:45:00",
    "diagnostico": [
     "tocó 1R antes del SL: con breakeven en 1R no se perdía"
-   ]
+   ],
+   "etapa": ""
   },
   {
    "id": "trampa|2026-12-21 22:45:00|SHORT",
@@ -1023,7 +1061,8 @@
    "r_resultado": 2.0,
    "usd": 173.4,
    "minutos_hasta_resultado": 96,
-   "diagnostico": []
+   "diagnostico": [],
+   "etapa": ""
   },
   {
    "id": "fig_TRIANGULO_descendente_LONG|2026-12-21 23:00:21",
@@ -1068,7 +1107,8 @@
    "vela": "2026-12-21 22:45:00",
    "diagnostico": [
     "tocó 1R antes del SL: con breakeven en 1R no se perdía"
-   ]
+   ],
+   "etapa": ""
   },
   {
    "id": "nivel_dentro|2026-12-22 00:00:23",
@@ -1099,7 +1139,8 @@
    "r_resultado": 2.17,
    "usd": 249.29,
    "minutos_hasta_resultado": 269,
-   "diagnostico": []
+   "diagnostico": [],
+   "etapa": ""
   },
   {
    "id": "trampa|2026-12-22 01:15:00|SHORT",
@@ -1121,7 +1162,8 @@
    "estado": "sin_llenar",
    "diagnostico": [
     "LIMIT no se llenó"
-   ]
+   ],
+   "etapa": ""
   },
   {
    "id": "nivel_clave|2026-12-22 04:00:19",
@@ -1152,7 +1194,8 @@
    "r_resultado": 1.88,
    "usd": 285.87,
    "minutos_hasta_resultado": 380,
-   "diagnostico": []
+   "diagnostico": [],
+   "etapa": ""
   },
   {
    "id": "fig_TRIANGULO_descendente_LONG|2026-12-22 04:00:19",
@@ -1195,7 +1238,8 @@
     "ses": false
    },
    "vela": "2026-12-22 03:45:00",
-   "diagnostico": []
+   "diagnostico": [],
+   "etapa": ""
   },
   {
    "id": "trampa|2026-12-22 04:15:00|SHORT",
@@ -1217,12 +1261,13 @@
    "estado": "sin_llenar",
    "diagnostico": [
     "LIMIT no se llenó"
-   ]
+   ],
+   "etapa": ""
   },
   {
    "id": "nivel_dentro_temprana|2026-12-22 06:30:20",
    "patron": "nivel_dentro_temprana",
-   "nombre": "🔑 temprana (sin push)",
+   "nombre": "🔑 Entrada temprana",
    "tipo": "SHORT",
    "push": false,
    "aviso_utc": "2026-12-22 06:30:20",
@@ -1250,7 +1295,8 @@
    "minutos_hasta_resultado": 376,
    "record": "este nivel como techo: 3 visitas, 1 rechazos, 0 para ambos lados, 2 rupturas",
    "vela": "2026-12-22 06:00:00",
-   "diagnostico": []
+   "diagnostico": [],
+   "etapa": ""
   },
   {
    "id": "trampa|2026-12-22 06:30:00|SHORT",
@@ -1273,7 +1319,8 @@
    "diagnostico": [
     "LIMIT no se llenó",
     "⚠️ otro aviso lo reemplazó antes de que el lector lo leyera: puede que no te haya llegado"
-   ]
+   ],
+   "etapa": ""
   },
   {
    "id": "fig_BANDERA_SHORT|2026-12-22 06:45:14",
@@ -1318,7 +1365,8 @@
    "vela": "2026-12-22 06:30:00",
    "diagnostico": [
     "tocó 1R antes del SL: con breakeven en 1R no se perdía"
-   ]
+   ],
+   "etapa": ""
   },
   {
    "id": "nivel_clave|2026-12-22 07:00:21",
@@ -1351,7 +1399,8 @@
    "minutos_hasta_resultado": 363,
    "diagnostico": [
     "TP pero casi SL: fue $19.9 en contra (entrada temprana)"
-   ]
+   ],
+   "etapa": ""
   },
   {
    "id": "fig_TRIANGULO_descendente_LONG|2026-12-22 08:30:18",
@@ -1394,7 +1443,8 @@
     "ses": true
    },
    "vela": "2026-12-22 08:15:00",
-   "diagnostico": []
+   "diagnostico": [],
+   "etapa": ""
   },
   {
    "id": "fig_TRIANGULO_descendente_SHORT|2026-12-22 10:00:21",
@@ -1439,7 +1489,8 @@
    "vela": "2026-12-22 09:45:00",
    "diagnostico": [
     "tocó 1R antes del SL: con breakeven en 1R no se perdía"
-   ]
+   ],
+   "etapa": ""
   },
   {
    "id": "trampa|2026-12-22 12:45:00|SHORT",
@@ -1468,8 +1519,9 @@
    "sl_utc": null,
    "estado": "abierta",
    "r_flotante": 0.29,
-   "usd_flotante": 48.87,
-   "diagnostico": []
+   "usd_flotante": 47.8,
+   "diagnostico": [],
+   "etapa": ""
   },
   {
    "id": "barrida_profunda|2026-12-22 13:30:18",
@@ -1491,12 +1543,13 @@
    "estado": "sin_llenar",
    "diagnostico": [
     "LIMIT no se llenó"
-   ]
+   ],
+   "etapa": " (antes de v17.33)"
   },
   {
    "id": "nivel_dentro_temprana|2026-12-22 15:30:18",
    "patron": "nivel_dentro_temprana",
-   "nombre": "🔑 temprana (sin push)",
+   "nombre": "🔑 Entrada temprana",
    "tipo": "SHORT",
    "push": false,
    "aviso_utc": "2026-12-22 15:30:18",
@@ -1519,11 +1572,12 @@
    "t3_utc": null,
    "sl_utc": null,
    "estado": "abierta",
-   "r_flotante": 0.79,
-   "usd_flotante": 128.37,
+   "r_flotante": 0.78,
+   "usd_flotante": 127.31,
    "record": "este nivel como techo: 3 visitas, 1 rechazos, 0 para ambos lados, 2 rupturas",
    "vela": "2026-12-22 15:00:00",
-   "diagnostico": []
+   "diagnostico": [],
+   "etapa": ""
   },
   {
    "id": "zona_choch|2026-12-22 16:00:24",
@@ -1545,7 +1599,8 @@
    "estado": "sin_llenar",
    "diagnostico": [
     "LIMIT no se llenó"
-   ]
+   ],
+   "etapa": " (antes de v17.33)"
   },
   {
    "id": "zona_choch|2026-12-22 16:30:20",
@@ -1573,9 +1628,10 @@
    "t3_utc": null,
    "sl_utc": null,
    "estado": "abierta",
-   "r_flotante": 1.43,
-   "usd_flotante": 88.53,
-   "diagnostico": []
+   "r_flotante": 1.45,
+   "usd_flotante": 89.6,
+   "diagnostico": [],
+   "etapa": " (antes de v17.33)"
   },
   {
    "id": "nivel_clave|2026-12-22 21:45:16",
@@ -1597,15 +1653,16 @@
    "llenado_utc": "2026-12-22 21:47:00",
    "precio_entrada": 3597.83,
    "mfe_precio": 0.19,
-   "mae_precio": 2.01,
+   "mae_precio": 2.14,
    "t1_utc": null,
    "t2_utc": null,
    "t3_utc": null,
    "sl_utc": null,
    "estado": "abierta",
-   "r_flotante": -0.47,
-   "usd_flotante": -17.64,
-   "diagnostico": []
+   "r_flotante": -0.5,
+   "usd_flotante": -18.71,
+   "diagnostico": [],
+   "etapa": ""
   }
  ]
 }
