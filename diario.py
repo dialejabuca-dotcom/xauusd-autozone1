@@ -442,6 +442,16 @@ def main():
     if not dia:
         lineas.append('Sin entradas enviadas hoy.')
     lineas.append('')
+    # v17.36: ¿el monitor usó la vela de 15 min al día? (retraso <= 5 min = al día)
+    try:
+        _lat = [l for l in cargar('latencia_log.json', []) if l.get('retraso_min') is not None and datetime.strptime(l['ts'], FMT) >= AHORA - timedelta(hours=24)]
+        if _lat:
+            _ok = sum(l['retraso_min'] <= 5 for l in _lat)
+            lineas.append(f"⏱ Velas 15m al día: {_ok}/{len(_lat)} corridas ({100*_ok/len(_lat):.0f}%) · retraso máx {max(l['retraso_min'] for l in _lat):.0f} min")
+            out['latencia_24h'] = dict(corridas=len(_lat), al_dia=_ok, retraso_max=max(l['retraso_min'] for l in _lat))
+            json.dump(out, open('diario_resultados.json', 'w'), ensure_ascii=False, indent=1)
+    except Exception as _e:
+        print('latencia:', _e)
     lineas.append(f"7 días: ✅ {res_sem['tp']} TP · ❌ {res_sem['sl']} SL · {res_sem['r']:+.2f}R · ${res_sem['usd']:+,.0f}")
     _al = [f"{m['nombre']}: {m['estado'].split(' · ')[0]}" for m in tabla.values() if m['push'] and m.get('etapa_actual') and m['estado'] and not m['estado'].startswith('pocos casos')]
     lineas.append('📋 Marcador (versión actual): ' + ' | '.join(f"{m['nombre']} {m['enviadas']} env/{m['llenadas']} llen/{m['tp']} TP/{m['sl']} SL" for m in tabla.values() if m['push'] and m.get('etapa_actual')))

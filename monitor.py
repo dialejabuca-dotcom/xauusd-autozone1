@@ -243,7 +243,9 @@ zona_precio = zones.get('zona_precio', 'NEUTRO')
 
 # ── v17.23: RANGO M15 8h — MAPA DE LIQUIDEZ + BARRIDA PROFUNDA (ambas direcciones, sin sesgo) ──
 def _m15_de_m5(m5v):
-    c=list(reversed(m5v[1:])); out=[]; i=0
+    # v17.36: solo M5 CERRADAS por hora real (antes se botaba siempre la primera: si Twelve Data aún no publicaba la vela nueva,
+    # se perdía la última cerrada y la M15 quedaba incompleta → se usaba la vela de hace 15–30 min; 20-dic 20:30 COL usó la de 20:00)
+    c=list(reversed([x for x in m5v if datetime.strptime(x['datetime'], '%Y-%m-%d %H:%M:%S').replace(tzinfo=timezone.utc) + timedelta(minutes=5) <= now_utc])); out=[]; i=0
     while i+2 < len(c):
         if int(c[i]['datetime'][14:16]) % 15 == 0:
             g=c[i:i+3]
@@ -991,7 +993,9 @@ def _linea_potencial(s):
 
 # v17.22: CONTEXTO PROFESIONAL (Brooks rango/tercios, aceptación por cierre y mecha, Wyckoff spring/upthrust)
 def _m15_cerradas(m5v):
-    c=list(reversed(m5v[1:])); out=[]; i=0
+    # v17.36: solo M5 CERRADAS por hora real (antes se botaba siempre la primera: si Twelve Data aún no publicaba la vela nueva,
+    # se perdía la última cerrada y la M15 quedaba incompleta → se usaba la vela de hace 15–30 min; 20-dic 20:30 COL usó la de 20:00)
+    c=list(reversed([x for x in m5v if datetime.strptime(x['datetime'], '%Y-%m-%d %H:%M:%S').replace(tzinfo=timezone.utc) + timedelta(minutes=5) <= now_utc])); out=[]; i=0
     while i+2 < len(c):
         if int(c[i]['datetime'][14:16]) % 15 == 0:
             g=c[i:i+3]
@@ -1122,7 +1126,9 @@ if best_signal:
 doble_signal = None
 def _m15_desde_m5(m5v):
     """Arma velas M15 cerradas (más antigua primero) con las M5 cerradas (m5v[0] es la vela en formación)."""
-    c=list(reversed(m5v[1:])); out=[]; i=0
+    # v17.36: solo M5 CERRADAS por hora real (antes se botaba siempre la primera: si Twelve Data aún no publicaba la vela nueva,
+    # se perdía la última cerrada y la M15 quedaba incompleta → se usaba la vela de hace 15–30 min; 20-dic 20:30 COL usó la de 20:00)
+    c=list(reversed([x for x in m5v if datetime.strptime(x['datetime'], '%Y-%m-%d %H:%M:%S').replace(tzinfo=timezone.utc) + timedelta(minutes=5) <= now_utc])); out=[]; i=0
     while i+2 < len(c):
         if int(c[i]['datetime'][14:16]) % 15 == 0:
             g=c[i:i+3]
@@ -1480,6 +1486,33 @@ if figura and not red_hard:
         push_title = f"{_ico} {'🔴' if _shf else '🟢'} {_nom} {_f['tipo']} XAUUSD — en prueba"
         push_message = f"{hora_col} COL | Figura en 15m (vela {_col_t(_f['t'])} COL)\n" + _linea_f
 
+# ── v17.36: 🎯 ACERCÁNDOSE A UN NIVEL FUERTE (aprobado por Ale; pendiente desde el 18-dic) ──
+# Aviso de preparación (NO es entrada): el precio está a <= $5 del borde de un nivel macro fuerte, del lado desde el que reacciona.
+# Fuerte = prob >= 0.72 o cambió de papel. Una vez por nivel cada 2 h (coordinador, prioridad 1). Se mide en avisos_log.json.
+acercamiento = None
+try:
+    if not push_needed and MACRO and MACRO.get('niveles'):
+        _cand = []
+        for _nv in MACRO['niveles']:
+            _lo, _hi = _nv['lo'], _nv['hi']
+            _fuerte = (_nv.get('prob_rechazo') or 0) >= 0.72
+            if price_now < _lo and _lo - price_now <= 5.0 and (_fuerte or _nv.get('cambio_a_techo')):
+                _cand.append(('SHORT', _lo - price_now, _nv))
+            elif price_now > _hi and price_now - _hi <= 5.0 and (_fuerte or _nv.get('cambio_a_piso')):
+                _cand.append(('LONG', price_now - _hi, _nv))
+        if _cand:
+            _d, _dist, _nv = min(_cand, key=lambda x: x[1]); _sh = _d == 'SHORT'
+            acercamiento = dict(tipo=_d, lo=_nv['lo'], hi=_nv['hi'], distancia=round(_dist, 2), prob=_nv.get('prob_rechazo'))
+            push_needed = True
+            push_title = f"🎯 {'🔴' if _sh else '🟢'} ACERCÁNDOSE a {'techo' if _sh else 'piso'} {_nv['lo']:.0f}–{_nv['hi']:.0f} — posible {_d} (todavía NO entrar)"
+            push_message = (f"{hora_col} COL | Precio {price_now:.2f}, a ${_dist:.1f} del {'techo' if _sh else 'piso'} {_nv['lo']:.2f}–{_nv['hi']:.2f}\n"
+                            f"Rechazo ~{(_nv.get('prob_rechazo') or 0)*100:.0f}% (promedio de niveles) | {_record_nivel(_nv, _sh)}\n"
+                            f"Historia: {_nv.get('historia', '')[:120]}\n"
+                            f"Semanal {MACRO.get('tendencia_semanal')} | Diaria {MACRO.get('tendencia_diaria')}\n"
+                            f"Prepárate: la entrada (🔑) sale solo si una vela de 15 min rechaza el nivel. Si lo atraviesa con cierre, no hay {_d}.")
+except Exception as _e_ac:
+    print('🎯 acercamiento: no disponible', _e_ac)
+
 # ── v17.28: COORDINADOR DE SEÑALES (todos los módulos) + VIERNES ──
 # 18-dic 12:15–14:00 COL: 6 pushes en 2 h sobre la misma zona (🪤 SHORT, ⚡ SHORT ×2 con un 🪤 LONG adentro, 👀 ×3).
 aviso = None
@@ -1488,11 +1521,12 @@ def _dir_de(tt):
 def _prio(tt):
     if tt.startswith('🔑') or 'ENTRAR' in tt or tt.startswith('🧹') or tt.startswith('👤') or tt.startswith('🚩') or tt.startswith('🔺'): return 3
     if tt.startswith('🪤') and 'CANCELA' not in tt: return 2
-    if tt.startswith('👀') or 'ZONA_ALCANZADA' in tt or tt.startswith('🧲'): return 1
+    if tt.startswith('👀') or 'ZONA_ALCANZADA' in tt or tt.startswith('🧲') or tt.startswith('🎯'): return 1
     return 0
 def _ancla():
     if push_title.startswith('🔑') and nivel_clave: return nivel_clave['entrada']
     if push_title.startswith('🧹') and barrida: return barrida['entrada']
+    if push_title.startswith('🎯') and acercamiento: return acercamiento['lo'] if acercamiento['tipo'] == 'SHORT' else acercamiento['hi']
     if (push_title.startswith('👤') or push_title.startswith('🚩') or push_title.startswith('🔺')) and figura: return figura['entrada']
     if best_signal and ('ENTRAR' in push_title or 'ZONA_ALCANZADA' in push_title): return best_signal['entrada']
     return price_now
@@ -1545,7 +1579,7 @@ try:
     for _a in _abiertas:
         if _a['id'] in _ya or _ahora - _a['hasta'] > timedelta(minutes=30) or _ahora < _a['desde']:
             continue
-        for _v in reversed(m5[1:]):                                   # M5 cerradas, de vieja a nueva
+        for _v in reversed([x for x in m5 if datetime.strptime(x['datetime'], '%Y-%m-%d %H:%M:%S').replace(tzinfo=timezone.utc) + timedelta(minutes=5) <= now_utc]):   # M5 cerradas
             _tv = datetime.strptime(_v['datetime'], '%Y-%m-%d %H:%M:%S')
             if _tv + timedelta(minutes=5) <= _a['desde'] or _tv > _a['hasta']:
                 continue
@@ -1605,6 +1639,10 @@ result = {
     'figura': figura,
     'figuras_ref': figuras_ref,
     'figuras_log': figuras_log,
+    'acercamiento': acercamiento,
+    'latencia': (lambda _bb: dict(ts=now_utc.strftime('%Y-%m-%d %H:%M:%S'), m15=_bb[-1]['datetime'] if _bb else None,
+                 retraso_min=round((now_utc.replace(tzinfo=None) - datetime.strptime(_bb[-1]['datetime'], '%Y-%m-%d %H:%M:%S') - timedelta(minutes=15)).total_seconds()/60, 1) if _bb else None,
+                 m5_ultima=m5[0]['datetime'] if m5 else None))(_b if '_b' in dir() else []),
     'limites_estado': limites_estado,
     'niveles_log': niveles_log,
     'aviso': aviso,
