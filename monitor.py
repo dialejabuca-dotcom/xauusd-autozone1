@@ -283,10 +283,15 @@ try:
         _short=_s['tipo']=='SHORT'; _pad=_s['p']*0.00027
         _sl=_s['ext']+_pad if _short else _s['ext']-_pad; _R=abs(_sl-_s['ce'])
         if _R >= _s['p']*0.0004:
-            _tg=lambda k: _s['ce']-k*_R if _short else _s['ce']+k*_R
-            barrida=dict(_s, entrada=round(_s['ce'],2), sl=round(_sl,2), riesgo=round(_R,2),
+            # v17.33 ENTRADA MIXTA (Ale 22-dic): si la LIMIT 50% mecha queda a <= $5 del precio → A MERCADO con el mismo SL tras el extremo.
+            # Backtest 47 barridas abr–dic: LIMIT 62% llenadas, +0.21R/señal a 2R; mixta 87% llenadas, +0.21R/señal a 2R (3R: +0.23 → +0.15).
+            # 22-dic 08:30 COL: LIMIT 3571.53 no se llenó (mínimo 3575.64); a mercado 3581.11 llegó a 2R a las 09:46.
+            _gap = abs(price_now - _s['ce']); _mkt = _gap <= 5.0
+            _e = price_now if _mkt else _s['ce']; _R = abs(_sl - _e)
+            _tg=lambda k: _e-k*_R if _short else _e+k*_R
+            barrida=dict(_s, entrada=round(_e,2), sl=round(_sl,2), riesgo=round(_R,2),
                          t1=round(_tg(2),2), t2=round(_tg(3),2), t3=round(_tg(5),2),
-                         lotes=max(0.01, round(50/(_R*100),2)))
+                         lotes=max(0.01, round(50/(_R*100),2)), mercado=_mkt, limit_50=round(_s['ce'],2), gap=round(_gap,2))
     # mapa de liquidez: la última vela cerrada es el 3.er toque del techo/piso del rango (cambio 2)
     if _last >= 32:
         _w=range(_last-31,_last+1); hi=max(_H[q] for q in _w); lo=min(_L[q] for q in _w); rg=hi-lo; p=_C[_last]
@@ -301,14 +306,16 @@ try:
 except Exception as _e:
     print('barrida/liquidez: no disponible', _e)
 
+DIST_ZONA_MAX = 15.0   # v17.33
 active_zones = []
 for z in zones.get('zones', zones if isinstance(zones, list) else []):
     zh = float(z.get('zh', z.get('high', 0)))
     zl = float(z.get('zl', z.get('low', 0)))
     if zh == 0: continue
-    dist = min(abs(price_now-zh)/zh, abs(price_now-zl)/zl)
-    umbral_dist = 0.020 if eql_detectado else 0.015
-    if zl <= price_now <= zh or dist <= umbral_dist:
+    # v17.33: distancia en DÓLARES de precio. Antes 1.5%/2% (= $54/$72 con oro en 3600): el 22-dic salió ⚡ SHORT 3684.64 con precio 3604 ($80)
+    # y 👀 a $44 y $67. ⚡ ENTRAR 16→22 dic: entrada a <= $5 del precio 12/13 se llenaron; $5–10 6/10; $10–15 1/3; > $15 0/2.
+    dist_usd = min(abs(price_now-zh), abs(price_now-zl))
+    if zl <= price_now <= zh or dist_usd <= DIST_ZONA_MAX:
         z['zh'] = zh; z['zl'] = zl
         active_zones.append(z)
 
@@ -868,6 +875,8 @@ for z in active_zones:
     if z.get('origen') == 'flip':
         if tipo == 'SHORT': entrada = zl; sl_calc = zh + 4
         else:               entrada = zh; sl_calc = zl - 4
+    if abs(entrada - price_now) > DIST_ZONA_MAX:      # v17.33: la entrada tampoco puede quedar a más de $15 del precio
+        continue
     riesgo=abs(entrada-sl_calc)
     # v17.12: tope de riesgo (skill: SL max $30; zona MUY AMPLIA >35 max $20). Sin tope = no hay señal.
     _riesgo_max = 20 if zone_size > 35 else 30
@@ -1079,7 +1088,8 @@ if best_signal:
             f"{hora_col} COL | Score {score}/{score_min} | {choch_str}{judas_str}{eql_str}{warn_str}{aviso_str}{sweep_rev_str}\n"
             f"Zona: {zl:.0f}–{zh:.0f} | H1:{sesgo_h1}{patron_str}{h4_str} | Sem:{sesgo_semanal}\n"
             f"Entrada: {entrada:.2f} | SL: {s['sl_calc']:.2f} | T1: {t1:.2f}\n"
-            f"RR: {rr:.1f}x | Lotes: {lotes} (~${s.get('riesgo_usd',0)}) | KZ: {kz_name}{kz_emoji}\n"
+            + (f"⏰ Precio {price_now:.2f}: si no estás adentro, LIMIT en {entrada:.2f} válida hasta {(now_utc + timedelta(hours=2) - timedelta(hours=5)):%H:%M} COL\n" if abs(price_now - entrada) > 1 else "")
+            + f"RR: {rr:.1f}x | Lotes: {lotes} (~${s.get('riesgo_usd',0)}) | KZ: {kz_name}{kz_emoji}\n"
             f"{_linea_potencial(s)}\n"
             + (f"{ctx_pro['linea']}\n" if ctx_pro else "")
             + f"{pat}{news_str}"
@@ -1184,7 +1194,8 @@ if not push_needed and not red_hard:
 if barrida and not red_hard:
     b=barrida; sh=b['tipo']=='SHORT'; emo='🔴' if sh else '🟢'
     linea_b = (f"🧹 Barrió {'techo' if sh else 'piso'} {b['lvl']:.2f} por {b['depth']:.1f}p ({b['dr']*100:.0f}% del rango) y cerró adentro | mecha {b['mecha']*100:.0f}% | {b['toques']} toques previos\n"
-               f"Entrada LIMIT {b['entrada']:.2f} (50% mecha, válida 1 h) | SL {b['sl']:.2f}\n"
+               + (f"Entrada A MERCADO ahora {b['entrada']:.2f} (la LIMIT 50% mecha {b['limit_50']:.2f} queda a ${b['gap']:.1f}) | SL {b['sl']:.2f}\n" if b.get('mercado') else
+                  f"Entrada LIMIT {b['entrada']:.2f} (50% mecha) ⏰ válida hasta {(now_utc + timedelta(minutes=60) - timedelta(hours=5)):%H:%M} COL | SL {b['sl']:.2f}\n") +
                f"T1 {b['t1']:.2f} (2R) | T2 {b['t2']:.2f} (3R) | T3 {b['t3']:.2f} (5R)\n"
                f"Riesgo {b['riesgo']:.1f} | Lotes {b['lotes']} (~$50, en prueba)\n"
                f"Rango 8h {b['lo']:.0f}–{b['hi']:.0f} | Backtest 7 meses: 19 casos, 47% a 3R, +0.89R/trade{(' '+warn_msg) if warn_msg else ''}")
@@ -1499,6 +1510,53 @@ if push_needed:
         push_message += "\n⏳ Viernes: el mercado cierra 17:00 COL. Hueco de fin de semana típico $1 (máx $11.9 en 30 semanas); un SL en breakeven exacto puede saltar."
 if not push_needed: aviso = None
 
+# ── v17.33: ✅ AVISO CUANDO SE LLENA UNA LIMIT (Ale 22-dic: la 🪤 SHORT 3604.48 se llenó 09:44 COL y no había forma de saberlo) ──
+llenadas_aviso = []
+try:
+    try: _le = json.load(open('limites_estado.json'))
+    except Exception: _le = {'avisadas': []}
+    _ya = set(_le.get('avisadas', []))
+    _abiertas = []
+    try: _slog = json.load(open('senales_log.json'))
+    except Exception: _slog = []
+    for _x in _slog[-60:]:
+        if _x.get('limit') and _x.get('push', True) is not False:
+            _t0 = datetime.strptime(_x['ts'], '%Y-%m-%d %H:%M:%S')
+            _abiertas.append(dict(id=f"{_x['patron']}|{_x['ts']}", nombre={'zona_choch': '⚡', 'barrida_profunda': '🧹'}.get(_x['patron'], _x['patron']),
+                                  tipo=_x['tipo'], entrada=float(_x['entrada']), sl=float(_x['sl']), tp=_x.get('tp'), desde=_t0,
+                                  hasta=_t0 + timedelta(minutes=int(_x.get('validez_min', 120)))))
+    try: _tre = json.load(open('signal.json')).get('trampa') or {}
+    except Exception: _tre = {}
+    for _o in list((_tre.get('lados') or {}).values()) + list(_tre.get('historial', []))[-6:]:
+        try: _c0 = datetime.strptime(_o['creada'], '%Y-%m-%d %H:%M:%S')
+        except Exception: continue
+        _abiertas.append(dict(id=f"trampa|{_o['creada']}|{_o['lado']}", nombre='🪤', tipo='LONG' if _o['lado'] == 1 else 'SHORT',
+                              entrada=float(_o['entrada']), sl=float(_o['sl']), tp=_o.get('t1'), desde=_c0 + timedelta(minutes=15), hasta=_c0 + timedelta(hours=2, minutes=15)))
+    _ahora = now_utc.replace(tzinfo=None)
+    for _a in _abiertas:
+        if _a['id'] in _ya or _ahora - _a['hasta'] > timedelta(minutes=30) or _ahora < _a['desde']:
+            continue
+        for _v in reversed(m5[1:]):                                   # M5 cerradas, de vieja a nueva
+            _tv = datetime.strptime(_v['datetime'], '%Y-%m-%d %H:%M:%S')
+            if _tv + timedelta(minutes=5) <= _a['desde'] or _tv > _a['hasta']:
+                continue
+            if float(_v['low']) <= _a['entrada'] <= float(_v['high']):
+                _sg = 1 if _a['tipo'] == 'LONG' else -1; _R = abs(_a['entrada'] - _a['sl'])
+                llenadas_aviso.append(f"✅ SE LLENÓ tu LIMIT {_a['nombre']} {_a['tipo']} {_a['entrada']:.2f} ({_col_t(_v['datetime'])} COL) | SL {_a['sl']:.2f} | "
+                                      f"1R {_a['entrada'] + _sg*_R:.2f} | 2R {_a['entrada'] + _sg*2*_R:.2f} | precio ahora {price_now:.2f}")
+                _ya.add(_a['id']); break
+    _le['avisadas'] = list(_ya)[-200:]
+    limites_estado = _le
+except Exception as _e_ll:
+    limites_estado = None; print('aviso de LIMIT llenada: no disponible', _e_ll)
+if llenadas_aviso:
+    if push_needed:
+        push_message = "\n".join(llenadas_aviso) + "\n——\n" + push_message
+    else:
+        push_needed = True
+        push_title = llenadas_aviso[0].split(' (')[0]
+        push_message = f"{hora_col} COL\n" + "\n".join(llenadas_aviso) + "\nYa estás adentro: no la vuelvas a poner."
+
 senal_log = None
 direccion = (dict(desp_info, texto=f"{desp_info['tipo']} — desplazamiento 15m {_col_t(desp_info['t'])} COL ({desp_info['puntos']:+.1f}p), vigente mientras no cierre {'sobre' if desp_info['tipo']=='SHORT' else 'bajo'} {desp_info['apertura']:.2f}") if desp_info else None)
 if push_needed:
@@ -1528,7 +1586,7 @@ if push_needed:
         # v17.31: las figuras se registran por 'figuras_log' (todas, con y sin push), no aquí
         elif _k == 'barrida_profunda' and barrida:
             senal_log = dict(ts=_ts, patron=_k, tipo=barrida['tipo'], entrada=barrida['entrada'], sl=barrida['sl'],
-                             tp=barrida['t1'], tp3r=barrida['t2'], tp5r=barrida['t3'], limit=True, validez_min=60, riesgo_usd=_p.get('riesgo_usd',50))
+                             tp=barrida['t1'], tp3r=barrida['t2'], tp5r=barrida['t3'], limit=not barrida.get('mercado'), validez_min=60, riesgo_usd=_p.get('riesgo_usd',50))
 
 result = {
     'trampa_estado': trampa_estado,
@@ -1538,6 +1596,7 @@ result = {
     'figura': figura,
     'figuras_ref': figuras_ref,
     'figuras_log': figuras_log,
+    'limites_estado': limites_estado,
     'niveles_log': niveles_log,
     'aviso': aviso,
     'direccion': direccion,

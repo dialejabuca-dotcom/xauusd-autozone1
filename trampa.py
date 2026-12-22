@@ -122,7 +122,7 @@ def mensajes(estado, nuevas, canceladas, senal=None, precio=None, ahora=None, bl
                     f"Trampa {'arriba' if lg else 'abajo'}: falso rompimiento en {o['trampa_px']:.2f} ({_col(o['trampa_t'])} COL)\n"
                     f"{'Buy' if lg else 'Sell'} LIMIT {o['entrada']:.2f} | SL {o['sl']:.2f} | T1 {o['t1']:.2f} (2R)\n"
                     f"Riesgo {r:.1f} | Lotes {lotes} (~${round(lotes * r * 100)})\n"
-                    f"{'Piso' if lg else 'Techo'} {o['piso_techo']:.2f} | Rango 8h {o['rango']:.0f}p | Válida 2 h"))
+                    f"{'Piso' if lg else 'Techo'} {o['piso_techo']:.2f} | Rango 8h {o['rango']:.0f}p | ⏰ válida hasta {(datetime.strptime(o['creada'], FMT) + timedelta(hours=2, minutes=15) - timedelta(hours=5)):%H:%M} COL"))
     for o in canceladas:
         key = 'LONG' if o['lado'] > 0 else 'SHORT'
         out.append((f"🪤 CANCELA la limit {key} {o['entrada']:.2f}", "Pasaron 2 h y no se llenó. Quita la orden, no la persigas."))

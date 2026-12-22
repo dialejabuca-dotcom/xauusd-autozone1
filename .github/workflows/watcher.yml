@@ -80,6 +80,15 @@ jobs:
         env:
           TD_KEY: ${{ secrets.TD_KEY_MONITOR }}
         run: python3 diario.py || echo "diario salio con codigo $?"
+      - name: Estado de LIMITs avisadas (✅ llenada)
+        run: |
+          python3 - <<'PY'
+          import json
+          try: r = json.load(open('/tmp/monitor_result.json'))
+          except Exception: r = {}
+          if r.get('limites_estado'):
+              json.dump(r['limites_estado'], open('limites_estado.json', 'w'))
+          PY
       - name: Registro de pushes enviados (pushes_log.json, texto exacto)
         run: |
           python3 - <<'PY'
@@ -99,7 +108,7 @@ jobs:
           git config user.email "watcher@xauusd.system"
           git config user.name "WATCHER"
           git add signal.json
-          for f in senales_log.json resultados.json patrones.json zonas_macro.json avisos_log.json diario_resultados.json diario_resultados.csv diario_analisis.md diario_estado.json marcador_patrones.json pushes_log.json entradas_historicas.json; do [ -f "$f" ] && git add "$f"; done
+          for f in senales_log.json resultados.json patrones.json zonas_macro.json avisos_log.json diario_resultados.json diario_resultados.csv diario_analisis.md diario_estado.json marcador_patrones.json pushes_log.json entradas_historicas.json limites_estado.json; do [ -f "$f" ] && git add "$f"; done
           git commit -m "watcher: signal $(date -u +%H:%M)" || { echo "sin cambios"; exit 0; }
           for i in 1 2 3; do
             git pull --rebase -X theirs origin main && git push origin main && exit 0
