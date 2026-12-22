@@ -409,5 +409,16 @@
 "limit": true,
 "validez_min": 120,
 "riesgo_usd": 100
+},
+{
+"ts": "2026-12-22 16:30:20",
+"patron": "zona_choch",
+"tipo": "LONG",
+"entrada": 3590.74,
+"sl": 3584.56,
+"tp": 3603.1,
+"limit": true,
+"validez_min": 120,
+"riesgo_usd": 100
 }
 ]
