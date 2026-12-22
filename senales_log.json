@@ -301,5 +301,19 @@
 "ses": false
 },
 "vela": "2026-12-22 06:30:00"
+},
+{
+"ts": "2026-12-22 07:00:21",
+"patron": "nivel_clave",
+"tipo": "SHORT",
+"entrada": 3597.6,
+"sl": 3612.42,
+"tp": 3582.79,
+"tp2r": 3567.97,
+"tp3r": 3553.16,
+"nivel_lo": 3605.2,
+"limit": false,
+"validez_min": 15,
+"riesgo_usd": 50
 }
 ]

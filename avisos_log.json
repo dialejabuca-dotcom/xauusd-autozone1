@@ -194,5 +194,12 @@
 "prio": 2,
 "ancla": 3596.11,
 "titulo": "🪤 🔴 SHORT XAUUSD — pon LIMIT 3623.69 (en prueba)"
+},
+{
+"ts": "2026-12-22 07:00:21",
+"dir": "SHORT",
+"prio": 3,
+"ancla": 3597.6,
+"titulo": "🔑 🔴 NIVEL CLAVE SHORT XAUUSD — en prueba"
 }
 ]
