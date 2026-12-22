@@ -257,5 +257,23 @@
 "ses": false
 },
 "vela": "2026-12-22 03:45:00"
+},
+{
+"ts": "2026-12-22 06:30:20",
+"patron": "nivel_dentro_temprana",
+"tipo": "SHORT",
+"entrada": 3604.22,
+"sl": 3616.42,
+"tp": 3579.82,
+"tp1r": 3592.02,
+"tp3r": 3567.61,
+"limit": false,
+"validez_min": 15,
+"riesgo_usd": 50,
+"riesgo": 12.2,
+"push": false,
+"nivel_lo": 3605.2,
+"vela": "2026-12-22 06:00:00",
+"record": "este nivel como techo: 3 visitas, 1 rechazos, 0 para ambos lados, 2 rupturas"
 }
 ]
