@@ -420,5 +420,19 @@
 "limit": true,
 "validez_min": 120,
 "riesgo_usd": 100
+},
+{
+"ts": "2026-12-22 21:45:16",
+"patron": "nivel_clave",
+"tipo": "SHORT",
+"entrada": 3599.11,
+"sl": 3602.87,
+"tp": 3595.35,
+"tp2r": 3591.6,
+"tp3r": 3587.84,
+"nivel_lo": 3604.21,
+"limit": false,
+"validez_min": 15,
+"riesgo_usd": 50
 }
 ]
