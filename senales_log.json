@@ -398,5 +398,16 @@
 "nivel_lo": 3604.87,
 "vela": "2026-12-22 15:00:00",
 "record": "este nivel como techo: 3 visitas, 1 rechazos, 0 para ambos lados, 2 rupturas"
+},
+{
+"ts": "2026-12-22 16:00:24",
+"patron": "zona_choch",
+"tipo": "SHORT",
+"entrada": 3684.64,
+"sl": 3692.64,
+"tp": 3668.64,
+"limit": true,
+"validez_min": 120,
+"riesgo_usd": 100
 }
 ]
