@@ -229,5 +229,12 @@
 "prio": 3,
 "ancla": 3589.03,
 "titulo": "🔺 🔴 TRIÁNGULO DESCENDENTE SHORT XAUUSD — en prueba"
+},
+{
+"ts": "2026-12-22 13:00:20",
+"dir": "SHORT",
+"prio": 2,
+"ancla": 3574.94,
+"titulo": "🪤 🔴 SHORT XAUUSD — pon LIMIT 3604.48 (en prueba)"
 }
 ]

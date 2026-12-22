@@ -418,5 +418,10 @@
 "ts": "2026-12-22T10:00:23Z",
 "title": "🔺 🔴 TRIÁNGULO DESCENDENTE SHORT XAUUSD — en prueba",
 "message": "05:00 COL | Figura en 15m (vela 04:45 COL)\nCierre bajo el piso del triángulo (techo 3602.27 | piso 3590.08 | altura $21.8)\nEntrada 3589.03 (a mercado) | SL 3604.80 ($15.8)\nT1 3573.26 (1:1) | T2 3557.49 (2R) | T3 3541.72 (3R)\nLotes 0.03 (~$50, en prueba) | Backtest abr–dic: 96 casos, 42% a 2R (+0.25R) | 1ª +0.33R, 2ª +0.16R ✅\n🧩 Confluencias 6/8: ✅ tendencia 4h · ❌ tendencia diaria · ✅ tendencia semanal · ✅ nivel 4h · ✅ camino libre a 2R · ✅ order block H1 · ❌ barrida de liquidez · ✅ sesión Londres/NY (informativo: en backtest sumar señales no subió el % de TP)\n📘 Patrón: 🔺 Triángulos — solo DESCENDENTE SHORT manda entrada; los demás se guardan — en_prueba | backtest causal M15 4-abr→20-dic 2026 a 2R: descendente SHORT 96 casos 42% (+0.25R, ambas mitades +); ascendente SHORT 170 39% (+0.16R, 2ª −0.09R); simétrico LONG 70 40% (+0.20R, 2ª 0.00R); simétrico SHORT 60 30% (−0.10R); ascendente LONG 50 32% (−0.04R); descendente LONG 103 30% (−0.10R)\n🧭 Dirección: libre (sin desplazamiento 15m vigente en 4 h)\n🕯 15m: 04:00 ▼ cuerpo 51% cierre abajo, mecha↑47% | 04:15 ▼ cuerpo 55% cierre abajo | 04:30 ▲ cuerpo 3% cierre medio, mecha↑45%, mecha↓52%"
+},
+{
+"ts": "2026-12-22T13:00:23Z",
+"title": "🪤 🔴 SHORT XAUUSD — pon LIMIT 3604.48 (en prueba)",
+"message": "Trampa abajo: falso rompimiento en 3587.44 (04:30 COL)\nSell LIMIT 3604.48 | SL 3621.15 | T1 3571.15 (2R)\nRiesgo 16.7 | Lotes 0.03 (~$50)\nTecho 3611.15 | Rango 8h 37p | Válida 2 h\n🏛 Macro: Semanal BAJISTA | Diaria MIXTA\n📘 Patrón: 🪤 Trampa (falso rompimiento → borde contrario) — en_prueba | en prueba; resultados reales en signal.json['trampa']['historial']\n🧭 Dirección: libre (sin desplazamiento 15m vigente en 4 h)\n🕯 15m: 07:00 ▲ cuerpo 5% cierre medio, mecha↑53%, mecha↓42% | 07:15 ▼ cuerpo 44% cierre abajo, mecha↑49% | 07:30 ▼ cuerpo 94% cierre abajo"
 }
 ]
