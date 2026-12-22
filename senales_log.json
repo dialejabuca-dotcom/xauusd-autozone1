@@ -217,5 +217,45 @@
 "limit": false,
 "validez_min": 15,
 "riesgo_usd": 50
+},
+{
+"ts": "2026-12-22 04:00:19",
+"patron": "nivel_clave",
+"tipo": "SHORT",
+"entrada": 3613.69,
+"sl": 3628.9,
+"tp": 3598.48,
+"tp2r": 3583.27,
+"tp3r": 3568.06,
+"nivel_lo": 3627.27,
+"limit": false,
+"validez_min": 15,
+"riesgo_usd": 50
+},
+{
+"ts": "2026-12-22 04:00:19",
+"patron": "fig_TRIANGULO_descendente_LONG",
+"tipo": "LONG",
+"entrada": 3611.2,
+"sl": 3608.55,
+"tp": 3616.49,
+"tp1r": 3613.84,
+"tp3r": 3619.14,
+"limit": false,
+"validez_min": 15,
+"riesgo_usd": 50,
+"riesgo": 2.65,
+"push": false,
+"conf": {
+"tend4": false,
+"tendD": false,
+"tendW": false,
+"nivel": true,
+"camino": false,
+"ob": false,
+"liq": false,
+"ses": false
+},
+"vela": "2026-12-22 03:45:00"
 }
 ]
