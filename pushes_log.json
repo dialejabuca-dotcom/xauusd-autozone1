@@ -428,5 +428,10 @@
 "ts": "2026-12-22T13:30:20Z",
 "title": "🧹 🟢 BARRIDA PROFUNDA LONG XAUUSD — en prueba",
 "message": "⚠️ CAMBIO DE DIRECCIÓN: hace 29 min el sistema avisó SHORT en esta zona; ahora ve LONG.\n08:30 COL | Ruptura falsa del rango (spring)\n🧹 Barrió piso 3574.11 por 6.5p (18% del rango) y cerró adentro | mecha 86% | 1 toques previos\nEntrada LIMIT 3571.53 (50% mecha, válida 1 h) | SL 3566.64\nT1 3581.33 (2R) | T2 3586.22 (3R) | T3 3596.01 (5R)\nRiesgo 4.9 | Lotes 0.1 (~$50, en prueba)\nRango 8h 3574–3611 | Backtest 7 meses: 19 casos, 47% a 3R, +0.89R/trade\n🏛 Macro: Semanal BAJISTA | Diaria MIXTA\n📘 Patrón: 🧹 Barrida profunda del rango 8 h (falso rompimiento) — en_prueba | backtest 7 meses: 19 casos, 47% a 3R, +0.89R/trade\n🧭 Dirección: SHORT — desplazamiento 15m 07:45 COL (-8.9p), vigente mientras no cierre sobre 3583.82\n🕯 15m: 07:30 ▼ cuerpo 94% cierre abajo | 07:45 ▼ cuerpo 75% cierre abajo | 08:00 ▲ cuerpo 5% cierre arriba, mecha↓86%"
+},
+{
+"ts": "2026-12-22T13:45:18Z",
+"title": "👀 🔴 ZONA_ALCANZADA SHORT — Monitorear",
+"message": "08:45 COL | Score 139 | CHoCH⬜13v 📐EQH×10 COMP5.3p JudasSobre3p ⏱ACUM2h 🌙AsiaLow ↔LATERAL(44p)+SWEEP\nZona: 3589–3591 | Precio: 3580.03\nEsperando: Esperar confirmación\nKZ: NY⏳ | H1:BAJISTA 📉SELL_MODEL H4:BAJISTA | Sem:ALCISTA\n⚡ Doble Techo H1|AMD Alc|FVG Baj M5|Mom Alc M5\n🏛 Macro: Semanal BAJISTA | Diaria MIXTA\n📘 Patrón: 👀 Zona alcanzada (monitoreo) — activo | solo monitoreo\n🧭 Dirección: SHORT — desplazamiento 15m 07:45 COL (-8.9p), vigente mientras no cierre sobre 3583.82\n🕯 15m: 07:45 ▼ cuerpo 75% cierre abajo | 08:00 ▲ cuerpo 5% cierre arriba, mecha↓86% | 08:15 ▲ cuerpo 52% cierre arriba"
 }
 ]
