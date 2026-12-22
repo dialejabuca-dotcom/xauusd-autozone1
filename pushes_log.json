@@ -408,5 +408,10 @@
 "ts": "2026-12-22T08:00:19Z",
 "title": "🧲 LIQUIDEZ abajo 3589–3593 (3 toques) — referencia",
 "message": "03:00 COL | Rango 8h 3589.38–3628.73 (39p)\nStops acumulados en el piso 3589.38–3593.31\nSi barre ≤ 3583.47 y cierra adentro → posible LONG (llega aviso 🧹)\nNo entrar en la ruptura: en rango ~80% fallan (Al Brooks)\n🏛 Macro: Semanal BAJISTA | Diaria MIXTA\n📘 Patrón: 🧲 Liquidez acumulada (referencia) — referencia | aviso, ~0.8 por día\n🧭 Dirección: SHORT — desplazamiento 15m 23:00 COL (-7.2p), vigente mientras no cierre sobre 3610.96\n🕯 15m: 02:00 ▲ cuerpo 28% cierre arriba, mecha↓52% | 02:15 ▼ cuerpo 2% cierre abajo, mecha↑91% | 02:30 ▼ cuerpo 44% cierre abajo, mecha↑54%"
+},
+{
+"ts": "2026-12-22T08:45:18Z",
+"title": "🪤 CANCELA la limit SHORT 3623.69",
+"message": "Pasaron 2 h y no se llenó. Quita la orden, no la persigas.\n🏛 Macro: Semanal BAJISTA | Diaria MIXTA\n📘 Patrón: 🪤 Trampa (falso rompimiento → borde contrario) — en_prueba | en prueba; resultados reales en signal.json['trampa']['historial']\n🧭 Dirección: libre (sin desplazamiento 15m vigente en 4 h)\n🕯 15m: 02:45 ▲ cuerpo 49% cierre medio, mecha↑50% | 03:00 ▼ cuerpo 35% cierre abajo, mecha↑41% | 03:15 ▲ cuerpo 73% cierre arriba"
 }
 ]

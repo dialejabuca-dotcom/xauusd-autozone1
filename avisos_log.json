@@ -215,5 +215,12 @@
 "prio": 1,
 "ancla": 3595.39,
 "titulo": "🧲 LIQUIDEZ abajo 3589–3593 (3 toques) — referencia"
+},
+{
+"ts": "2026-12-22 08:45:16",
+"dir": "SHORT",
+"prio": 0,
+"ancla": 3596.33,
+"titulo": "🪤 CANCELA la limit SHORT 3623.69"
 }
 ]
