@@ -566,5 +566,16 @@
 "ses": true
 },
 "vela": "2026-12-23 12:15:00"
+},
+{
+"ts": "2026-12-23 14:00:20",
+"patron": "zona_choch",
+"tipo": "SHORT",
+"entrada": 3590.74,
+"sl": 3598.74,
+"tp": 3574.74,
+"limit": true,
+"validez_min": 120,
+"riesgo_usd": 100
 }
 ]
