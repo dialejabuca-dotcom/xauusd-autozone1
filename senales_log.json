@@ -500,5 +500,31 @@
 "limit": false,
 "validez_min": 15,
 "riesgo_usd": 50
+},
+{
+"ts": "2026-12-23 07:00:20",
+"patron": "fig_HCH_SHORT",
+"tipo": "SHORT",
+"entrada": 3595.38,
+"sl": 3599.67,
+"tp": 3586.79,
+"tp1r": 3591.09,
+"tp3r": 3582.5,
+"limit": false,
+"validez_min": 15,
+"riesgo_usd": 50,
+"riesgo": 4.29,
+"push": true,
+"conf": {
+"tend4": true,
+"tendD": false,
+"tendW": true,
+"nivel": true,
+"camino": false,
+"ob": false,
+"liq": false,
+"ses": false
+},
+"vela": "2026-12-23 06:45:00"
 }
 ]
