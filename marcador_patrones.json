@@ -1,8 +1,28 @@
 {
- "actualizado": "2026-12-22 22:41:51",
+ "actualizado": "2026-12-23 22:00:37",
  "explicacion": "enviadas = avisos con push; llenadas = se ejecutó la entrada; TP = llegó a 2R; SL; r_por_trade sobre cerradas. \"(sin push)\" = se registra pero no te llega.",
  "desde": "2026-12-15 21:45",
  "patrones": {
+  "barrida_profunda": {
+   "nombre": "🧹 Barrida",
+   "push": true,
+   "etapa_actual": true,
+   "enviadas": 1,
+   "llenadas": 1,
+   "pct_llenadas": 100,
+   "sin_llenar": 0,
+   "abiertas": 0,
+   "cerradas": 1,
+   "tp": 1,
+   "sl": 0,
+   "pct_tp": 100,
+   "r_total": 2.06,
+   "r_por_trade": 2.06,
+   "usd": 211.26,
+   "primera": "2026-12-23 10:30",
+   "ultima": "2026-12-23 10:30",
+   "estado": "pocos casos cerrados (1), seguir midiendo"
+  },
   "barrida_profunda (antes de v17.33)": {
    "nombre": "🧹 Barrida (antes de v17.33)",
    "push": true,
@@ -43,6 +63,26 @@
    "ultima": "2026-12-17 08:30",
    "estado": "pocos casos cerrados (3), seguir midiendo"
   },
+  "fig_BANDERA_LONG (sin push)": {
+   "nombre": "🚩 BANDERA LONG",
+   "push": false,
+   "etapa_actual": true,
+   "enviadas": 1,
+   "llenadas": 1,
+   "pct_llenadas": 100,
+   "sin_llenar": 0,
+   "abiertas": 1,
+   "cerradas": 0,
+   "tp": 0,
+   "sl": 0,
+   "pct_tp": null,
+   "r_total": 0,
+   "r_por_trade": null,
+   "usd": 0,
+   "primera": "2026-12-23 15:00",
+   "ultima": "2026-12-23 15:00",
+   "estado": "pocos casos cerrados (0), seguir midiendo"
+  },
   "fig_BANDERA_SHORT (sin push)": {
    "nombre": "🚩 BANDERA SHORT",
    "push": false,
@@ -61,6 +101,46 @@
    "usd": -193.77,
    "primera": "2026-12-22 01:45",
    "ultima": "2026-12-22 01:45",
+   "estado": "pocos casos cerrados (1), seguir midiendo"
+  },
+  "fig_HCH_SHORT": {
+   "nombre": "👤 HCH SHORT",
+   "push": true,
+   "etapa_actual": true,
+   "enviadas": 1,
+   "llenadas": 1,
+   "pct_llenadas": 100,
+   "sin_llenar": 0,
+   "abiertas": 0,
+   "cerradas": 1,
+   "tp": 0,
+   "sl": 1,
+   "pct_tp": 0,
+   "r_total": -1.03,
+   "r_por_trade": -1.03,
+   "usd": -44.14,
+   "primera": "2026-12-23 02:00",
+   "ultima": "2026-12-23 02:00",
+   "estado": "pocos casos cerrados (1), seguir midiendo"
+  },
+  "fig_TRIANGULO_ascendente_SHORT (sin push)": {
+   "nombre": "🔺 TRIANGULO ascendente SHORT",
+   "push": false,
+   "etapa_actual": true,
+   "enviadas": 1,
+   "llenadas": 1,
+   "pct_llenadas": 100,
+   "sin_llenar": 0,
+   "abiertas": 0,
+   "cerradas": 1,
+   "tp": 1,
+   "sl": 0,
+   "pct_tp": 100,
+   "r_total": 1.62,
+   "r_por_trade": 1.62,
+   "usd": 163.33,
+   "primera": "2026-12-23 07:30",
+   "ultima": "2026-12-23 07:30",
    "estado": "pocos casos cerrados (1), seguir midiendo"
   },
   "fig_TRIANGULO_descendente_LONG (sin push)": {
@@ -103,25 +183,65 @@
    "ultima": "2026-12-22 05:00",
    "estado": "pocos casos cerrados (3), seguir midiendo"
   },
+  "fig_TRIANGULO_simetrico_LONG (sin push)": {
+   "nombre": "🔺 TRIANGULO simetrico LONG",
+   "push": false,
+   "etapa_actual": true,
+   "enviadas": 1,
+   "llenadas": 1,
+   "pct_llenadas": 100,
+   "sin_llenar": 0,
+   "abiertas": 0,
+   "cerradas": 1,
+   "tp": 0,
+   "sl": 1,
+   "pct_tp": 0,
+   "r_total": -0.71,
+   "r_por_trade": -0.71,
+   "usd": -122.46,
+   "primera": "2026-12-22 21:45",
+   "ultima": "2026-12-22 21:45",
+   "estado": "pocos casos cerrados (1), seguir midiendo"
+  },
+  "fig_TRIANGULO_simetrico_SHORT (sin push)": {
+   "nombre": "🔺 TRIANGULO simetrico SHORT",
+   "push": false,
+   "etapa_actual": true,
+   "enviadas": 1,
+   "llenadas": 1,
+   "pct_llenadas": 100,
+   "sin_llenar": 0,
+   "abiertas": 0,
+   "cerradas": 1,
+   "tp": 0,
+   "sl": 1,
+   "pct_tp": 0,
+   "r_total": -1.03,
+   "r_por_trade": -1.03,
+   "usd": -177.02,
+   "primera": "2026-12-22 23:00",
+   "ultima": "2026-12-22 23:00",
+   "estado": "pocos casos cerrados (1), seguir midiendo"
+  },
   "nivel_clave": {
    "nombre": "🔑 Nivel clave",
    "push": true,
    "etapa_actual": true,
-   "enviadas": 4,
-   "llenadas": 4,
+   "enviadas": 6,
+   "llenadas": 6,
    "pct_llenadas": 100,
    "sin_llenar": 0,
-   "abiertas": 1,
-   "cerradas": 3,
-   "tp": 2,
-   "sl": 1,
-   "pct_tp": 67,
-   "r_total": 2.64,
-   "r_por_trade": 0.88,
-   "usd": 442.57,
+   "abiertas": 0,
+   "cerradas": 6,
+   "tp": 3,
+   "sl": 3,
+   "pct_tp": 50,
+   "r_total": 1.81,
+   "r_por_trade": 0.3,
+   "usd": 440.21,
    "primera": "2026-12-21 14:15",
-   "ultima": "2026-12-22 16:45",
-   "estado": "pocos casos cerrados (3), seguir midiendo"
+   "ultima": "2026-12-23 07:30",
+   "estado": "pocos casos cerrados (6), seguir midiendo"
   },
   "nivel_dentro": {
    "nombre": "🔑 Rechazo desde adentro",
@@ -151,17 +271,37 @@
    "llenadas": 2,
    "pct_llenadas": 100,
    "sin_llenar": 0,
-   "abiertas": 1,
-   "cerradas": 1,
-   "tp": 1,
+   "abiertas": 0,
+   "cerradas": 2,
+   "tp": 2,
    "sl": 0,
    "pct_tp": 100,
-   "r_total": 1.61,
-   "r_por_trade": 1.61,
-   "usd": 196.11,
+   "r_total": 4.0,
+   "r_por_trade": 2.0,
+   "usd": 584.71,
    "primera": "2026-12-22 01:30",
    "ultima": "2026-12-22 10:30",
-   "estado": "pocos casos cerrados (1), seguir midiendo"
+   "estado": "pocos casos cerrados (2), seguir midiendo"
+  },
+  "trampa (sin push)": {
+   "nombre": "🪤 Trampa",
+   "push": false,
+   "etapa_actual": false,
+   "enviadas": 4,
+   "llenadas": 2,
+   "pct_llenadas": 50,
+   "sin_llenar": 2,
+   "abiertas": 0,
+   "cerradas": 2,
+   "tp": 1,
+   "sl": 1,
+   "pct_tp": 50,
+   "r_total": 1.0,
+   "r_por_trade": 0.5,
+   "usd": 231.9,
+   "primera": "2026-12-22 20:15",
+   "ultima": "2026-12-23 10:15",
+   "estado": "pocos casos cerrados (2), seguir midiendo"
   },
   "trampa": {
    "nombre": "🪤 Trampa",
@@ -171,17 +311,37 @@
    "llenadas": 3,
    "pct_llenadas": 21,
    "sin_llenar": 11,
-   "abiertas": 1,
-   "cerradas": 2,
+   "abiertas": 0,
+   "cerradas": 3,
    "tp": 1,
    "sl": 0,
-   "pct_tp": 50,
-   "r_total": 1.9,
-   "r_por_trade": 0.95,
-   "usd": 159.06,
+   "pct_tp": 33,
+   "r_total": 2.89,
+   "r_por_trade": 0.96,
+   "usd": 323.86,
    "primera": "2026-12-17 23:45",
    "ultima": "2026-12-22 08:00",
-   "estado": "casi nunca se llena (3 de 14) · pocos casos cerrados (2), seguir midiendo"
+   "estado": "casi nunca se llena (3 de 14) · pocos casos cerrados (3), seguir midiendo"
+  },
+  "zona_choch": {
+   "nombre": "⚡ Zona+CHoCH",
+   "push": true,
+   "etapa_actual": true,
+   "enviadas": 1,
+   "llenadas": 1,
+   "pct_llenadas": 100,
+   "sin_llenar": 0,
+   "abiertas": 0,
+   "cerradas": 1,
+   "tp": 1,
+   "sl": 0,
+   "pct_tp": 100,
+   "r_total": 2.0,
+   "r_por_trade": 2.0,
+   "usd": 160.0,
+   "primera": "2026-12-23 09:00",
+   "ultima": "2026-12-23 09:00",
+   "estado": "pocos casos cerrados (1), seguir midiendo"
   },
   "zona_choch (antes de v17.25/26)": {
    "nombre": "⚡ Zona+CHoCH (antes de v17.25/26)",
@@ -211,17 +371,17 @@
    "llenadas": 2,
    "pct_llenadas": 50,
    "sin_llenar": 2,
-   "abiertas": 1,
-   "cerradas": 1,
-   "tp": 0,
+   "abiertas": 0,
+   "cerradas": 2,
+   "tp": 1,
    "sl": 0,
-   "pct_tp": 0,
-   "r_total": 0.04,
-   "r_por_trade": 0.04,
-   "usd": 3.26,
+   "pct_tp": 50,
+   "r_total": 2.04,
+   "r_por_trade": 1.02,
+   "usd": 126.86,
    "primera": "2026-12-18 04:45",
    "ultima": "2026-12-22 11:30",
-   "estado": "pocos casos cerrados (1), seguir midiendo"
+   "estado": "pocos casos cerrados (2), seguir midiendo"
   }
  },
  "por_semana": {
@@ -269,10 +429,20 @@
   },
   "semana del 2026-12-20": {
    "barrida_profunda": {
-    "enviadas": 1,
-    "llenadas": 0,
+    "enviadas": 2,
+    "llenadas": 1,
     "sin_llenar": 1,
     "abiertas": 0,
+    "tp": 1,
+    "sl": 0,
+    "r_total": 2.06,
+    "usd": 211.26
+   },
+   "fig_BANDERA_LONG (sin push)": {
+    "enviadas": 1,
+    "llenadas": 1,
+    "sin_llenar": 0,
+    "abiertas": 1,
     "tp": 0,
     "sl": 0,
     "r_total": 0,
@@ -287,6 +457,26 @@
     "sl": 1,
     "r_total": -1.23,
     "usd": -193.77
+   },
+   "fig_HCH_SHORT": {
+    "enviadas": 1,
+    "llenadas": 1,
+    "sin_llenar": 0,
+    "abiertas": 0,
+    "tp": 0,
+    "sl": 1,
+    "r_total": -1.03,
+    "usd": -44.14
+   },
+   "fig_TRIANGULO_ascendente_SHORT (sin push)": {
+    "enviadas": 1,
+    "llenadas": 1,
+    "sin_llenar": 0,
+    "abiertas": 0,
+    "tp": 1,
+    "sl": 0,
+    "r_total": 1.62,
+    "usd": 163.33
    },
    "fig_TRIANGULO_descendente_LONG (sin push)": {
     "enviadas": 5,
@@ -308,15 +498,35 @@
     "r_total": 3.12,
     "usd": 439.09
    },
-   "nivel_clave": {
-    "enviadas": 4,
-    "llenadas": 4,
+   "fig_TRIANGULO_simetrico_LONG (sin push)": {
+    "enviadas": 1,
+    "llenadas": 1,
     "sin_llenar": 0,
-    "abiertas": 1,
-    "tp": 2,
+    "abiertas": 0,
+    "tp": 0,
     "sl": 1,
-    "r_total": 2.64,
-    "usd": 442.57
+    "r_total": -0.71,
+    "usd": -122.46
+   },
+   "fig_TRIANGULO_simetrico_SHORT (sin push)": {
+    "enviadas": 1,
+    "llenadas": 1,
+    "sin_llenar": 0,
+    "abiertas": 0,
+    "tp": 0,
+    "sl": 1,
+    "r_total": -1.03,
+    "usd": -177.02
+   },
+   "nivel_clave": {
+    "enviadas": 6,
+    "llenadas": 6,
+    "sin_llenar": 0,
+    "abiertas": 0,
+    "tp": 3,
+    "sl": 3,
+    "r_total": 1.81,
+    "usd": 440.21
    },
    "nivel_dentro": {
     "enviadas": 3,
@@ -332,41 +542,51 @@
     "enviadas": 2,
     "llenadas": 2,
     "sin_llenar": 0,
-    "abiertas": 1,
-    "tp": 1,
+    "abiertas": 0,
+    "tp": 2,
     "sl": 0,
-    "r_total": 1.61,
-    "usd": 196.11
+    "r_total": 4.0,
+    "usd": 584.71
    },
    "trampa": {
     "enviadas": 9,
     "llenadas": 2,
     "sin_llenar": 7,
-    "abiertas": 1,
+    "abiertas": 0,
     "tp": 1,
     "sl": 0,
-    "r_total": 2.0,
-    "usd": 173.4
+    "r_total": 2.99,
+    "usd": 338.2
+   },
+   "trampa (sin push)": {
+    "enviadas": 4,
+    "llenadas": 2,
+    "sin_llenar": 2,
+    "abiertas": 0,
+    "tp": 1,
+    "sl": 1,
+    "r_total": 1.0,
+    "usd": 231.9
    },
    "zona_choch": {
-    "enviadas": 2,
-    "llenadas": 1,
+    "enviadas": 3,
+    "llenadas": 2,
     "sin_llenar": 1,
-    "abiertas": 1,
-    "tp": 0,
+    "abiertas": 0,
+    "tp": 2,
     "sl": 0,
-    "r_total": 0,
-    "usd": 0
+    "r_total": 4.0,
+    "usd": 283.6
    },
    "TOTAL (con push)": {
-    "enviadas": 22,
-    "llenadas": 13,
+    "enviadas": 27,
+    "llenadas": 18,
     "sin_llenar": 9,
-    "abiertas": 3,
-    "tp": 8,
-    "sl": 2,
-    "r_total": 14.13,
-    "usd": 1903.16
+    "abiertas": 0,
+    "tp": 12,
+    "sl": 5,
+    "r_total": 19.32,
+    "usd": 2516.32
    }
   }
  },
@@ -624,55 +844,167 @@
     "r_total": -1.12,
     "usd": -175.9
    },
+   "fig_TRIANGULO_simetrico_LONG (sin push)": {
+    "enviadas": 1,
+    "llenadas": 1,
+    "sin_llenar": 0,
+    "abiertas": 0,
+    "tp": 0,
+    "sl": 1,
+    "r_total": -0.71,
+    "usd": -122.46
+   },
+   "fig_TRIANGULO_simetrico_SHORT (sin push)": {
+    "enviadas": 1,
+    "llenadas": 1,
+    "sin_llenar": 0,
+    "abiertas": 0,
+    "tp": 0,
+    "sl": 1,
+    "r_total": -1.03,
+    "usd": -177.02
+   },
    "nivel_clave": {
     "enviadas": 2,
     "llenadas": 2,
     "sin_llenar": 0,
-    "abiertas": 1,
+    "abiertas": 0,
     "tp": 1,
-    "sl": 0,
-    "r_total": 1.65,
-    "usd": 245.13
+    "sl": 1,
+    "r_total": 0.31,
+    "usd": 194.72
    },
    "nivel_dentro_temprana (sin push)": {
     "enviadas": 2,
     "llenadas": 2,
     "sin_llenar": 0,
-    "abiertas": 1,
-    "tp": 1,
+    "abiertas": 0,
+    "tp": 2,
     "sl": 0,
-    "r_total": 1.61,
-    "usd": 196.11
+    "r_total": 4.0,
+    "usd": 584.71
    },
    "trampa": {
     "enviadas": 2,
     "llenadas": 1,
     "sin_llenar": 1,
-    "abiertas": 1,
+    "abiertas": 0,
     "tp": 0,
     "sl": 0,
-    "r_total": 0,
-    "usd": 0
+    "r_total": 0.99,
+    "usd": 164.8
+   },
+   "trampa (sin push)": {
+    "enviadas": 2,
+    "llenadas": 1,
+    "sin_llenar": 1,
+    "abiertas": 0,
+    "tp": 0,
+    "sl": 1,
+    "r_total": -1.0,
+    "usd": -104.1
    },
    "zona_choch": {
     "enviadas": 2,
     "llenadas": 1,
     "sin_llenar": 1,
+    "abiertas": 0,
+    "tp": 1,
+    "sl": 0,
+    "r_total": 2.0,
+    "usd": 123.6
+   },
+   "TOTAL (con push)": {
+    "enviadas": 8,
+    "llenadas": 5,
+    "sin_llenar": 3,
+    "abiertas": 0,
+    "tp": 2,
+    "sl": 2,
+    "r_total": 2.18,
+    "usd": 307.22
+   }
+  },
+  "2026-12-23": {
+   "barrida_profunda": {
+    "enviadas": 1,
+    "llenadas": 1,
+    "sin_llenar": 0,
+    "abiertas": 0,
+    "tp": 1,
+    "sl": 0,
+    "r_total": 2.06,
+    "usd": 211.26
+   },
+   "fig_BANDERA_LONG (sin push)": {
+    "enviadas": 1,
+    "llenadas": 1,
+    "sin_llenar": 0,
     "abiertas": 1,
     "tp": 0,
     "sl": 0,
     "r_total": 0,
     "usd": 0
    },
-   "TOTAL (con push)": {
-    "enviadas": 8,
-    "llenadas": 5,
-    "sin_llenar": 3,
-    "abiertas": 3,
+   "fig_HCH_SHORT": {
+    "enviadas": 1,
+    "llenadas": 1,
+    "sin_llenar": 0,
+    "abiertas": 0,
+    "tp": 0,
+    "sl": 1,
+    "r_total": -1.03,
+    "usd": -44.14
+   },
+   "fig_TRIANGULO_ascendente_SHORT (sin push)": {
+    "enviadas": 1,
+    "llenadas": 1,
+    "sin_llenar": 0,
+    "abiertas": 0,
+    "tp": 1,
+    "sl": 0,
+    "r_total": 1.62,
+    "usd": 163.33
+   },
+   "nivel_clave": {
+    "enviadas": 2,
+    "llenadas": 2,
+    "sin_llenar": 0,
+    "abiertas": 0,
     "tp": 1,
     "sl": 1,
-    "r_total": 0.53,
-    "usd": 69.23
+    "r_total": 0.51,
+    "usd": 48.05
+   },
+   "trampa (sin push)": {
+    "enviadas": 2,
+    "llenadas": 1,
+    "sin_llenar": 1,
+    "abiertas": 0,
+    "tp": 1,
+    "sl": 0,
+    "r_total": 2.0,
+    "usd": 336.0
+   },
+   "zona_choch": {
+    "enviadas": 1,
+    "llenadas": 1,
+    "sin_llenar": 0,
+    "abiertas": 0,
+    "tp": 1,
+    "sl": 0,
+    "r_total": 2.0,
+    "usd": 160.0
+   },
+   "TOTAL (con push)": {
+    "enviadas": 5,
+    "llenadas": 5,
+    "sin_llenar": 0,
+    "abiertas": 0,
+    "tp": 3,
+    "sl": 2,
+    "r_total": 3.54,
+    "usd": 375.17
    }
   }
  },
@@ -810,6 +1142,144 @@
      "tp": 0,
      "sl": 0,
      "r_total": 0.04
+    }
+   }
+  },
+  {
+   "fecha": "2026-12-23",
+   "tabla": {
+    "barrida_profunda": {
+     "enviadas": 1,
+     "llenadas": 1,
+     "tp": 1,
+     "sl": 0,
+     "r_total": 2.06
+    },
+    "barrida_profunda (antes de v17.33)": {
+     "enviadas": 1,
+     "llenadas": 0,
+     "tp": 0,
+     "sl": 0,
+     "r_total": 0
+    },
+    "doble_suelo_techo": {
+     "enviadas": 3,
+     "llenadas": 3,
+     "tp": 0,
+     "sl": 3,
+     "r_total": -2.0
+    },
+    "fig_BANDERA_LONG (sin push)": {
+     "enviadas": 1,
+     "llenadas": 1,
+     "tp": 0,
+     "sl": 0,
+     "r_total": 0
+    },
+    "fig_BANDERA_SHORT (sin push)": {
+     "enviadas": 1,
+     "llenadas": 1,
+     "tp": 0,
+     "sl": 1,
+     "r_total": -1.23
+    },
+    "fig_HCH_SHORT": {
+     "enviadas": 1,
+     "llenadas": 1,
+     "tp": 0,
+     "sl": 1,
+     "r_total": -1.03
+    },
+    "fig_TRIANGULO_ascendente_SHORT (sin push)": {
+     "enviadas": 1,
+     "llenadas": 1,
+     "tp": 1,
+     "sl": 0,
+     "r_total": 1.62
+    },
+    "fig_TRIANGULO_descendente_LONG (sin push)": {
+     "enviadas": 5,
+     "llenadas": 5,
+     "tp": 0,
+     "sl": 5,
+     "r_total": -4.7
+    },
+    "fig_TRIANGULO_descendente_SHORT": {
+     "enviadas": 3,
+     "llenadas": 3,
+     "tp": 2,
+     "sl": 1,
+     "r_total": 3.12
+    },
+    "fig_TRIANGULO_simetrico_LONG (sin push)": {
+     "enviadas": 1,
+     "llenadas": 1,
+     "tp": 0,
+     "sl": 1,
+     "r_total": -0.71
+    },
+    "fig_TRIANGULO_simetrico_SHORT (sin push)": {
+     "enviadas": 1,
+     "llenadas": 1,
+     "tp": 0,
+     "sl": 1,
+     "r_total": -1.03
+    },
+    "nivel_clave": {
+     "enviadas": 6,
+     "llenadas": 6,
+     "tp": 3,
+     "sl": 3,
+     "r_total": 1.81
+    },
+    "nivel_dentro": {
+     "enviadas": 3,
+     "llenadas": 3,
+     "tp": 3,
+     "sl": 0,
+     "r_total": 6.37
+    },
+    "nivel_dentro_temprana (sin push)": {
+     "enviadas": 2,
+     "llenadas": 2,
+     "tp": 2,
+     "sl": 0,
+     "r_total": 4.0
+    },
+    "trampa (sin push)": {
+     "enviadas": 4,
+     "llenadas": 2,
+     "tp": 1,
+     "sl": 1,
+     "r_total": 1.0
+    },
+    "trampa": {
+     "enviadas": 14,
+     "llenadas": 3,
+     "tp": 1,
+     "sl": 0,
+     "r_total": 2.89
+    },
+    "zona_choch": {
+     "enviadas": 1,
+     "llenadas": 1,
+     "tp": 1,
+     "sl": 0,
+     "r_total": 2.0
+    },
+    "zona_choch (antes de v17.25/26)": {
+     "enviadas": 8,
+     "llenadas": 5,
+     "tp": 1,
+     "sl": 4,
+     "r_total": -2.0
+    },
+    "zona_choch (antes de v17.33)": {
+     "enviadas": 4,
+     "llenadas": 2,
+     "tp": 1,
+     "sl": 0,
+     "r_total": 2.04
     }
    }
   }
