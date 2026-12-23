@@ -460,5 +460,31 @@
 "ses": false
 },
 "vela": "2026-12-23 02:30:00"
+},
+{
+"ts": "2026-12-23 04:00:32",
+"patron": "fig_TRIANGULO_simetrico_SHORT",
+"tipo": "SHORT",
+"entrada": 3595.63,
+"sl": 3612.82,
+"tp": 3561.24,
+"tp1r": 3578.43,
+"tp3r": 3544.04,
+"limit": false,
+"validez_min": 15,
+"riesgo_usd": 50,
+"riesgo": 17.2,
+"push": false,
+"conf": {
+"tend4": true,
+"tendD": false,
+"tendW": true,
+"nivel": true,
+"camino": false,
+"ob": true,
+"liq": true,
+"ses": false
+},
+"vela": "2026-12-23 03:45:00"
 }
 ]
