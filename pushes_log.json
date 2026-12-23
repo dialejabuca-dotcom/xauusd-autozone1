@@ -538,5 +538,10 @@
 "ts": "2026-12-23T14:45:31Z",
 "title": "✅ SE LLENÓ tu LIMIT ⚡ SHORT 3590.74",
 "message": "09:45 COL\n✅ SE LLENÓ tu LIMIT ⚡ SHORT 3590.74 (09:40 COL) | SL 3598.74 | 1R 3582.74 | 2R 3574.74 | precio ahora 3590.36\nYa estás adentro: no la vuelvas a poner.\n🧭 Dirección: LONG — desplazamiento 15m 09:30 COL (+9.4p), vigente mientras no cierre bajo 3581.01\n🕯 15m: 09:00 ▲ cuerpo 82% cierre arriba | 09:15 ▼ cuerpo 72% cierre abajo | 09:30 ▲ cuerpo 64% cierre arriba"
+},
+{
+"ts": "2026-12-23T15:30:18Z",
+"title": "🧹 🟢 BARRIDA PROFUNDA LONG XAUUSD — en prueba",
+"message": "10:30 COL | Ruptura falsa del rango (spring)\n🧹 Barrió piso 3574.88 por 6.1p (16% del rango) y cerró adentro | mecha 88% | 5 toques previos\nEntrada A MERCADO ahora 3578.06 (la LIMIT 50% mecha 3573.41 queda a $4.7) | SL 3567.79\nT1 3598.61 (2R) | T2 3608.88 (3R) | T3 3629.42 (5R)\nRiesgo 10.3 | Lotes 0.05 (~$50, en prueba)\nRango 8h 3575–3613 | Backtest 7 meses: 19 casos, 47% a 3R, +0.89R/trade\n🏛 Macro: Semanal BAJISTA | Diaria MIXTA | 📍 Entrada DENTRO del nivel 3569–3591 (7 toques)\n📘 Patrón: 🧹 Barrida profunda del rango 8 h (falso rompimiento) — en_prueba | backtest 7 meses: 19 casos, 47% a 3R, +0.89R/trade\n🧭 Dirección: libre (sin desplazamiento 15m vigente en 4 h)\n🕯 15m: 09:45 ▼ cuerpo 44% cierre abajo, mecha↑49% | 10:00 ▼ cuerpo 30% cierre medio, mecha↓45% | 10:15 ▼ cuerpo 7% cierre arriba, mecha↓88%"
 }
 ]

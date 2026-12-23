@@ -577,5 +577,18 @@
 "limit": true,
 "validez_min": 120,
 "riesgo_usd": 100
+},
+{
+"ts": "2026-12-23 15:30:16",
+"patron": "barrida_profunda",
+"tipo": "LONG",
+"entrada": 3578.06,
+"sl": 3567.79,
+"tp": 3598.61,
+"tp3r": 3608.88,
+"tp5r": 3629.42,
+"limit": false,
+"validez_min": 60,
+"riesgo_usd": 50
 }
 ]
