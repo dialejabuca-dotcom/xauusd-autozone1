@@ -1,7 +1,7 @@
 {
- "actualizado": "2026-12-23T00:15:16Z",
- "precio": 3604.33,
- "atr_h4": 23.74,
+ "actualizado": "2026-12-23T04:30:30Z",
+ "precio": 3591.38,
+ "atr_h4": 24.74,
  "tendencia_semanal": "BAJISTA",
  "tendencia_diaria": "MIXTA",
  "semana": {
@@ -25,78 +25,8 @@
  },
  "niveles": [
   {
-   "lo": 3604.09,
-   "hi": 3630.91,
-   "pivotes": 3,
-   "primer": "2026-11-26 00:00:00",
-   "ultimo": "2026-12-18 12:00:00",
-   "toques": [
-    {
-     "t": "2026-11-19 20:00:00",
-     "desde": "arriba",
-     "resultado": "ruptura"
-    },
-    {
-     "t": "2026-11-23 00:00:00",
-     "desde": "abajo",
-     "resultado": "ruptura"
-    },
-    {
-     "t": "2026-11-26 00:00:00",
-     "desde": "abajo",
-     "resultado": "rechazo"
-    },
-    {
-     "t": "2026-11-27 00:00:00",
-     "desde": "abajo",
-     "resultado": "ruptura"
-    },
-    {
-     "t": "2026-11-30 12:00:00",
-     "desde": "arriba",
-     "resultado": "ruptura"
-    },
-    {
-     "t": "2026-12-16 12:00:00",
-     "desde": "arriba",
-     "resultado": "rechazo"
-    },
-    {
-     "t": "2026-12-18 12:00:00",
-     "desde": "arriba",
-     "resultado": "rechazo"
-    },
-    {
-     "t": "2026-12-21 12:00:00",
-     "desde": "arriba",
-     "resultado": "ruptura"
-    }
-   ],
-   "roto_hacia_abajo": [
-    "2026-11-19 20:00:00",
-    "2026-11-30 12:00:00",
-    "2026-12-21 12:00:00"
-   ],
-   "roto_hacia_arriba": [
-    "2026-11-23 00:00:00",
-    "2026-11-27 00:00:00"
-   ],
-   "cambio_a_techo": true,
-   "cambio_a_piso": true,
-   "historia": "piso 19-Nov ROTO → techo 23-Nov ROTO → techo 26-Nov → techo 27-Nov ROTO → piso 30-Nov ROTO → piso 16-Dec → piso 18-Dec → piso 21-Dec ROTO",
-   "reaccion_desde": 3638.03,
-   "papel": "DENTRO",
-   "prob_rechazo": 0.61,
-   "toques_medidos": 8,
-   "rechazos": 3,
-   "a_favor_semanal": false,
-   "a_favor_diaria": false,
-   "en_contra_diaria": false,
-   "dist": 0.24
-  },
-  {
-   "lo": 3568.93,
-   "hi": 3590.98,
+   "lo": 3568.83,
+   "hi": 3591.08,
    "pivotes": 2,
    "primer": "2026-12-01 00:00:00",
    "ultimo": "2026-12-02 00:00:00",
@@ -148,7 +78,7 @@
    "cambio_a_techo": true,
    "cambio_a_piso": true,
    "historia": "piso 20-Nov ROTO → techo 22-Nov ROTO → piso 24-Nov ROTO → techo 25-Nov ROTO → piso 01-Dec → piso 02-Dec → piso 22-Dec",
-   "reaccion_desde": 3598.1,
+   "reaccion_desde": 3598.5,
    "papel": "SOPORTE",
    "prob_rechazo": 0.61,
    "toques_medidos": 7,
@@ -156,14 +86,14 @@
    "a_favor_semanal": false,
    "a_favor_diaria": false,
    "en_contra_diaria": false,
-   "dist": 13.35
+   "dist": 0.3
   },
   {
-   "lo": 3628.71,
-   "hi": 3656.51,
-   "pivotes": 3,
-   "primer": "2026-12-04 08:00:00",
-   "ultimo": "2026-12-14 16:00:00",
+   "lo": 3603.99,
+   "hi": 3633.56,
+   "pivotes": 4,
+   "primer": "2026-11-26 00:00:00",
+   "ultimo": "2026-12-18 12:00:00",
    "toques": [
     {
      "t": "2026-11-19 20:00:00",
@@ -173,15 +103,90 @@
     {
      "t": "2026-11-23 00:00:00",
      "desde": "abajo",
+     "resultado": "ruptura"
+    },
+    {
+     "t": "2026-11-26 00:00:00",
+     "desde": "abajo",
      "resultado": "rechazo"
     },
     {
      "t": "2026-11-27 00:00:00",
      "desde": "abajo",
+     "resultado": "ruptura"
+    },
+    {
+     "t": "2026-11-30 12:00:00",
+     "desde": "arriba",
+     "resultado": "ruptura"
+    },
+    {
+     "t": "2026-12-04 04:00:00",
+     "desde": "arriba",
+     "resultado": "rechazo"
+    },
+    {
+     "t": "2026-12-16 12:00:00",
+     "desde": "arriba",
+     "resultado": "rechazo"
+    },
+    {
+     "t": "2026-12-18 12:00:00",
+     "desde": "arriba",
+     "resultado": "rechazo"
+    },
+    {
+     "t": "2026-12-21 12:00:00",
+     "desde": "arriba",
+     "resultado": "ruptura"
+    }
+   ],
+   "roto_hacia_abajo": [
+    "2026-11-19 20:00:00",
+    "2026-11-30 12:00:00",
+    "2026-12-21 12:00:00"
+   ],
+   "roto_hacia_arriba": [
+    "2026-11-23 00:00:00",
+    "2026-11-27 00:00:00"
+   ],
+   "cambio_a_techo": true,
+   "cambio_a_piso": true,
+   "historia": "techo 23-Nov ROTO → techo 26-Nov → techo 27-Nov ROTO → piso 30-Nov ROTO → piso 04-Dec → piso 16-Dec → piso 18-Dec → piso 21-Dec ROTO",
+   "reaccion_desde": 3596.57,
+   "papel": "RESISTENCIA",
+   "prob_rechazo": 0.76,
+   "toques_medidos": 9,
+   "rechazos": 4,
+   "a_favor_semanal": true,
+   "a_favor_diaria": false,
+   "en_contra_diaria": false,
+   "dist": 12.61
+  },
+  {
+   "lo": 3640.12,
+   "hi": 3656.61,
+   "pivotes": 2,
+   "primer": "2026-12-11 04:00:00",
+   "ultimo": "2026-12-14 16:00:00",
+   "toques": [
+    {
+     "t": "2026-11-19 20:00:00",
+     "desde": "arriba",
+     "resultado": "ruptura"
+    },
+    {
+     "t": "2026-11-23 12:00:00",
+     "desde": "abajo",
+     "resultado": "ruptura"
+    },
+    {
+     "t": "2026-11-27 04:00:00",
+     "desde": "abajo",
      "resultado": "pendiente"
     },
     {
-     "t": "2026-12-02 08:00:00",
+     "t": "2026-12-02 12:00:00",
      "desde": "abajo",
      "resultado": "ruptura"
     },
@@ -215,24 +220,65 @@
     "2026-11-19 20:00:00"
    ],
    "roto_hacia_arriba": [
-    "2026-12-02 08:00:00"
+    "2026-11-23 12:00:00",
+    "2026-12-02 12:00:00"
    ],
    "cambio_a_techo": true,
    "cambio_a_piso": true,
-   "historia": "techo 23-Nov → techo 27-Nov → techo 02-Dec ROTO → piso 04-Dec → piso 11-Dec → piso 14-Dec → piso 16-Dec → piso 18-Dec",
-   "reaccion_desde": 3621.59,
+   "historia": "techo 23-Nov ROTO → techo 27-Nov → techo 02-Dec ROTO → piso 04-Dec → piso 11-Dec → piso 14-Dec → piso 16-Dec → piso 18-Dec",
+   "reaccion_desde": 3632.7,
    "papel": "RESISTENCIA",
    "prob_rechazo": 0.76,
    "toques_medidos": 8,
-   "rechazos": 6,
+   "rechazos": 5,
    "a_favor_semanal": true,
    "a_favor_diaria": false,
    "en_contra_diaria": false,
-   "dist": 24.38
+   "dist": 48.74
   },
   {
-   "lo": 3674.91,
-   "hi": 3691.46,
+   "lo": 3501.5,
+   "hi": 3524.22,
+   "pivotes": 2,
+   "primer": "2026-11-20 20:00:00",
+   "ultimo": "2026-11-22 20:00:00",
+   "toques": [
+    {
+     "t": "2026-11-20 00:00:00",
+     "desde": "arriba",
+     "resultado": "rechazo"
+    },
+    {
+     "t": "2026-11-22 20:00:00",
+     "desde": "arriba",
+     "resultado": "rechazo"
+    },
+    {
+     "t": "2026-11-25 04:00:00",
+     "desde": "arriba",
+     "resultado": "ruptura"
+    }
+   ],
+   "roto_hacia_abajo": [
+    "2026-11-25 04:00:00"
+   ],
+   "roto_hacia_arriba": [],
+   "cambio_a_techo": true,
+   "cambio_a_piso": false,
+   "historia": "piso 20-Nov → piso 22-Nov → piso 25-Nov ROTO",
+   "reaccion_desde": 3531.64,
+   "papel": "SOPORTE",
+   "prob_rechazo": 0.69,
+   "toques_medidos": 3,
+   "rechazos": 2,
+   "a_favor_semanal": false,
+   "a_favor_diaria": false,
+   "en_contra_diaria": false,
+   "dist": 67.16
+  },
+  {
+   "lo": 3674.81,
+   "hi": 3691.56,
    "pivotes": 4,
    "primer": "2026-11-23 12:00:00",
    "ultimo": "2026-12-21 00:00:00",
@@ -296,7 +342,7 @@
    "cambio_a_techo": true,
    "cambio_a_piso": false,
    "historia": "techo 27-Nov → techo 29-Nov → techo 01-Dec → techo 02-Dec → piso 04-Dec ROTO → piso 10-Dec → piso 14-Dec → techo 20-Dec",
-   "reaccion_desde": 3667.79,
+   "reaccion_desde": 3667.39,
    "papel": "RESISTENCIA",
    "prob_rechazo": 0.76,
    "toques_medidos": 7,
@@ -304,51 +350,11 @@
    "a_favor_semanal": true,
    "a_favor_diaria": false,
    "en_contra_diaria": false,
-   "dist": 70.58
+   "dist": 83.43
   },
   {
-   "lo": 3501.6,
-   "hi": 3524.12,
-   "pivotes": 2,
-   "primer": "2026-11-20 20:00:00",
-   "ultimo": "2026-11-22 20:00:00",
-   "toques": [
-    {
-     "t": "2026-11-20 00:00:00",
-     "desde": "arriba",
-     "resultado": "rechazo"
-    },
-    {
-     "t": "2026-11-22 20:00:00",
-     "desde": "arriba",
-     "resultado": "rechazo"
-    },
-    {
-     "t": "2026-11-25 04:00:00",
-     "desde": "arriba",
-     "resultado": "ruptura"
-    }
-   ],
-   "roto_hacia_abajo": [
-    "2026-11-25 04:00:00"
-   ],
-   "roto_hacia_arriba": [],
-   "cambio_a_techo": true,
-   "cambio_a_piso": false,
-   "historia": "piso 20-Nov → piso 22-Nov → piso 25-Nov ROTO",
-   "reaccion_desde": 3531.24,
-   "papel": "SOPORTE",
-   "prob_rechazo": 0.69,
-   "toques_medidos": 3,
-   "rechazos": 2,
-   "a_favor_semanal": false,
-   "a_favor_diaria": false,
-   "en_contra_diaria": false,
-   "dist": 80.21
-  },
-  {
-   "lo": 3701.6,
-   "hi": 3728.46,
+   "lo": 3701.5,
+   "hi": 3728.56,
    "pivotes": 4,
    "primer": "2026-11-29 20:00:00",
    "ultimo": "2026-12-17 16:00:00",
@@ -404,7 +410,7 @@
    "cambio_a_techo": true,
    "cambio_a_piso": true,
    "historia": "piso 18-Nov ROTO → techo 29-Nov → techo 03-Dec ROTO → piso 09-Dec → piso 10-Dec ROTO → piso 13-Dec → techo 15-Dec → techo 17-Dec",
-   "reaccion_desde": 3694.48,
+   "reaccion_desde": 3694.08,
    "papel": "RESISTENCIA",
    "prob_rechazo": 0.76,
    "toques_medidos": 8,
@@ -412,11 +418,11 @@
    "a_favor_semanal": true,
    "a_favor_diaria": false,
    "en_contra_diaria": false,
-   "dist": 97.27
+   "dist": 110.12
   },
   {
-   "lo": 3745.33,
-   "hi": 3752.22,
+   "lo": 3745.23,
+   "hi": 3752.32,
    "pivotes": 2,
    "primer": "2026-12-07 16:00:00",
    "ultimo": "2026-12-14 00:00:00",
@@ -467,7 +473,7 @@
    "cambio_a_techo": true,
    "cambio_a_piso": true,
    "historia": "piso 18-Nov ROTO → techo 03-Dec → techo 04-Dec ROTO → piso 07-Dec → piso 08-Dec → piso 10-Dec ROTO → techo 14-Dec",
-   "reaccion_desde": 3738.21,
+   "reaccion_desde": 3737.81,
    "papel": "RESISTENCIA",
    "prob_rechazo": 0.76,
    "toques_medidos": 7,
@@ -475,11 +481,11 @@
    "a_favor_semanal": true,
    "a_favor_diaria": false,
    "en_contra_diaria": false,
-   "dist": 141.0
+   "dist": 153.85
   },
   {
-   "lo": 3773.78,
-   "hi": 3801.19,
+   "lo": 3773.68,
+   "hi": 3801.29,
    "pivotes": 3,
    "primer": "2026-12-03 12:00:00",
    "ultimo": "2026-12-08 12:00:00",
@@ -507,7 +513,7 @@
    "cambio_a_techo": true,
    "cambio_a_piso": false,
    "historia": "piso 18-Nov ROTO → techo 03-Dec → techo 04-Dec",
-   "reaccion_desde": 3766.66,
+   "reaccion_desde": 3766.26,
    "papel": "RESISTENCIA",
    "prob_rechazo": 0.76,
    "toques_medidos": 2,
@@ -515,11 +521,11 @@
    "a_favor_semanal": true,
    "a_favor_diaria": false,
    "en_contra_diaria": false,
-   "dist": 169.45
+   "dist": 182.3
   },
   {
-   "lo": 3821.27,
-   "hi": 3835.99,
+   "lo": 3821.17,
+   "hi": 3836.09,
    "pivotes": 2,
    "primer": "2026-11-16 04:00:00",
    "ultimo": "2026-12-07 00:00:00",
@@ -552,7 +558,7 @@
    "cambio_a_techo": true,
    "cambio_a_piso": false,
    "historia": "piso 16-Nov → piso 18-Nov ROTO → techo 07-Dec → techo 09-Dec",
-   "reaccion_desde": 3814.15,
+   "reaccion_desde": 3813.75,
    "papel": "RESISTENCIA",
    "prob_rechazo": 0.76,
    "toques_medidos": 4,
@@ -560,11 +566,11 @@
    "a_favor_semanal": true,
    "a_favor_diaria": false,
    "en_contra_diaria": false,
-   "dist": 216.94
+   "dist": 229.79
   },
   {
-   "lo": 3850.09,
-   "hi": 3873.56,
+   "lo": 3849.99,
+   "hi": 3873.66,
    "pivotes": 5,
    "primer": "2026-10-30 16:00:00",
    "ultimo": "2026-12-09 20:00:00",
@@ -607,7 +613,7 @@
    "cambio_a_techo": true,
    "cambio_a_piso": false,
    "historia": "piso 30-Oct → piso 01-Nov → piso 12-Nov → piso 13-Nov → piso 16-Nov ROTO → techo 09-Dec",
-   "reaccion_desde": 3842.97,
+   "reaccion_desde": 3842.57,
    "papel": "RESISTENCIA",
    "prob_rechazo": 0.76,
    "toques_medidos": 5,
@@ -615,11 +621,11 @@
    "a_favor_semanal": true,
    "a_favor_diaria": false,
    "en_contra_diaria": false,
-   "dist": 245.76
+   "dist": 258.61
   },
   {
-   "lo": 3889.59,
-   "hi": 3903.55,
+   "lo": 3889.49,
+   "hi": 3903.65,
    "pivotes": 2,
    "primer": "2026-11-16 00:00:00",
    "ultimo": "2026-11-17 12:00:00",
@@ -662,7 +668,7 @@
    "cambio_a_techo": false,
    "cambio_a_piso": true,
    "historia": "piso 30-Oct → techo 01-Nov ROTO → piso 03-Nov → piso 12-Nov → techo 15-Nov → techo 17-Nov",
-   "reaccion_desde": 3882.47,
+   "reaccion_desde": 3882.07,
    "papel": "RESISTENCIA",
    "prob_rechazo": 0.76,
    "toques_medidos": 5,
@@ -670,11 +676,11 @@
    "a_favor_semanal": true,
    "a_favor_diaria": false,
    "en_contra_diaria": false,
-   "dist": 285.26
+   "dist": 298.11
   },
   {
-   "lo": 3967.61,
-   "hi": 3979.96,
+   "lo": 3967.51,
+   "hi": 3980.06,
    "pivotes": 3,
    "primer": "2026-10-23 12:00:00",
    "ultimo": "2026-11-02 16:00:00",
@@ -725,7 +731,7 @@
    "cambio_a_techo": true,
    "cambio_a_piso": true,
    "historia": "piso 23-Oct → piso 26-Oct → piso 30-Oct ROTO → techo 02-Nov → techo 03-Nov → techo 04-Nov ROTO → piso 11-Nov ROTO",
-   "reaccion_desde": 3960.49,
+   "reaccion_desde": 3960.09,
    "papel": "RESISTENCIA",
    "prob_rechazo": 0.76,
    "toques_medidos": 7,
@@ -733,7 +739,7 @@
    "a_favor_semanal": true,
    "a_favor_diaria": false,
    "en_contra_diaria": false,
-   "dist": 363.28
+   "dist": 376.13
   }
  ],
  "historial": [
@@ -2388,6 +2394,12 @@
    "banda": "3718-3728"
   },
   {
+   "t": "2026-11-18 16:00:00",
+   "desde": "arriba",
+   "resultado": "ruptura",
+   "banda": "3702-3729"
+  },
+  {
    "t": "2026-11-19 00:00:00",
    "desde": "arriba",
    "resultado": "rechazo",
@@ -3072,6 +3084,12 @@
    "banda": "3684-3690"
   },
   {
+   "t": "2026-11-29 20:00:00",
+   "desde": "abajo",
+   "resultado": "rechazo",
+   "banda": "3702-3729"
+  },
+  {
    "t": "2026-11-30 12:00:00",
    "desde": "arriba",
    "resultado": "rechazo",
@@ -3394,6 +3412,12 @@
    "desde": "abajo",
    "resultado": "ruptura",
    "banda": "3718-3728"
+  },
+  {
+   "t": "2026-12-03 08:00:00",
+   "desde": "abajo",
+   "resultado": "ruptura",
+   "banda": "3702-3729"
   },
   {
    "t": "2026-12-03 12:00:00",
@@ -3822,6 +3846,12 @@
    "banda": "3718-3728"
   },
   {
+   "t": "2026-12-09 16:00:00",
+   "desde": "arriba",
+   "resultado": "rechazo",
+   "banda": "3702-3729"
+  },
+  {
    "t": "2026-12-09 20:00:00",
    "desde": "abajo",
    "resultado": "rechazo",
@@ -3984,6 +4014,12 @@
    "banda": "3718-3728"
   },
   {
+   "t": "2026-12-10 16:00:00",
+   "desde": "arriba",
+   "resultado": "ruptura",
+   "banda": "3702-3729"
+  },
+  {
    "t": "2026-12-10 20:00:00",
    "desde": "arriba",
    "resultado": "rechazo",
@@ -4054,6 +4090,12 @@
    "desde": "arriba",
    "resultado": "rechazo",
    "banda": "3702-3728"
+  },
+  {
+   "t": "2026-12-13 20:00:00",
+   "desde": "arriba",
+   "resultado": "rechazo",
+   "banda": "3702-3729"
   },
   {
    "t": "2026-12-14 00:00:00",
@@ -4198,6 +4240,12 @@
    "desde": "abajo",
    "resultado": "rechazo",
    "banda": "3702-3722"
+  },
+  {
+   "t": "2026-12-15 04:00:00",
+   "desde": "abajo",
+   "resultado": "rechazo",
+   "banda": "3702-3729"
   },
   {
    "t": "2026-12-15 16:00:00",
@@ -4386,6 +4434,12 @@
    "banda": "3718-3728"
   },
   {
+   "t": "2026-12-17 16:00:00",
+   "desde": "abajo",
+   "resultado": "rechazo",
+   "banda": "3702-3729"
+  },
+  {
    "t": "2026-12-18 08:00:00",
    "desde": "arriba",
    "resultado": "rechazo",
@@ -4410,6 +4464,12 @@
    "banda": "3629-3657"
   },
   {
+   "t": "2026-12-18 08:00:00",
+   "desde": "arriba",
+   "resultado": "rechazo",
+   "banda": "3640-3657"
+  },
+  {
    "t": "2026-12-18 12:00:00",
    "desde": "arriba",
    "resultado": "rechazo",
@@ -4428,6 +4488,12 @@
    "banda": "3604-3631"
   },
   {
+   "t": "2026-12-18 12:00:00",
+   "desde": "arriba",
+   "resultado": "rechazo",
+   "banda": "3604-3634"
+  },
+  {
    "t": "2026-12-20 20:00:00",
    "desde": "abajo",
    "resultado": "rechazo",
@@ -4438,6 +4504,12 @@
    "desde": "abajo",
    "resultado": "rechazo",
    "banda": "3675-3691"
+  },
+  {
+   "t": "2026-12-20 20:00:00",
+   "desde": "abajo",
+   "resultado": "rechazo",
+   "banda": "3675-3692"
   },
   {
    "t": "2026-12-21 00:00:00",
@@ -4500,6 +4572,12 @@
    "banda": "3604-3631"
   },
   {
+   "t": "2026-12-21 12:00:00",
+   "desde": "arriba",
+   "resultado": "ruptura",
+   "banda": "3604-3634"
+  },
+  {
    "t": "2026-12-21 16:00:00",
    "desde": "arriba",
    "resultado": "rechazo",
@@ -4518,5 +4596,5 @@
    "banda": "3569-3591"
   }
  ],
- "corridas": 28
+ "corridas": 29
 }
