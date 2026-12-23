@@ -383,5 +383,13 @@
 "prio": 3,
 "ancla": 3578.06,
 "titulo": "🧹 🟢 BARRIDA PROFUNDA LONG XAUUSD — en prueba"
+},
+{
+"ts": "2026-12-23 16:45:27",
+"dir": "LONG",
+"prio": 1,
+"ancla": 3588.68,
+"titulo": "👀 🟢 ZONA_ALCANZADA LONG — Monitorear",
+"silencioso": true
 }
 ]
