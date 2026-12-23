@@ -89,6 +89,18 @@ jobs:
           if r.get('limites_estado'):
               json.dump(r['limites_estado'], open('limites_estado.json', 'w'))
           PY
+      - name: Registro de avisos de referencia sin push (👀 🧲 🎯)
+        run: |
+          python3 - <<'PY'
+          import json
+          try: r = json.load(open('/tmp/monitor_result.json'))
+          except Exception: r = {}
+          if r.get('aviso_silencioso'):
+              try: av = json.load(open('avisos_log.json'))
+              except Exception: av = []
+              av = (av + [r['aviso_silencioso']])[-300:]
+              json.dump(av, open('avisos_log.json', 'w'), ensure_ascii=False, indent=0)
+          PY
       - name: Registro de latencia (edad de la vela de 15 min usada)
         run: |
           python3 - <<'PY'

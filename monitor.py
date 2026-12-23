@@ -1551,6 +1551,14 @@ if push_needed:
                 break
     if push_needed and _ahora_col.weekday() == 4 and _p >= 2:
         push_message += "\n⏳ Viernes: el mercado cierra 17:00 COL. Hueco de fin de semana típico $1 (máx $11.9 en 30 semanas); un SL en breakeven exacto puede saltar."
+# v17.37 (Ale 23-dic: "a mí me sirve que me salga la entrada"): avisos de referencia (👀 zona, 🧲 liquidez, 🎯 acercándose) SIN PUSH.
+# Se guardan en avisos_log.json con silencioso=true. El 23-dic llegaron 10 pushes hasta las 10:30 COL y 6 eran 🎯/🧲.
+aviso_silencioso = None
+if push_needed and _prio(push_title) == 1:
+    aviso_silencioso = dict(ts=now_utc.strftime('%Y-%m-%d %H:%M:%S'), dir=_dir_de(push_title), prio=1, ancla=round(_ancla(), 2),
+                            titulo=push_title[:80], silencioso=True)
+    print('aviso de referencia guardado sin push:', push_title)
+    push_needed = False
 if not push_needed: aviso = None
 
 # ── v17.33: ✅ AVISO CUANDO SE LLENA UNA LIMIT (Ale 22-dic: la 🪤 SHORT 3604.48 se llenó 09:44 COL y no había forma de saberlo) ──
@@ -1639,6 +1647,7 @@ result = {
     'figura': figura,
     'figuras_ref': figuras_ref,
     'figuras_log': figuras_log,
+    'aviso_silencioso': aviso_silencioso,
     'acercamiento': acercamiento,
     'latencia': (lambda _bb: dict(ts=now_utc.strftime('%Y-%m-%d %H:%M:%S'), m15=_bb[-1]['datetime'] if _bb else None,
                  retraso_min=round((now_utc.replace(tzinfo=None) - datetime.strptime(_bb[-1]['datetime'], '%Y-%m-%d %H:%M:%S') - timedelta(minutes=15)).total_seconds()/60, 1) if _bb else None,
