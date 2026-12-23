@@ -1639,6 +1639,66 @@ if push_needed:
             senal_log = dict(ts=_ts, patron=_k, tipo=barrida['tipo'], entrada=barrida['entrada'], sl=barrida['sl'],
                              tp=barrida['t1'], tp3r=barrida['t2'], tp5r=barrida['t3'], limit=not barrida.get('mercado'), validez_min=60, riesgo_usd=_p.get('riesgo_usd',50))
 
+# ── v17.38: CONCIENCIA DE TRADE ABIERTO (aprobado por Ale 23-dic) ──
+# Trade abierto = entrada con push de las últimas 12 h (senales_log, push != False) llenada y sin SL ni T3 = 3R (M5 cerradas;
+# Ale deja correr hasta T3: el 23-dic el 🔑 SHORT llegó a 2R 08:47 y a 3R 10:18).
+# Misma dirección → la nueva entrada NO sale (queda en registro con push=False); una sola línea "➕ CONFIRMA" por trade.
+# Dirección contraria → la entrada sale con "⚠️ Tienes un SHORT/LONG abierto…" arriba.
+# Caso que lo motivó: 23-dic ⚡ SHORT LIMIT 3590.74 (09:00 COL) con el 🔑 SHORT 3603.07 ya en +2R; 🧹 LONG 10:30 con dos SHORT abiertos.
+trade_abierto = None
+try:
+    if push_needed and _prio(push_title) >= 2:
+        _cerr = sorted([x for x in m5 if datetime.strptime(x['datetime'], '%Y-%m-%d %H:%M:%S').replace(tzinfo=timezone.utc) + timedelta(minutes=5) <= now_utc],
+                       key=lambda x: x['datetime'])
+        try: _slg = json.load(open('senales_log.json'))
+        except Exception: _slg = []
+        _ahora = now_utc.replace(tzinfo=None); _abiertos = []
+        for _x in _slg[-80:]:
+            if _x.get('push', True) is False: continue
+            _t0 = datetime.strptime(_x['ts'], '%Y-%m-%d %H:%M:%S')
+            if _ahora - _t0 > timedelta(hours=12): continue
+            _lg = _x['tipo'] == 'LONG'; _e = float(_x['entrada']); _sl = float(_x['sl']); _R = abs(_e - _sl)
+            if _R <= 0: continue
+            _tp2 = _e + 3*_R if _lg else _e - 3*_R          # T3
+            _bars = [b for b in _cerr if datetime.strptime(b['datetime'], '%Y-%m-%d %H:%M:%S') + timedelta(minutes=5) > _t0]
+            _lleno = not _x.get('limit'); _cerrado = False; _hora_lleno = _t0
+            for b in _bars:
+                _tb = datetime.strptime(b['datetime'], '%Y-%m-%d %H:%M:%S'); _h = float(b['high']); _l = float(b['low'])
+                if not _lleno:
+                    if _tb > _t0 + timedelta(minutes=int(_x.get('validez_min', 120))): break
+                    if _l <= _e <= _h: _lleno = True; _hora_lleno = _tb
+                    else: continue
+                if (_l <= _sl) if _lg else (_h >= _sl): _cerrado = True; break
+                if (_h >= _tp2) if _lg else (_l <= _tp2): _cerrado = True; break
+            if _lleno and not _cerrado:
+                _abiertos.append(dict(id=f"{_x['patron']}|{_x['ts']}", tipo=_x['tipo'], entrada=_e, sl=_sl, ts=_x['ts'],
+                                      r=round(((price_now - _e) if _lg else (_e - price_now)) / _R, 2)))
+        _dnew = _dir_de(push_title)
+        _mismo = [a for a in _abiertos if a['tipo'] == _dnew]; _contra = [a for a in _abiertos if a['tipo'] != _dnew]
+        if _mismo:
+            a = _mismo[-1]; trade_abierto = dict(a, relacion='misma')
+            if senal_log: senal_log['push'] = False; senal_log['nota'] = 'callada: trade abierto en la misma dirección'
+            for _f in figuras_log:
+                if _f.get('push'): _f['push'] = False; _f['nota'] = 'callada: trade abierto en la misma dirección'
+            try: _le2 = limites_estado if limites_estado is not None else json.load(open('limites_estado.json'))
+            except Exception: _le2 = {}
+            _conf = set(_le2.get('confirmadas', []))
+            print('v17.38: entrada nueva en la misma dirección de un trade abierto → no sale:', push_title)
+            if a['id'] in _conf:
+                push_needed = False
+            else:
+                _conf.add(a['id']); _le2['confirmadas'] = list(_conf)[-200:]; limites_estado = _le2
+                _tit_orig = push_title
+                push_title = f"➕ CONFIRMA tu {a['tipo']} de las {_col_t(a['ts'])} COL (va {a['r']:+.1f}R)"
+                push_message = (f"{hora_col} COL | Nueva señal {_tit_orig.split(' XAUUSD')[0]} en la misma dirección.\n"
+                                f"Tu {a['tipo']} desde {a['entrada']:.2f} (SL {a['sl']:.2f}) sigue abierto, precio {price_now:.2f}. No hace falta entrar de nuevo.")
+        elif _contra:
+            a = _contra[-1]; trade_abierto = dict(a, relacion='contraria')
+            push_message = (f"⚠️ Tienes un {a['tipo']} abierto desde las {_col_t(a['ts'])} COL ({a['entrada']:.2f}, {a['r']:+.1f}R): esta señal va en contra.\n"
+                            + push_message)
+except Exception as _e_ta:
+    print('trade abierto: no disponible', _e_ta)
+
 result = {
     'trampa_estado': trampa_estado,
     'senal_log': senal_log,
@@ -1647,6 +1707,7 @@ result = {
     'figura': figura,
     'figuras_ref': figuras_ref,
     'figuras_log': figuras_log,
+    'trade_abierto': trade_abierto,
     'aviso_silencioso': aviso_silencioso,
     'acercamiento': acercamiento,
     'latencia': (lambda _bb: dict(ts=now_utc.strftime('%Y-%m-%d %H:%M:%S'), m15=_bb[-1]['datetime'] if _bb else None,

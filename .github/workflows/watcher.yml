@@ -51,7 +51,7 @@ jobs:
               av = (av + [r['aviso']])[-300:]
               json.dump(av, open('avisos_log.json','w'), ensure_ascii=False, indent=0)
           # v17.25: registro de cada señal para el resultado semanal real (resultados.py)
-          if r.get('push_needed') and r.get('senal_log'):
+          if r.get('senal_log'):   # v17.38: también las calladas por trade abierto (push=False)
               try: log = json.load(open('senales_log.json'))
               except Exception: log = []
               n = r['senal_log']
