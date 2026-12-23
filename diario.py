@@ -93,7 +93,7 @@ def entradas():
             continue
         out.append(dict(id=f"{s['patron']}|{s['ts']}", patron=s['patron'], tipo=s['tipo'], aviso_utc=t, entrada=float(s['entrada']),
                         sl=float(s['sl']), objetivo_aviso=s.get('tp'), limit=bool(s.get('limit')), validez_min=int(s.get('validez_min', 15)),
-                        push=s.get('push', True) is not False, extra={k: s[k] for k in ('conf', 'record', 'vela') if k in s}))
+                        push=s.get('push', True) is not False, extra={k: s[k] for k in ('conf', 'record', 'vela', 'im') if k in s}))
     # entradas del 16–17 dic reconstruidas del historial de signal.json (antes de que existiera senales_log)
     for s in cargar('entradas_historicas.json', []):
         t = datetime.strptime(s['ts'], FMT)
@@ -422,6 +422,17 @@ def main():
     for k, m in tabla.items():
         L.append(f"| {m['nombre']}{'' if m['push'] else ' (sin push)'} | {m['enviadas']} | {m['llenadas']} ({m['pct_llenadas']}%) | {m['tp']} | {m['sl']} | {m['abiertas']} | "
                  f"{m['pct_tp'] if m['pct_tp'] is not None else '-'} | {m['r_por_trade'] if m['r_por_trade'] is not None else '-'} | {m['usd']:+,.0f} | {m['estado']} |")
+    # v17.39: intermercado (EUR/USD intradía y TIP diario) — solo registro, se mide antes de usarlo como confluencia
+    L += ['', '## Intermercado (desde 23-dic, todas las entradas cerradas con y sin push)', '',
+          '| Dirección | Filtro | Estado | Cerradas | TP | SL | R por trade |', '|---|---|---|---|---|---|---|']
+    _cer = [f for f in filas if f.get('im') and f.get('estado') in ('TP', 'SL', 'SL_antes_de_llegar', 'cerrada_24h', 'cierre_viernes') and f.get('r_resultado') is not None]
+    for _dir in ('SHORT', 'LONG'):
+        for _fil, _nom in (('tip', 'TIP (tasas reales)'), ('eurusd', 'EUR/USD (dólar)')):
+            for _est in ('favor', 'contra', 'neutro'):
+                _g = [f for f in _cer if f['tipo'] == _dir and f['im'].get(_fil) == _est]
+                if not _g: continue
+                L.append(f"| {_dir} | {_nom} | {_est} | {len(_g)} | {sum(f['estado'] == 'TP' for f in _g)} | {sum(f['estado'] in ('SL', 'SL_antes_de_llegar') for f in _g)} | {sum(f['r_resultado'] for f in _g) / len(_g):+.2f} |")
+    if not _cer: L.append('| — | — | sin entradas cerradas todavía | 0 | | | |')
     open('diario_analisis.md', 'w').write('\n'.join(L) + '\n')
     # push del día
     ICON = {'TP': '✅ TP 2R', 'SL': '❌ SL', 'SL_antes_de_llegar': '❌ SL (antes de llegar el push)', 'abierta': '⏳ abierta',

@@ -1699,7 +1699,52 @@ try:
 except Exception as _e_ta:
     print('trade abierto: no disponible', _e_ta)
 
+# ── v17.39: INTERMERCADO EN EL HISTORIAL (aprobado por Ale 23-dic: "pruébalo y empecemos a añadir en el historial") ──
+# Solo registro, NO cambia pushes. A cada entrada registrada (senal_log, figuras_log, niveles_log) se le añade:
+#  eurusd: cambio % del EUR/USD desde la 1ª vela 15m del día UTC hasta la última 15m cerrada; favor/contra/neutro (±0.10%).
+#          EUR/USD sube = dólar débil = a favor del LONG.  Backtest abr–dic (457 trades): SIN ventaja (🔑 SHORT favor +0.24R vs contra +0.29R).
+#  tip:    cierre del ETF TIP del día hábil anterior vs su media de 20 días; TIP bajo la media = rendimientos reales subiendo = a favor del SHORT.
+#          Backtest SHORT: favor +0.39R (n=216) vs contra +0.10R (n=128), ambas mitades positivas; LONG sin ventaja. Se mide en vivo antes de usarlo.
+# 2 créditos Twelve Data solo en las corridas que tienen algo que registrar.
+intermercado = None
+try:
+    if senal_log or figuras_log or niveles_log:
+        def _td(sym, itv, n):
+            _r = subprocess.run(['curl','-s','--max-time','20',
+                f'https://api.twelvedata.com/time_series?symbol={sym}&interval={itv}&outputsize={n}&timezone=UTC&apikey={TD_KEY}'],
+                capture_output=True, text=True)
+            return list(reversed(json.loads(_r.stdout)['values']))
+        intermercado = {}
+        try:
+            _eu = [x for x in _td('EUR%2FUSD', '15min', 110)
+                   if datetime.strptime(x['datetime'], '%Y-%m-%d %H:%M:%S').replace(tzinfo=timezone.utc) + timedelta(minutes=15) <= now_utc]
+            _hoy = now_utc.strftime('%Y-%m-%d'); _d = [x for x in _eu if x['datetime'][:10] == _hoy]
+            if _d:
+                _ch = (float(_d[-1]['close']) / float(_d[0]['open']) - 1) * 100
+                intermercado['eurusd'] = dict(cambio_pct=round(_ch, 3), precio=float(_d[-1]['close']), desde=_d[0]['datetime'], hasta=_d[-1]['datetime'])
+        except Exception as _e1: print('intermercado EUR/USD no disponible', _e1)
+        try:
+            _tp = [x for x in _td('TIP', '1day', 30) if x['datetime'][:10] < now_utc.strftime('%Y-%m-%d')][-20:]
+            if len(_tp) == 20:
+                _c = float(_tp[-1]['close']); _m = sum(float(x['close']) for x in _tp) / 20
+                intermercado['tip'] = dict(cierre=_c, sma20=round(_m, 3), dia=_tp[-1]['datetime'], sobre_media=_c > _m)
+        except Exception as _e2: print('intermercado TIP no disponible', _e2)
+        def _estado_im(tipo):
+            lg = tipo == 'LONG'; o = {}
+            if 'eurusd' in intermercado:
+                ch = intermercado['eurusd']['cambio_pct']
+                o['eurusd'] = 'neutro' if abs(ch) < 0.10 else ('favor' if (ch > 0) == lg else 'contra')
+                o['eurusd_pct'] = ch
+            if 'tip' in intermercado:
+                o['tip'] = 'favor' if intermercado['tip']['sobre_media'] == lg else 'contra'
+            return o
+        for _x in ([senal_log] if senal_log else []) + list(figuras_log) + list(niveles_log):
+            if _x and _x.get('tipo') in ('LONG', 'SHORT'): _x['im'] = _estado_im(_x['tipo'])
+except Exception as _e_im:
+    print('intermercado: no disponible', _e_im)
+
 result = {
+    'intermercado': intermercado,
     'trampa_estado': trampa_estado,
     'senal_log': senal_log,
     'macro': macro_ctx,
