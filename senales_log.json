@@ -663,5 +663,36 @@
 "eurusd_pct": 0.105,
 "tip": "favor"
 }
+},
+{
+"ts": "2026-12-24 09:15:15",
+"patron": "fig_BANDERA_LONG",
+"tipo": "LONG",
+"entrada": 3660.9,
+"sl": 3648.77,
+"tp": 3685.15,
+"tp1r": 3673.02,
+"tp3r": 3697.28,
+"limit": false,
+"validez_min": 15,
+"riesgo_usd": 50,
+"riesgo": 12.13,
+"push": false,
+"conf": {
+"tend4": true,
+"tendD": false,
+"tendW": false,
+"nivel": true,
+"camino": false,
+"ob": false,
+"liq": false,
+"ses": true
+},
+"vela": "2026-12-24 09:00:00",
+"im": {
+"eurusd": "neutro",
+"eurusd_pct": 0.009,
+"tip": "contra"
+}
 }
 ]
