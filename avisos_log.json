@@ -517,5 +517,13 @@
 "prio": 3,
 "ancla": 3636.15,
 "titulo": "🔑 🔴 NIVEL CLAVE SHORT XAUUSD — en prueba"
+},
+{
+"ts": "2026-12-24 16:00:19",
+"dir": null,
+"prio": 1,
+"ancla": 3634.33,
+"titulo": "🧲 LIQUIDEZ abajo 3631–3634 (3 toques) — referencia",
+"silencioso": true
 }
 ]
