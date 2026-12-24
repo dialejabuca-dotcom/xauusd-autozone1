@@ -69,6 +69,24 @@ jobs:
                   if not any(x.get('patron')==n['patron'] and x.get('vela')==n.get('vela') for x in log[-80:]):
                       log.append(n)
               json.dump(log[-2000:], open('senales_log.json','w'), ensure_ascii=False, indent=0)
+          # v17.41: archivo mensual SIN límite (senales_log.json guarda solo las últimas 2000)
+          try:
+              import os
+              os.makedirs('archivo', exist_ok=True)
+              _log = json.load(open('senales_log.json'))
+              _por_mes = {}
+              for x in _log: _por_mes.setdefault(x.get('ts','')[:7], []).append(x)
+              for _m, _xs in _por_mes.items():
+                  if not _m: continue
+                  _f = f'archivo/senales_{_m}.json'
+                  try: _arc = json.load(open(_f))
+                  except Exception: _arc = []
+                  _k = {(x.get('patron'), x.get('ts'), x.get('tipo'), x.get('entrada')) for x in _arc}
+                  _nuevas = [x for x in _xs if (x.get('patron'), x.get('ts'), x.get('tipo'), x.get('entrada')) not in _k]
+                  if _nuevas:
+                      json.dump(_arc + _nuevas, open(_f, 'w'), ensure_ascii=False, indent=0)
+          except Exception as _e_arc:
+              print('archivo mensual: error', _e_arc)
           json.dump(s, open('signal.json','w'), ensure_ascii=False, separators=(',',':'))
           print(json.dumps(s, ensure_ascii=False)[:400])
           PY
@@ -132,7 +150,7 @@ jobs:
           git config user.email "watcher@xauusd.system"
           git config user.name "WATCHER"
           git add signal.json
-          for f in senales_log.json resultados.json patrones.json zonas_macro.json avisos_log.json diario_resultados.json diario_resultados.csv diario_analisis.md diario_estado.json marcador_patrones.json pushes_log.json entradas_historicas.json limites_estado.json latencia_log.json; do [ -f "$f" ] && git add "$f"; done
+          for f in archivo/*.json senales_log.json resultados.json patrones.json zonas_macro.json avisos_log.json diario_resultados.json diario_resultados.csv diario_analisis.md hallazgos_abiertos.json diario_estado.json marcador_patrones.json pushes_log.json entradas_historicas.json limites_estado.json latencia_log.json; do [ -f "$f" ] && git add "$f"; done
           git commit -m "watcher: signal $(date -u +%H:%M)" || { echo "sin cambios"; exit 0; }
           for i in 1 2 3; do
             git pull --rebase -X theirs origin main && git push origin main && exit 0

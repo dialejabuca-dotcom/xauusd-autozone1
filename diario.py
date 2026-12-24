@@ -93,7 +93,7 @@ def entradas():
             continue
         out.append(dict(id=f"{s['patron']}|{s['ts']}", patron=s['patron'], tipo=s['tipo'], aviso_utc=t, entrada=float(s['entrada']),
                         sl=float(s['sl']), objetivo_aviso=s.get('tp'), limit=bool(s.get('limit')), validez_min=int(s.get('validez_min', 15)),
-                        push=s.get('push', True) is not False, extra={k: s[k] for k in ('conf', 'record', 'vela', 'im') if k in s}))
+                        push=s.get('push', True) is not False, extra={k: s[k] for k in ('conf', 'record', 'vela', 'im', 'foto') if k in s}))
     # entradas del 16–17 dic reconstruidas del historial de signal.json (antes de que existiera senales_log)
     for s in cargar('entradas_historicas.json', []):
         t = datetime.strptime(s['ts'], FMT)
@@ -278,6 +278,72 @@ def resumen(filas):
                 pct_tp=round(100 * tp / len(cer)) if cer else None)
 
 
+
+# ── v17.41: HALLAZGOS ABIERTOS (Ale 24-dic): recorre cada dato de la 'foto' de las entradas cerradas y marca
+# cualquier grupo (>= 15 cerradas) que gane o pierda >= 0.15R por trade frente al promedio de su dirección,
+# con el mismo signo en las dos mitades del periodo. LONG y SHORT por separado. Son PISTAS para revisar, no reglas.
+def _cubo(k, v):
+    if v is None or v == []: return None
+    if isinstance(v, bool) or isinstance(v, str): return str(v)
+    if isinstance(v, list): return ','.join(map(str, v))
+    if k in ('d_pdh', 'd_pdl', 'd_asia_hi', 'd_asia_lo', 'd_entrada'):
+        return '<-15' if v < -15 else '-15..-5' if v < -5 else '-5..5' if v <= 5 else '5..15' if v <= 15 else '>15'
+    if k == 'pos8h': return 'tercio bajo' if v < 0.33 else 'tercio medio' if v <= 0.66 else 'tercio alto'
+    if k == 'rango8h': return '<$25' if v < 25 else '$25-50' if v < 50 else '>$50'
+    if k == 'riesgo_atr': return '<0.3 ATR' if v < 0.3 else '0.3-0.6 ATR' if v <= 0.6 else '>0.6 ATR'
+    if k == 'riesgo': return '<$5' if v < 5 else '$5-10' if v < 10 else '$10-20' if v < 20 else '>$20'
+    if k in ('eql', 'eqh'): return '0' if not v else '1-5' if v <= 5 else '>5'
+    if k == 'compresion': return 'sí'
+    if k == 'hora_col': return f"{v[:2]}h"
+    return None
+
+
+def _dims(f):
+    out = {}
+    fo = f.get('foto') or {}
+    for k, v in fo.items():
+        if k in ('velas15', 'precio', 'atr_h4', 'senal'): continue
+        if k == 'nivel4h' and isinstance(v, dict):
+            out['nivel4h.papel'] = v.get('papel')
+            if v.get('dist') is not None: out['nivel4h.dist'] = 'dentro' if v['dist'] == 0 else '<=$5' if v['dist'] <= 5 else '>$5'
+            if v.get('prob_rechazo') is not None: out['nivel4h.prob'] = '>=0.7' if v['prob_rechazo'] >= 0.7 else '<0.7'
+            out['nivel4h.cambio_papel'] = str(bool(v.get('cambio_a_techo') or v.get('cambio_a_piso')))
+            continue
+        if k == 'noticia':
+            out['noticia'] = 'ninguna 24h' if not v else (f"{v.get('cat')} <=60min" if abs(v.get('min', 9999)) <= 60 else 'evento 1-24h')
+            continue
+        c = _cubo(k, v)
+        if c is not None: out[k] = c
+    for k, v in (f.get('im') or {}).items():
+        if k in ('eurusd', 'tip'): out['im.' + k] = v
+    out['patron'] = f.get('patron')
+    return out
+
+
+def hallazgos_abiertos(filas, min_n=15, lift=0.15):
+    cer = [f for f in filas if f.get('foto') and f.get('estado') in ('TP', 'SL', 'SL_antes_de_llegar', 'cerrada_24h', 'cierre_viernes') and f.get('r_resultado') is not None]
+    res = []
+    for dr in ('LONG', 'SHORT'):
+        g = sorted([f for f in cer if f['tipo'] == dr], key=lambda f: f['aviso_utc'])
+        if len(g) < 2 * min_n: continue
+        base = sum(f['r_resultado'] for f in g) / len(g); mitad = g[len(g) // 2]['aviso_utc']
+        grupos = {}
+        for f in g:
+            for k, v in _dims(f).items(): grupos.setdefault((k, v), []).append(f)
+        for (k, v), xs in grupos.items():
+            if len(xs) < min_n or len(xs) == len(g): continue
+            r = sum(f['r_resultado'] for f in xs) / len(xs)
+            a = [f['r_resultado'] for f in xs if f['aviso_utc'] < mitad]; b = [f['r_resultado'] for f in xs if f['aviso_utc'] >= mitad]
+            if not a or not b: continue
+            la = sum(a) / len(a) - base; lb = sum(b) / len(b) - base
+            if abs(r - base) >= lift and la * lb > 0 and (la > 0) == (r > base):
+                res.append(dict(dir=dr, dato=k, valor=v, n=len(xs), tp=sum(f['estado'] == 'TP' for f in xs), r_por_trade=round(r, 2),
+                                base=round(base, 2), diferencia=round(r - base, 2), mitad1=round(sum(a) / len(a), 2), n1=len(a),
+                                mitad2=round(sum(b) / len(b), 2), n2=len(b)))
+    res.sort(key=lambda h: -abs(h['diferencia']) * h['n'] ** 0.5)
+    return dict(actualizado=AHORA.strftime(FMT), cerradas_con_foto=len(cer), regla=f'>= {min_n} cerradas, |diferencia| >= {lift}R, mismo signo en ambas mitades',
+                hallazgos=res[:30])
+
 def main():
     est = cargar('diario_estado.json', {})
     if not toca_correr(est):
@@ -422,6 +488,19 @@ def main():
     for k, m in tabla.items():
         L.append(f"| {m['nombre']}{'' if m['push'] else ' (sin push)'} | {m['enviadas']} | {m['llenadas']} ({m['pct_llenadas']}%) | {m['tp']} | {m['sl']} | {m['abiertas']} | "
                  f"{m['pct_tp'] if m['pct_tp'] is not None else '-'} | {m['r_por_trade'] if m['r_por_trade'] is not None else '-'} | {m['usd']:+,.0f} | {m['estado']} |")
+    # v17.41: hallazgos abiertos (pistas automáticas a partir de la foto de cada entrada)
+    try:
+        _ha = hallazgos_abiertos(filas)
+        json.dump(_ha, open('hallazgos_abiertos.json', 'w'), ensure_ascii=False, indent=1)
+        L += ['', f"## Hallazgos abiertos ({_ha['cerradas_con_foto']} entradas cerradas con foto · {_ha['regla']})", '']
+        if _ha['hallazgos']:
+            L += ['| Dir | Dato | Valor | Casos | TP | R/trade | Promedio dir | Diferencia | 1ª mitad | 2ª mitad |', '|---|---|---|---|---|---|---|---|---|---|']
+            for h in _ha['hallazgos']:
+                L.append(f"| {h['dir']} | {h['dato']} | {h['valor']} | {h['n']} | {h['tp']} | {h['r_por_trade']:+.2f} | {h['base']:+.2f} | {h['diferencia']:+.2f} | {h['mitad1']:+.2f} ({h['n1']}) | {h['mitad2']:+.2f} ({h['n2']}) |")
+        else:
+            L.append('- Todavía no hay suficientes entradas cerradas con foto (se necesitan >= 30 por dirección).')
+    except Exception as _e_ha:
+        print('hallazgos abiertos: error', _e_ha)
     # v17.39: intermercado (EUR/USD intradía y TIP diario) — solo registro, se mide antes de usarlo como confluencia
     L += ['', '## Intermercado (desde 23-dic, todas las entradas cerradas con y sin push)', '',
           '| Dirección | Filtro | Estado | Cerradas | TP | SL | R por trade |', '|---|---|---|---|---|---|---|']

@@ -185,6 +185,17 @@ def main():
             lineas.append(f"Acumulado {nombres.get(k, k)}: {a['cerrados']} trades, {a['pct_tp']}% TP, {a['r_por_trade']:+.2f}R/trade")
     if apagados:
         lineas.append("⛔ Apagado por datos reales: " + ", ".join(apagados))
+    # v17.41: hallazgos abiertos (pistas de la foto de cada entrada, calculadas por diario.py)
+    try:
+        _ha = json.load(open('hallazgos_abiertos.json'))
+        if _ha.get('hallazgos'):
+            lineas.append(f"🔎 Hallazgos abiertos ({_ha.get('cerradas_con_foto')} cerradas con foto) — pistas, no reglas:")
+            for h in _ha['hallazgos'][:3]:
+                lineas.append(f"• {h['dir']} con {h['dato']} = {h['valor']}: {h['n']} casos, {h['r_por_trade']:+.2f}R vs {h['base']:+.2f}R promedio (mitades {h['mitad1']:+.2f} / {h['mitad2']:+.2f})")
+        else:
+            lineas.append(f"🔎 Hallazgos abiertos: aún pocos casos con foto ({_ha.get('cerradas_con_foto', 0)} cerradas).")
+    except Exception:
+        pass
     titulo = f"📊 RESULTADO SEMANAL XAUUSD — {tot_tp} TP / {tot_sl} SL ({tot_r:+.1f}R)"
     sig['ultima_senal'] = dict(ts=AHORA.strftime('%Y-%m-%dT%H:%M:%SZ'), title=titulo, message="\n".join(lineas))
     json.dump(sig, open('signal.json', 'w'), ensure_ascii=False, separators=(',', ':'))

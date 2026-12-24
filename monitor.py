@@ -1788,8 +1788,72 @@ try:
 except Exception as _e_im:
     print('intermercado: no disponible', _e_im)
 
+# ── v17.41: FOTO DEL MERCADO en cada entrada registrada (aprobado por Ale 24-dic: "sí aplica así") ──
+# Objetivo de Ale: guardar con detalle suficiente para descubrir hallazgos que no estábamos buscando (revisión semanal).
+# Cero créditos extra: todo sale de datos que esta corrida ya tiene. Se añade 'foto' a senal_log, figuras_log y niveles_log.
+foto = None
+try:
+    _todas = ([senal_log] if senal_log else []) + list(figuras_log) + list(niveles_log)
+    if _todas:
+        _M = MACRO or {}
+        _col = now_utc - timedelta(hours=5); _hu = now_utc.hour
+        _ses = ('Asia' if _hu < 7 else 'Londres' if _hu < 12 else 'Londres+NY' if _hu < 16 else 'NY' if _hu < 21 else 'cierre/reapertura')
+        # estructura 1H con pivotes (2 velas a cada lado), cronológico
+        _hh = list(reversed(h1_highs[:60])); _hl = list(reversed(h1_lows[:60]))
+        _psh = [_hh[i] for i in range(2, len(_hh)-2) if _hh[i] == max(_hh[i-2:i+3])]
+        _psl = [_hl[i] for i in range(2, len(_hl)-2) if _hl[i] == min(_hl[i-2:i+3])]
+        _est = ('HH' if _psh[-1] > _psh[-2] else 'LH') + '+' + ('HL' if _psl[-1] > _psl[-2] else 'LL') if len(_psh) >= 2 and len(_psl) >= 2 else None
+        _r8h = max(h1_highs[:8]); _r8l = min(h1_lows[:8])
+        _niv = None
+        try:
+            _nvs = [n for n in (_M.get('niveles') or []) if n.get('lo') and n.get('hi')]
+            if _nvs:
+                _n = min(_nvs, key=lambda n: 0 if n['lo'] <= price_now <= n['hi'] else min(abs(price_now-n['lo']), abs(price_now-n['hi'])))
+                _niv = dict(lo=_n['lo'], hi=_n['hi'], papel=_n.get('papel'), prob_rechazo=_n.get('prob_rechazo'), toques=_n.get('toques_medidos'),
+                            rechazos=_n.get('rechazos'), cambio_a_techo=_n.get('cambio_a_techo'), cambio_a_piso=_n.get('cambio_a_piso'),
+                            dist=round(0 if _n['lo'] <= price_now <= _n['hi'] else min(abs(price_now-_n['lo']), abs(price_now-_n['hi'])), 2))
+        except Exception: pass
+        _ev = None
+        for _x in eventos:
+            try:
+                _dm = (datetime.fromisoformat(f"{_x['date']}T{_x['time']}:00+00:00") - now_utc).total_seconds()/60
+                if -120 <= _dm <= 1440 and (_ev is None or abs(_dm) < abs(_ev['min'])): _ev = dict(cat=_x.get('category'), min=round(_dm))
+            except Exception: pass
+        _v3 = [dict(t=b['t'], h=round(b['h'],2), l=round(b['l'],2), c=round(b['c'],2)) for b in (_b15[-3:] if '_b15' in dir() else [])]
+        foto = dict(
+            hora_col=_col.strftime('%H:%M'), dia=['lun','mar','mié','jue','vie','sáb','dom'][_col.weekday()], sesion=_ses, kz=kz_name,
+            precio=round(price_now, 2),
+            sesgo_h1=sesgo_h1, sesgo_h4=sesgo_h4, sesgo_semanal=sesgo_semanal,
+            tend_diaria=_M.get('tendencia_diaria'), tend_semanal=_M.get('tendencia_semanal'),
+            dir_15m=desp_info['tipo'] if desp_info else None, estructura_1h=_est,
+            d_pdh=round(price_now-pdh, 2) if pdh else None, d_pdl=round(price_now-pdl, 2) if pdl else None,
+            d_asia_hi=round(price_now-asian_high, 2) if asian_high else None, d_asia_lo=round(price_now-asian_low, 2) if asian_low else None,
+            rango8h=round(_r8h-_r8l, 1), pos8h=round((price_now-_r8l)/(_r8h-_r8l), 2) if _r8h > _r8l else None,
+            zona_precio=zona_precio, lateral=lateral_activo, atr_h4=_M.get('atr_h4'),
+            nivel4h=_niv,
+            eql=eql_toques if eql_detectado else 0, eqh=eqh_toques if eqh_detectado else 0,
+            compresion=round(rango_prom_m5, 1) if compresion_detectada else None, judas=judas,
+            barrida_reciente=sorted(barrida_reciente.keys()), liq_alerta=(liq_alerta or {}).get('lado'),
+            noticia=_ev, red_hard=red_hard, warn=bool(warn_msg),
+            velas15=_v3,
+            trade_abierto=(trade_abierto or {}).get('relacion'))
+        for _x in _todas:
+            if not _x: continue
+            _f = dict(foto)
+            try:
+                _R = abs(float(_x['entrada']) - float(_x['sl'])); _f['riesgo'] = round(_R, 2)
+                if foto.get('atr_h4'): _f['riesgo_atr'] = round(_R / float(foto['atr_h4']), 2)
+                _f['d_entrada'] = round(float(_x['entrada']) - price_now, 2)
+            except Exception: pass
+            if _x is senal_log and best_signal and _x.get('patron') == 'zona_choch':
+                _f['senal'] = dict(score=best_signal.get('score'), choch=best_signal.get('choch'), origen=None, flags=best_signal.get('eql_flags'))
+            _x['foto'] = _f
+except Exception as _e_ft:
+    print('foto: no disponible', _e_ft)
+
 result = {
     'intermercado': intermercado,
+    'foto': foto,
     'trampa_estado': trampa_estado,
     'senal_log': senal_log,
     'macro': macro_ctx,
