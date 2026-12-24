@@ -621,5 +621,24 @@
 "eurusd_pct": -0.277,
 "tip": "contra"
 }
+},
+{
+"ts": "2026-12-24 03:15:26",
+"patron": "nivel_clave",
+"tipo": "SHORT",
+"entrada": 3628.75,
+"sl": 3637.78,
+"tp": 3619.72,
+"tp2r": 3610.69,
+"tp3r": 3601.66,
+"nivel_lo": 3640.12,
+"limit": false,
+"validez_min": 15,
+"riesgo_usd": 50,
+"im": {
+"eurusd": "contra",
+"eurusd_pct": 0.106,
+"tip": "favor"
+}
 }
 ]
