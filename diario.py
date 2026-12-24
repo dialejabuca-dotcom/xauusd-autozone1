@@ -261,7 +261,7 @@ def etapa(patron, aviso_utc):
     return f" (antes de {sig[1].split(':')[0]})"
 
 
-NOMBRES = {'zona_choch': '⚡ Zona+CHoCH', 'nivel_clave': '🔑 Nivel clave', 'nivel_dentro': '🔑 Rechazo desde adentro',
+NOMBRES = { 'flip_lateral': '🔄 Flip (descartado por lateral)', 'flip_confirmacion': '🔄 Flip + confirmación','zona_choch': '⚡ Zona+CHoCH', 'nivel_clave': '🔑 Nivel clave', 'nivel_dentro': '🔑 Rechazo desde adentro',
            'barrida_profunda': '🧹 Barrida', 'trampa': '🪤 Trampa', 'doble_suelo_techo': '👀🧪 Doble suelo/techo (apagado 17-dic)', 'nivel_dentro_temprana': '🔑 Entrada temprana'}
 def nombre(p):
     if p.startswith('fig_'):

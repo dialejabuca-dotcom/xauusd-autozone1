@@ -841,6 +841,21 @@ for z in active_zones:
         if not _sweep_alineado and tipo in barrida_reciente:
             _sweep_alineado = True
         if not _sweep_alineado:
+            # v17.40 (Ale 24-dic): retest de zona FLIP descartado por lateral → SOLO REGISTRO (medir en vivo).
+            # Caso: 23-dic 20:00–20:30 COL LONG flip 3603–3607.55 tocado (doble piso 3605.07/3605.63) → +3R sin aviso.
+            # Backtest jun–dic: flip LONG 87 casos −0.17R (lateral −0.16 / no lateral −0.18); SHORT 71 casos +0.18R.
+            try:
+                if z.get('origen') == 'flip':
+                    _tq = any(m5_lows[q] <= zh for q in range(1, 4)) if tipo == 'LONG' else any(m5_highs[q] >= zl for q in range(1, 4))
+                    if _tq:
+                        _e = zh if tipo == 'LONG' else zl; _sl = zl - 4 if tipo == 'LONG' else zh + 4; _R = abs(_e - _sl); _sg = 1 if tipo == 'LONG' else -1
+                        if 2 <= _R <= 30:
+                            niveles_log.append(dict(ts=now_utc.strftime('%Y-%m-%d %H:%M:%S'), patron='flip_lateral', tipo=tipo,
+                                entrada=round(_e, 2), sl=round(_sl, 2), tp=round(_e + _sg*2*_R, 2), tp3r=round(_e + _sg*3*_R, 2),
+                                limit=True, validez_min=240, riesgo_usd=50, riesgo=round(_R, 2), push=False,
+                                vela=f"flip|{tipo}|{zl:.2f}|{zh:.2f}", rango_h1_8v=round(rango_h1_8v, 1), retests=z.get('retests')))
+            except Exception as _e_fl:
+                print('flip_lateral: no disponible', _e_fl)
             continue
         eql_flags.append(f"↔LATERAL({rango_h1_8v:.0f}p)+SWEEP")
     # Si sweep_reversal activo, sube threshold — es señal de alta probabilidad pero requiere más confirmación
@@ -1698,6 +1713,36 @@ try:
                             + push_message)
 except Exception as _e_ta:
     print('trade abierto: no disponible', _e_ta)
+
+# ── v17.40: FLIP CON CONFIRMACIÓN — SOLO REGISTRO (aprobado por Ale 24-dic: "sí haz el registro") ──
+# Zona FLIP (zones.json) tocada en su borde cercano; en las 4 velas M15 siguientes una vela CIERRA más allá del extremo de la vela del toque
+# (LONG: cierre > máximo de la vela del toque) sin tocar el SL de la zona. Entrada = ese cierre; SL = extremo desde el toque ∓ $1; TP 2R.
+# Backtest jun–dic (réplica de zonas_calc): SHORT 52 casos 44% TP +0.33R (mitades +0.41/+0.29); LONG 54 casos −0.28R. Puede ser azar → se mide en vivo.
+try:
+    _bb = [b for b in (_b15 if '_b15' in dir() else [])][-8:]
+    if len(_bb) >= 3:
+        for z in zones.get('zones', []):
+            if z.get('origen') != 'flip': continue
+            _tp_ = z.get('type'); _zh = float(z['zh']); _zl = float(z['zl']); _lg = _tp_ == 'LONG'
+            _ec = _zh if _lg else _zl; _slz = _zl - 4 if _lg else _zh + 4
+            _u = _bb[-1]
+            for _k in range(len(_bb) - 2, max(-1, len(_bb) - 6), -1):     # toque 1–4 velas antes de la última cerrada
+                _t = _bb[_k]
+                if not ((_t['l'] <= _ec) if _lg else (_t['h'] >= _ec)): continue
+                _mid = _bb[_k+1:]
+                if any((b['l'] <= _slz) if _lg else (b['h'] >= _slz) for b in _mid): break
+                if any((b['c'] > _t['h']) if _lg else (b['c'] < _t['l']) for b in _mid[:-1]): break   # la confirmación debe ser la última vela
+                if not ((_u['c'] > _t['h']) if _lg else (_u['c'] < _t['l'])): break
+                _ext = min([_t['l']] + [b['l'] for b in _mid]) if _lg else max([_t['h']] + [b['h'] for b in _mid])
+                _e = _u['c']; _sl = _ext - 1 if _lg else _ext + 1; _R = abs(_e - _sl); _sg = 1 if _lg else -1
+                if 2 <= _R <= 30:
+                    niveles_log.append(dict(ts=now_utc.strftime('%Y-%m-%d %H:%M:%S'), patron='flip_confirmacion', tipo=_tp_,
+                        entrada=round(_e, 2), sl=round(_sl, 2), tp=round(_e + _sg*2*_R, 2), tp3r=round(_e + _sg*3*_R, 2),
+                        limit=False, validez_min=15, riesgo_usd=50, riesgo=round(_R, 2), push=False,
+                        vela=f"flipc|{_tp_}|{_zl:.2f}|{_zh:.2f}", zona=[_zl, _zh], toque=_t['t'], confirmacion=_u['t'], retests=z.get('retests')))
+                break
+except Exception as _e_fc:
+    print('flip_confirmacion: no disponible', _e_fc)
 
 # ── v17.39: INTERMERCADO EN EL HISTORIAL (aprobado por Ale 23-dic: "pruébalo y empecemos a añadir en el historial") ──
 # Solo registro, NO cambia pushes. A cada entrada registrada (senal_log, figuras_log, niveles_log) se le añade:
