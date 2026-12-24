@@ -93,7 +93,7 @@ def entradas():
             continue
         out.append(dict(id=f"{s['patron']}|{s['ts']}", patron=s['patron'], tipo=s['tipo'], aviso_utc=t, entrada=float(s['entrada']),
                         sl=float(s['sl']), objetivo_aviso=s.get('tp'), limit=bool(s.get('limit')), validez_min=int(s.get('validez_min', 15)),
-                        push=s.get('push', True) is not False, extra={k: s[k] for k in ('conf', 'record', 'vela', 'im', 'foto') if k in s}))
+                        push=s.get('push', True) is not False, extra={k: s[k] for k in ('conf', 'record', 'vela', 'im', 'foto', 'ctx') if k in s}))
     # entradas del 16–17 dic reconstruidas del historial de signal.json (antes de que existiera senales_log)
     for s in cargar('entradas_historicas.json', []):
         t = datetime.strptime(s['ts'], FMT)
@@ -261,7 +261,7 @@ def etapa(patron, aviso_utc):
     return f" (antes de {sig[1].split(':')[0]})"
 
 
-NOMBRES = { 'flip_lateral': '🔄 Flip (descartado por lateral)', 'flip_confirmacion': '🔄 Flip + confirmación','zona_choch': '⚡ Zona+CHoCH', 'nivel_clave': '🔑 Nivel clave', 'nivel_dentro': '🔑 Rechazo desde adentro',
+NOMBRES = { 'doble_ruptura': '🔝 Doble techo/piso (ruptura del cuello)', 'doble_retest': '🔝 Doble techo/piso (retest del cuello)', 'flip_lateral': '🔄 Flip (descartado por lateral)', 'flip_confirmacion': '🔄 Flip + confirmación','zona_choch': '⚡ Zona+CHoCH', 'nivel_clave': '🔑 Nivel clave', 'nivel_dentro': '🔑 Rechazo desde adentro',
            'barrida_profunda': '🧹 Barrida', 'trampa': '🪤 Trampa', 'doble_suelo_techo': '👀🧪 Doble suelo/techo (apagado 17-dic)', 'nivel_dentro_temprana': '🔑 Entrada temprana'}
 def nombre(p):
     if p.startswith('fig_'):
@@ -316,6 +316,8 @@ def _dims(f):
         if c is not None: out[k] = c
     for k, v in (f.get('im') or {}).items():
         if k in ('eurusd', 'tip'): out['im.' + k] = v
+    for k, v in (f.get('ctx') or {}).items():
+        if isinstance(v, bool): out['ctx.' + k] = str(v)
     out['patron'] = f.get('patron')
     return out
 

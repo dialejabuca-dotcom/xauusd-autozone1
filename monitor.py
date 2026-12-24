@@ -1501,6 +1501,55 @@ if figura and not red_hard:
         push_title = f"{_ico} {'🔴' if _shf else '🟢'} {_nom} {_f['tipo']} XAUUSD — en prueba"
         push_message = f"{hora_col} COL | Figura en 15m (vela {_col_t(_f['t'])} COL)\n" + _linea_f
 
+# ── v17.42: 🔝 DOBLE TECHO / DOBLE PISO EN CONTEXTO — REGISTRO (aprobado por Ale 24-dic) ──
+# Ale: "no es solo 1 cosa, es el comportamiento del precio en su contexto". Caso 24-dic: techos 3662.09 (01:15 COL) y 3663.22 (04:00 COL)
+# barriendo el techo del nivel 4H 3639.95–3656.77 (antes piso ×5), cuello 3649.37 roto 05:15 COL, retest 3648.70 a las 08:30 → 3632.
+# Backtest CAUSAL abr–dic (zonas_calc.dobles, 48 velas M15; 4H solo velas cerradas):
+#   SHORT retest del cuello: solo patrón 196 casos +0.18R | + nivel 4H (pivote 30 días a ≤ $8) 119 casos 41% +0.24R (mitades +0.22/+0.25),
+#   sin nivel 77 +0.09R | + nivel + barrida del extremo 24 h 19 casos 63% +0.89R | tendencia 4H no suma (+0.16 vs +0.21 sin).
+#   LONG (doble piso) pierde en todo: 196 casos −0.20R; a favor de tendencia −0.04R vs en contra −0.32R.
+# Se guardan DOS entradas por figura (con y sin push=False): 'doble_ruptura' (mercado al cierre que rompe el cuello) y
+# 'doble_retest' (LIMIT en el cuello, 4 h), SL = extremo ∓ $1, 2R, con marcas de contexto. (El backtest cancelaba el retest si antes llegaba a 2R.)
+DOBLE_PUSH = False      # el aviso real espera la aprobación de Ale con la regla corregida (nivel 4H, ⭐ barrida)
+doble = None
+try:
+    if '_bf' in dir() and len(_bf) >= 150:
+        import zonas_calc as _zc
+        _Kd = [x['datetime'] for x in _bf]; _Hd = [float(x['high']) for x in _bf]; _Ld = [float(x['low']) for x in _bf]; _Cd = [float(x['close']) for x in _bf]
+        _h4c = None
+        for _dd in _zc.dobles(_bf[-48:]):
+            if _dd['t_break'] != _Kd[-1]: continue
+            _lgd = _dd['type'] == 'LONG'; _ext = _dd['ext']; _neck = _dd['neck']; _ia = _Kd.index(_dd['t_a'])
+            if _h4c is None:
+                _r4 = subprocess.run(['curl','-s','--max-time','20',
+                    f'https://api.twelvedata.com/time_series?symbol=XAU%2FUSD&interval=4h&outputsize=200&timezone=UTC&apikey={TD_KEY}'], capture_output=True, text=True)
+                _v4 = [x for x in reversed(json.loads(_r4.stdout)['values'])
+                       if datetime.strptime(x['datetime'], '%Y-%m-%d %H:%M:%S').replace(tzinfo=timezone.utc) + timedelta(hours=4) <= now_utc]
+                _h4c = ([float(x['high']) for x in _v4][-180:], [float(x['low']) for x in _v4][-180:], [float(x['close']) for x in _v4])
+            _H4, _L4, _C4 = _h4c
+            _ps = [_H4[i] for i in range(2, len(_H4)-2) if _H4[i] == max(_H4[i-2:i+3])] + [_L4[i] for i in range(2, len(_L4)-2) if _L4[i] == min(_L4[i-2:i+3])]
+            _f_nivel = any((_ext-3 <= p <= _ext+8) if _lgd else (_ext-8 <= p <= _ext+3) for p in _ps)
+            _pre = (_Ld if _lgd else _Hd)[max(0, _ia-96):_ia]
+            _f_barr = bool(_pre) and ((_ext < min(_pre)) if _lgd else (_ext > max(_pre)))
+            _sma = sum(_C4[-30:]) / max(1, len(_C4[-30:]))
+            _f_tend = (_C4[-1] > _sma) if _lgd else (_C4[-1] < _sma)
+            _mv = _Cd[_ia] - _Cd[max(0, _ia-48)]; _f_venia = (_mv < 0) if _lgd else (_mv > 0)
+            _ctx = dict(nivel4h=_f_nivel, barrida=_f_barr, tendencia4h=_f_tend, venia_en_contra=_f_venia,
+                        techo_a=_dd['t_a'], techo_b=_dd['t_b'], extremo=round(_ext, 2), cuello=round(_neck, 2))
+            _tipo = _dd['type']; _sg = 1 if _lgd else -1; _sl = _ext - 1 if _lgd else _ext + 1
+            for _pat, _e, _lim, _val in (('doble_ruptura', _Cd[-1], False, 15), ('doble_retest', _neck, True, 240)):
+                _R = abs(_e - _sl)
+                if not (2 <= _R <= 25): continue
+                _push = bool(DOBLE_PUSH and _pat == 'doble_retest' and not _lgd and _f_nivel and not red_hard)
+                _ent = dict(ts=now_utc.strftime('%Y-%m-%d %H:%M:%S'), patron=_pat, tipo=_tipo, entrada=round(_e, 2), sl=round(_sl, 2),
+                            tp=round(_e + _sg*2*_R, 2), tp1r=round(_e + _sg*_R, 2), tp3r=round(_e + _sg*3*_R, 2), limit=_lim, validez_min=_val,
+                            riesgo_usd=50, riesgo=round(_R, 2), push=False, ctx=_ctx, vela=f"doble|{_pat}|{_tipo}|{_dd['t_a']}|{_dd['t_b']}")
+                if _push: doble = _ent
+                else: niveles_log.append(_ent)
+            print('v17.42 doble', _tipo, _ctx)
+except Exception as _e_db:
+    print('doble en contexto: no disponible', _e_db)
+
 # ── v17.36: 🎯 ACERCÁNDOSE A UN NIVEL FUERTE (aprobado por Ale; pendiente desde el 18-dic) ──
 # Aviso de preparación (NO es entrada): el precio está a <= $5 del borde de un nivel macro fuerte, del lado desde el que reacciona.
 # Fuerte = prob >= 0.72 o cambió de papel. Una vez por nivel cada 2 h (coordinador, prioridad 1). Se mide en avisos_log.json.
