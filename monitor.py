@@ -1304,6 +1304,7 @@ def _clave_patron(title):
     if 'ENTRAR' in title: return 'zona_choch'
     if title.startswith('🧹'): return 'barrida_profunda'
     if title.startswith('🔑'): return 'nivel_clave'
+    if title.startswith('🔝'): return 'doble_retest'
     if title.startswith('👤'): return 'hch'
     if title.startswith('🚩'): return 'bandera'
     if title.startswith('🔺'): return 'triangulos'
@@ -1416,6 +1417,32 @@ except Exception as _e_nc:
     print('nivel_clave:', _e_nc)
 if nivel_clave and not red_hard:
     _n = nivel_clave; _shn = _n['tipo'] == 'SHORT'
+    # v17.43 (Ale 24-dic, opción b): ⚠️ UBICACIÓN EN CONTRA → mitad del lote + advertencia (NO bloquea).
+    # Backtest 🔑 SHORT jun–dic: sin ninguna falla 46 casos +0.57R (mitades +0.67/+0.42) | con alguna falla 78 casos +0.38R (+0.54/+0.24).
+    # Caso: 24-dic 09:30 COL 🔑 SHORT 3636.15 vendió en el 5% inferior del rango 8 h y a $2.43 del soporte 4H 3603.83–3633.72 → máx +0.55R.
+    _ubic = []
+    try:
+        _r8h = max(h1_highs[:8]); _r8l = min(h1_lows[:8]); _e0 = _n['entrada']
+        if _r8h > _r8l:
+            _ps8 = (_e0 - _r8l) / (_r8h - _r8l)
+            if (_shn and _ps8 < 0.33) or (not _shn and _ps8 > 0.67):
+                _ubic.append(f"{'vende en el piso' if _shn else 'compra en el techo'} del rango 8 h ({_ps8*100:.0f}% de {_r8l:.0f}–{_r8h:.0f})")
+        for _nv2 in (MACRO or {}).get('niveles') or []:
+            if abs(_nv2.get('lo', 0) - _n['lo']) < 0.5: continue
+            if _shn and _e0 - 6 <= _nv2['hi'] <= _e0 + 0.01 or (_shn and _nv2['lo'] <= _e0 <= _nv2['hi']):
+                _ubic.append(f"soporte 4H {_nv2['lo']:.0f}–{_nv2['hi']:.0f} a ${max(0, _e0 - _nv2['hi']):.1f}"); break
+            if (not _shn) and (_e0 - 0.01 <= _nv2['lo'] <= _e0 + 6 or _nv2['lo'] <= _e0 <= _nv2['hi']):
+                _ubic.append(f"techo 4H {_nv2['lo']:.0f}–{_nv2['hi']:.0f} a ${max(0, _nv2['lo'] - _e0):.1f}"); break
+        _hh_ = list(reversed(h1_highs[:60])); _hl_ = list(reversed(h1_lows[:60]))
+        _sh_ = [_hh_[i] for i in range(2, len(_hh_)-2) if _hh_[i] == max(_hh_[i-2:i+3])]
+        _sl_ = [_hl_[i] for i in range(2, len(_hl_)-2) if _hl_[i] == min(_hl_[i-2:i+3])]
+        if len(_sh_) >= 2 and len(_sl_) >= 2:
+            if _shn and _sh_[-1] > _sh_[-2] and _sl_[-1] > _sl_[-2]: _ubic.append('estructura 1H alcista (HH+HL)')
+            if (not _shn) and _sh_[-1] < _sh_[-2] and _sl_[-1] < _sl_[-2]: _ubic.append('estructura 1H bajista (LH+LL)')
+    except Exception as _e_ub:
+        print('ubicación 🔑:', _e_ub)
+    if _ubic:
+        _n['lotes'] = max(0.01, round(_n['lotes'] / 2, 2)); _n['ubicacion'] = _ubic
     _linea_n = (f"{'Techo' if _shn else 'Piso'} {_n['lo']:.0f}–{_n['hi']:.0f}: {_n['historia']}\n"
                 + (f"El precio entró al techo y la vela 15m rechazó desde adentro (cuerpo bajista >= 50%, cerró bajo {_n['lo']:.2f})\n" if _n['patron'] == 'nivel_dentro' else
                    f"Vela 15m cerró {'abajo' if _shn else 'arriba'} del nivel" + (f" (giró {_n['antes']:.1f}p antes del borde)" if _n['antes'] > 0 else "") + "\n")
@@ -1423,7 +1450,8 @@ if nivel_clave and not red_hard:
                 f"Semanal {MACRO.get('tendencia_semanal')} | Diaria {MACRO.get('tendencia_diaria')}\n"
                 f"Entrada {_n['entrada']:.2f} (a mercado) | SL {_n['sl']:.2f} (${_n['riesgo']:.1f})\n"
                 f"T1 {_n['t1']:.2f} (1:1) | T2 {_n['t2']:.2f} (2R) | T3 {_n['t3']:.2f} (3R)\n"
-                f"Lotes {_n['lotes']} (~$50, en prueba) | Backtest: " + ("rechazo desde adentro, 49 casos, 60% a 1:1, 41% a 2R, 39% a 3R (abr–dic)" if _n['patron'] == 'nivel_dentro'
+                + (f"⚠️ Ubicación en contra: {' · '.join(_ubic)} → MITAD del lote (con falla: 78 casos +0.38R vs sin falla 46 casos +0.57R)\n" if _ubic else "")
+                + f"Lotes {_n['lotes']} (~${'25' if _ubic else '50'}, en prueba) | Backtest: " + ("rechazo desde adentro, 49 casos, 60% a 1:1, 41% a 2R, 39% a 3R (abr–dic)" if _n['patron'] == 'nivel_dentro'
                     else "SHORT 158 casos, 57% a 1:1, 50% a 2R (jun–dic)" if _shn else "⚠️ LONG sin ventaja medida aún: 63 casos, 43% a 1:1"))
     _mismo = push_needed and (('SHORT' in push_title) == _shn) and ('ENTRAR' in push_title or push_title.startswith('🧹'))
     if _mismo:
@@ -1510,7 +1538,7 @@ if figura and not red_hard:
 #   LONG (doble piso) pierde en todo: 196 casos −0.20R; a favor de tendencia −0.04R vs en contra −0.32R.
 # Se guardan DOS entradas por figura (con y sin push=False): 'doble_ruptura' (mercado al cierre que rompe el cuello) y
 # 'doble_retest' (LIMIT en el cuello, 4 h), SL = extremo ∓ $1, 2R, con marcas de contexto. (El backtest cancelaba el retest si antes llegaba a 2R.)
-DOBLE_PUSH = False      # el aviso real espera la aprobación de Ale con la regla corregida (nivel 4H, ⭐ barrida)
+DOBLE_PUSH = True       # v17.43: aprobado por Ale 24-dic ("sí aprueba las 4") — SHORT + nivel 4H, ⭐ con barrida
 doble = None
 try:
     if '_bf' in dir() and len(_bf) >= 150:
@@ -1550,6 +1578,61 @@ try:
 except Exception as _e_db:
     print('doble en contexto: no disponible', _e_db)
 
+# ── v17.43: 🎣 BARRIDA + CIERRE DE VUELTA (swing failure) — SOLO REGISTRO (aprobado por Ale 24-dic) ──
+# Caso: 24-dic vela 04:00 COL subió a 3663.22 (sobre el techo previo 3662.08 y el nivel 4H 3656.77) y cerró 3660.60 de vuelta → SHORT +9R hasta el cierre.
+# Backtest abr–dic: SHORT 260 casos +0.13R | + nivel 4H 162 +0.17R | + nivel + venía subiendo > $15 en 12 h 76 casos +0.26R pero mitades +0.46/+0.03
+# (se debilita) → se registra con contexto y foto para que los hallazgos digan qué contexto la hace fuerte. LONG 315 casos −0.07R; LONG sin nivel 115 +0.15R.
+try:
+    if '_bf' in dir() and len(_bf) >= 150:
+        _Ks = [x['datetime'] for x in _bf]; _Hs = [float(x['high']) for x in _bf]; _Ls = [float(x['low']) for x in _bf]; _Cs = [float(x['close']) for x in _bf]
+        _j = len(_bf) - 1
+        for _lgs in (False, True):
+            _a, _b2 = _j - 48, _j - 2
+            _pv = [i for i in range(_a+2, _b2-1) if (_Ls[i] == min(_Ls[i-2:i+3]) if _lgs else _Hs[i] == max(_Hs[i-2:i+3]))]
+            if not _pv: continue
+            _p = min(_pv, key=lambda i: _Ls[i]) if _lgs else max(_pv, key=lambda i: _Hs[i]); _lv = _Ls[_p] if _lgs else _Hs[_p]
+            _ex = min(_Ls[_j-1], _Ls[_j]) if _lgs else max(_Hs[_j-1], _Hs[_j])
+            _sw = (_ex < _lv - 0.3) if _lgs else (_ex > _lv + 0.3)
+            _bk = (_Cs[_j] > _lv) if _lgs else (_Cs[_j] < _lv)
+            _pr = any((_Ls[q] < _lv - 0.3) if _lgs else (_Hs[q] > _lv + 0.3) for q in range(_p+1, _j-1))
+            if not (_sw and _bk) or _pr: continue
+            _e = _Cs[_j]; _sl = _ex - 1 if _lgs else _ex + 1; _R = abs(_e - _sl)
+            if not (2 <= _R <= 20): continue
+            _mv = _Cs[_j] - _Cs[_j-48]; _sg = 1 if _lgs else -1
+            _niv_s = None
+            try:
+                _niv_s = any(((_ex - 3 <= n['lo'] <= _ex + 8) or (_ex - 3 <= n['hi'] <= _ex + 8)) if _lgs else ((_ex - 8 <= n['hi'] <= _ex + 3) or (_ex - 8 <= n['lo'] <= _ex + 3))
+                             for n in (MACRO or {}).get('niveles') or [])
+            except Exception: pass
+            niveles_log.append(dict(ts=now_utc.strftime('%Y-%m-%d %H:%M:%S'), patron='barrida_cierre', tipo='LONG' if _lgs else 'SHORT',
+                entrada=round(_e, 2), sl=round(_sl, 2), tp=round(_e + _sg*2*_R, 2), tp1r=round(_e + _sg*_R, 2), tp3r=round(_e + _sg*3*_R, 2),
+                limit=False, validez_min=15, riesgo_usd=50, riesgo=round(_R, 2), push=False, vela=f"sfp|{'L' if _lgs else 'S'}|{_Ks[_j]}",
+                ctx=dict(nivel_barrido=round(_lv, 2), vela_nivel=_Ks[_p], extremo=round(_ex, 2), nivel4h=_niv_s,
+                         venia_en_contra=(_mv < -15) if _lgs else (_mv > 15), movimiento_12h=round(_mv, 2))))
+            print('v17.43 barrida_cierre', 'LONG' if _lgs else 'SHORT', _e, _sl)
+except Exception as _e_sfp:
+    print('barrida_cierre: no disponible', _e_sfp)
+
+if doble and not red_hard:
+    _d = doble; _cx = _d['ctx']; _star = ' ⭐' if _cx.get('barrida') else ''
+    _vh = (now_utc + timedelta(minutes=240) - timedelta(hours=5)).strftime('%H:%M')
+    _linea_d = (f"Techos {_cx['extremo']:.2f} ({_col_t(_cx['techo_a'])} y {_col_t(_cx['techo_b'])} COL) | cuello {_cx['cuello']:.2f} roto con cierre {_Cd[-1]:.2f}\n"
+                f"Contexto: nivel 4H que antes fue piso/techo ✅ | barrida del extremo {'✅' if _cx['barrida'] else '—'} | venía subiendo {'✅' if _cx['venia_en_contra'] else '—'} | tendencia 4H {'a favor' if _cx['tendencia4h'] else 'en contra'}\n"
+                f"LIMIT {_d['entrada']:.2f} (retest del cuello) | SL {_d['sl']:.2f} (${_d['riesgo']:.1f})\n"
+                f"T1 {_d['tp1r']:.2f} (1:1) | T2 {_d['tp']:.2f} (2R) | T3 {_d['tp3r']:.2f} (3R)\n"
+                f"⏰ LIMIT válida hasta {_vh} COL (4 h) | Lotes {max(0.01, round(50/(_d['riesgo']*100), 2))} (~$50, en prueba)\n"
+                f"Backtest abr–dic (causal): 119 casos, 41% a 2R (+0.24R) | 1ª +0.22R, 2ª +0.25R ✅" + (" | con barrida: 19 casos, 63% a 2R (+0.89R), pocos casos" if _star else ""))
+    _fuerte_d = push_needed and ('ENTRAR' in push_title or push_title[:1] in ('🔑', '🧹', '👤', '🚩', '🔺'))
+    _dirp = ('SHORT' if ('SHORT' in push_title or '🔴' in push_title) else 'LONG' if ('LONG' in push_title or '🟢' in push_title) else None) if push_needed else None
+    if _fuerte_d and _dirp == 'SHORT':
+        push_message += "\n🔝 DOBLE TECHO" + _star + ": " + _linea_d; niveles_log.append(dict(_d, push=True))
+    elif _fuerte_d and _dirp == 'LONG':
+        print('v17.43: doble techo SHORT contra una entrada LONG ya en el push → no se mezcla'); niveles_log.append(dict(_d, push=False))
+    else:
+        push_needed = True
+        push_title = f"🔝 🔴 DOBLE TECHO SHORT XAUUSD{_star} — LIMIT en retest del cuello"
+        push_message = f"{hora_col} COL | Doble techo en 15m en nivel 4H\n" + _linea_d
+
 # ── v17.36: 🎯 ACERCÁNDOSE A UN NIVEL FUERTE (aprobado por Ale; pendiente desde el 18-dic) ──
 # Aviso de preparación (NO es entrada): el precio está a <= $5 del borde de un nivel macro fuerte, del lado desde el que reacciona.
 # Fuerte = prob >= 0.72 o cambió de papel. Una vez por nivel cada 2 h (coordinador, prioridad 1). Se mide en avisos_log.json.
@@ -1583,12 +1666,13 @@ aviso = None
 def _dir_de(tt):
     return 'SHORT' if ('SHORT' in tt or '🔴' in tt) else 'LONG' if ('LONG' in tt or '🟢' in tt) else None
 def _prio(tt):
-    if tt.startswith('🔑') or 'ENTRAR' in tt or tt.startswith('🧹') or tt.startswith('👤') or tt.startswith('🚩') or tt.startswith('🔺'): return 3
+    if tt.startswith('🔝') or tt.startswith('🔑') or 'ENTRAR' in tt or tt.startswith('🧹') or tt.startswith('👤') or tt.startswith('🚩') or tt.startswith('🔺'): return 3
     if tt.startswith('🪤') and 'CANCELA' not in tt: return 2
     if tt.startswith('👀') or 'ZONA_ALCANZADA' in tt or tt.startswith('🧲') or tt.startswith('🎯'): return 1
     return 0
 def _ancla():
     if push_title.startswith('🔑') and nivel_clave: return nivel_clave['entrada']
+    if push_title.startswith('🔝') and doble: return doble['entrada']
     if push_title.startswith('🧹') and barrida: return barrida['entrada']
     if push_title.startswith('🎯') and acercamiento: return acercamiento['lo'] if acercamiento['tipo'] == 'SHORT' else acercamiento['hi']
     if (push_title.startswith('👤') or push_title.startswith('🚩') or push_title.startswith('🔺')) and figura: return figura['entrada']
@@ -1698,6 +1782,9 @@ if push_needed:
         elif _k in ('nivel_clave', 'nivel_dentro') and nivel_clave:
             senal_log = dict(ts=_ts, patron=nivel_clave.get('patron', _k), tipo=nivel_clave['tipo'], entrada=nivel_clave['entrada'], sl=nivel_clave['sl'],
                              tp=nivel_clave['t1'], tp2r=nivel_clave['t2'], tp3r=nivel_clave['t3'], nivel_lo=nivel_clave['lo'], limit=False, validez_min=15, riesgo_usd=_p.get('riesgo_usd',50))
+            if nivel_clave.get('ubicacion'): senal_log['ubicacion'] = nivel_clave['ubicacion']; senal_log['riesgo_usd'] = 25
+        elif _k == 'doble_retest' and doble:
+            senal_log = {k: v for k, v in doble.items() if k != 'push'}; senal_log['ts'] = _ts
         # v17.31: las figuras se registran por 'figuras_log' (todas, con y sin push), no aquí
         elif _k == 'barrida_profunda' and barrida:
             senal_log = dict(ts=_ts, patron=_k, tipo=barrida['tipo'], entrada=barrida['entrada'], sl=barrida['sl'],

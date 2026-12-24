@@ -171,6 +171,11 @@ def simular(e, m1):
     vie = t_fill + timedelta(days=(4 - (t_fill - timedelta(hours=5)).weekday()) % 7)
     vie = vie.replace(hour=21, minute=55, second=0)              # viernes 16:55 COL: se cierra antes del fin de semana
     limite = min(t_fill + timedelta(hours=24), vie if vie > t_fill else t_fill + timedelta(hours=24))
+    # v17.43 (Ale 24-dic): cierres anticipados por festivo (CME metales) — se cierra ahí, como el viernes
+    festivo = None
+    for _cf in CIERRES_FESTIVOS:
+        _c = datetime.strptime(_cf, FMT).replace(tzinfo=t_fill.tzinfo)
+        if t_fill < _c < limite: limite = _c; festivo = _c; break
     ult_px = px
     for i in range(fill, len(m1)):
         b = m1[i]
@@ -208,7 +213,7 @@ def simular(e, m1):
             if (b['h'] >= obj[OBJ_PRINCIPAL]) if lg else (b['l'] <= obj[OBJ_PRINCIPAL]):
                 r['tp_despues_del_sl'] = b['t'].strftime(FMT); break
     elif m1[-1]['t'] >= limite:
-        r['estado'] = 'cierre_viernes' if limite == vie else 'cerrada_24h'
+        r['estado'] = 'cierre_festivo' if festivo else ('cierre_viernes' if limite == vie else 'cerrada_24h')
         r['cierre_utc'] = limite.strftime(FMT); r['precio_cierre'] = round(ult_px, 2)
         r['r_resultado'] = round(sg * (ult_px - px) / R, 2); r['usd'] = round(sg * (ult_px - px) * USD_POR_DOLAR, 2)
     else:
@@ -230,7 +235,7 @@ def diagnostico(e, r):
         d.append(f"SL y DESPUÉS fue a 2R ({r['tp_despues_del_sl'][11:16]} UTC): SL muy ajustado o entrada temprana")
     if r.get('estado') == 'SL' and r.get('toco_1R_antes_del_SL'):
         d.append("tocó 1R antes del SL: con breakeven en 1R no se perdía")
-    if r.get('estado') in ('cerrada_24h', 'cierre_viernes') and r.get('t1_utc'):
+    if r.get('estado') in ('cerrada_24h', 'cierre_viernes', 'cierre_festivo') and r.get('t1_utc'):
         d.append("tocó 1R y no llegó a 2R antes del cierre")
     if r.get('estado') == 'SL' and R and r.get('mfe_precio', 0) >= 0.8 * OBJ_PRINCIPAL * R:
         d.append("casi TP: llegó a >= 80% del objetivo y terminó en SL")
@@ -261,7 +266,10 @@ def etapa(patron, aviso_utc):
     return f" (antes de {sig[1].split(':')[0]})"
 
 
-NOMBRES = { 'doble_ruptura': '🔝 Doble techo/piso (ruptura del cuello)', 'doble_retest': '🔝 Doble techo/piso (retest del cuello)', 'flip_lateral': '🔄 Flip (descartado por lateral)', 'flip_confirmacion': '🔄 Flip + confirmación','zona_choch': '⚡ Zona+CHoCH', 'nivel_clave': '🔑 Nivel clave', 'nivel_dentro': '🔑 Rechazo desde adentro',
+# v17.43: cierres anticipados de CME metales (UTC). 24-dic-2026 13:45 ET; 31-dic cierre normal antes del 1-ene (cerrado); 25-mar-2027 antes de Viernes Santo.
+CIERRES_FESTIVOS = ['2026-12-24 18:40:00', '2026-12-31 21:55:00', '2027-03-25 20:55:00']
+
+NOMBRES = { 'barrida_cierre': '🎣 Barrida + cierre de vuelta', 'doble_techo': '🔝 Doble techo', 'doble_ruptura': '🔝 Doble techo/piso (ruptura del cuello)', 'doble_retest': '🔝 Doble techo/piso (retest del cuello)', 'flip_lateral': '🔄 Flip (descartado por lateral)', 'flip_confirmacion': '🔄 Flip + confirmación','zona_choch': '⚡ Zona+CHoCH', 'nivel_clave': '🔑 Nivel clave', 'nivel_dentro': '🔑 Rechazo desde adentro',
            'barrida_profunda': '🧹 Barrida', 'trampa': '🪤 Trampa', 'doble_suelo_techo': '👀🧪 Doble suelo/techo (apagado 17-dic)', 'nivel_dentro_temprana': '🔑 Entrada temprana'}
 def nombre(p):
     if p.startswith('fig_'):
@@ -270,7 +278,7 @@ def nombre(p):
 
 
 def resumen(filas):
-    cer = [f for f in filas if f.get('estado') in ('TP', 'SL', 'SL_antes_de_llegar', 'cerrada_24h', 'cierre_viernes')]
+    cer = [f for f in filas if f.get('estado') in ('TP', 'SL', 'SL_antes_de_llegar', 'cerrada_24h', 'cierre_viernes', 'cierre_festivo')]
     tp = sum(f['estado'] == 'TP' for f in cer); sl = sum(f['estado'] in ('SL', 'SL_antes_de_llegar') for f in cer)
     return dict(entradas=len(filas), llenadas=sum('llenado_utc' in f for f in filas), tp=tp, sl=sl,
                 abiertas=sum(f.get('estado') == 'abierta' for f in filas), sin_llenar=sum(f.get('estado') == 'sin_llenar' for f in filas),
@@ -323,7 +331,7 @@ def _dims(f):
 
 
 def hallazgos_abiertos(filas, min_n=15, lift=0.15):
-    cer = [f for f in filas if f.get('foto') and f.get('estado') in ('TP', 'SL', 'SL_antes_de_llegar', 'cerrada_24h', 'cierre_viernes') and f.get('r_resultado') is not None]
+    cer = [f for f in filas if f.get('foto') and f.get('estado') in ('TP', 'SL', 'SL_antes_de_llegar', 'cerrada_24h', 'cierre_viernes', 'cierre_festivo') and f.get('r_resultado') is not None]
     res = []
     for dr in ('LONG', 'SHORT'):
         g = sorted([f for f in cer if f['tipo'] == dr], key=lambda f: f['aviso_utc'])
@@ -366,7 +374,7 @@ def main():
     filas = []
     for e in sorted(todas, key=lambda x: x['aviso_utc']):
         old = previo.get(e['id'])
-        if old and old.get('estado') in ('TP', 'SL', 'sin_llenar', 'SL_antes_de_llegar', 'cerrada_24h', 'cierre_viernes', 'sin_datos'):
+        if old and old.get('estado') in ('TP', 'SL', 'sin_llenar', 'SL_antes_de_llegar', 'cerrada_24h', 'cierre_viernes', 'cierre_festivo', 'sin_datos'):
             filas.append(old); continue
         if e['aviso_utc'] < desde:                       # fuera de las velas M1 disponibles
             if old: filas.append(old)
@@ -411,7 +419,7 @@ def main():
     # ── MARCADOR POR PATRÓN: enviadas vs funcionaron (se acumula; una foto por día en 'historial') ──
     def _marca(lst):
         env = len(lst); lle = sum('llenado_utc' in f for f in lst)
-        cer = [f for f in lst if f.get('estado') in ('TP', 'SL', 'SL_antes_de_llegar', 'cerrada_24h', 'cierre_viernes')]
+        cer = [f for f in lst if f.get('estado') in ('TP', 'SL', 'SL_antes_de_llegar', 'cerrada_24h', 'cierre_viernes', 'cierre_festivo')]
         tp = sum(f['estado'] == 'TP' for f in cer); sl = sum(f['estado'] in ('SL', 'SL_antes_de_llegar') for f in cer)
         r = round(sum(f.get('r_resultado', 0) for f in cer), 2)
         m = dict(enviadas=env, llenadas=lle, pct_llenadas=round(100 * lle / env) if env else None,
@@ -506,7 +514,7 @@ def main():
     # v17.39: intermercado (EUR/USD intradía y TIP diario) — solo registro, se mide antes de usarlo como confluencia
     L += ['', '## Intermercado (desde 23-dic, todas las entradas cerradas con y sin push)', '',
           '| Dirección | Filtro | Estado | Cerradas | TP | SL | R por trade |', '|---|---|---|---|---|---|---|']
-    _cer = [f for f in filas if f.get('im') and f.get('estado') in ('TP', 'SL', 'SL_antes_de_llegar', 'cerrada_24h', 'cierre_viernes') and f.get('r_resultado') is not None]
+    _cer = [f for f in filas if f.get('im') and f.get('estado') in ('TP', 'SL', 'SL_antes_de_llegar', 'cerrada_24h', 'cierre_viernes', 'cierre_festivo') and f.get('r_resultado') is not None]
     for _dir in ('SHORT', 'LONG'):
         for _fil, _nom in (('tip', 'TIP (tasas reales)'), ('eurusd', 'EUR/USD (dólar)')):
             for _est in ('favor', 'contra', 'neutro'):
@@ -517,7 +525,7 @@ def main():
     open('diario_analisis.md', 'w').write('\n'.join(L) + '\n')
     # push del día
     ICON = {'TP': '✅ TP 2R', 'SL': '❌ SL', 'SL_antes_de_llegar': '❌ SL (antes de llegar el push)', 'abierta': '⏳ abierta',
-            'sin_llenar': '⌛ no se llenó', 'orden_viva': '⌛ LIMIT viva', 'cerrada_24h': '🔒 cerrada 24 h', 'cierre_viernes': '🔒 cierre viernes',
+            'sin_llenar': '⌛ no se llenó', 'orden_viva': '⌛ LIMIT viva', 'cerrada_24h': '🔒 cerrada 24 h', 'cierre_viernes': '🔒 cierre viernes', 'cierre_festivo': '🔒 cierre festivo',
             'pendiente': '… pendiente', 'sin_datos': '? sin datos'}
     DIAS = ['lun', 'mar', 'mié', 'jue', 'vie', 'sáb', 'dom']
     lineas = [f"Corte {COL:%H:%M} COL · velas de 1 min · $10 por $1 de precio", '']
