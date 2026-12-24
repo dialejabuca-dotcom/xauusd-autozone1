@@ -640,5 +640,28 @@
 "eurusd_pct": 0.106,
 "tip": "favor"
 }
+},
+{
+"ts": "2026-12-24 05:45:14",
+"patron": "nivel_dentro_temprana",
+"tipo": "SHORT",
+"entrada": 3645.85,
+"sl": 3659.27,
+"tp": 3619.0,
+"tp1r": 3632.43,
+"tp3r": 3605.58,
+"limit": false,
+"validez_min": 15,
+"riesgo_usd": 50,
+"riesgo": 13.42,
+"push": false,
+"nivel_lo": 3640.02,
+"vela": "2026-12-24 05:30:00",
+"record": "este nivel como techo: 2 visitas, 0 rechazos, 0 para ambos lados, 2 rupturas",
+"im": {
+"eurusd": "contra",
+"eurusd_pct": 0.105,
+"tip": "favor"
+}
 }
 ]
