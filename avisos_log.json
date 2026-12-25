@@ -580,5 +580,13 @@
 "ancla": 3633.63,
 "titulo": "🎯 🟢 ACERCÁNDOSE a piso 3604–3634 — posible LONG (todavía NO entrar)",
 "silencioso": true
+},
+{
+"ts": "2026-12-25 00:00:20",
+"dir": "SHORT",
+"prio": 1,
+"ancla": 3640.04,
+"titulo": "🎯 🔴 ACERCÁNDOSE a techo 3640–3657 — posible SHORT (todavía NO entrar)",
+"silencioso": true
 }
 ]
