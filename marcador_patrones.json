@@ -1,8 +1,28 @@
 {
- "actualizado": "2026-12-24 22:15:19",
+ "actualizado": "2026-12-25 21:30:22",
  "explicacion": "enviadas = avisos con push; llenadas = se ejecutó la entrada; TP = llegó a 2R; SL; r_por_trade sobre cerradas. \"(sin push)\" = se registra pero no te llega.",
  "desde": "2026-12-15 21:45",
  "patrones": {
+  "barrida_cierre (sin push)": {
+   "nombre": "🎣 Barrida + cierre de vuelta",
+   "push": false,
+   "etapa_actual": true,
+   "enviadas": 3,
+   "llenadas": 3,
+   "pct_llenadas": 100,
+   "sin_llenar": 0,
+   "abiertas": 3,
+   "cerradas": 0,
+   "tp": 0,
+   "sl": 0,
+   "pct_tp": null,
+   "r_total": 0,
+   "r_por_trade": null,
+   "usd": 0,
+   "primera": "2026-12-25 08:00",
+   "ultima": "2026-12-25 08:15",
+   "estado": "pocos casos cerrados (0), seguir midiendo"
+  },
   "barrida_profunda": {
    "nombre": "🧹 Barrida",
    "push": true,
@@ -47,10 +67,10 @@
    "nombre": "🔝 Doble techo/piso (retest del cuello)",
    "push": false,
    "etapa_actual": true,
-   "enviadas": 1,
+   "enviadas": 2,
    "llenadas": 1,
-   "pct_llenadas": 100,
-   "sin_llenar": 0,
+   "pct_llenadas": 50,
+   "sin_llenar": 1,
    "abiertas": 0,
    "cerradas": 1,
    "tp": 0,
@@ -60,18 +80,18 @@
    "r_por_trade": -0.25,
    "usd": -38.22,
    "primera": "2026-12-24 09:45",
-   "ultima": "2026-12-24 09:45",
+   "ultima": "2026-12-24 19:15",
    "estado": "pocos casos cerrados (1), seguir midiendo"
   },
   "doble_ruptura (sin push)": {
    "nombre": "🔝 Doble techo/piso (ruptura del cuello)",
    "push": false,
    "etapa_actual": true,
-   "enviadas": 1,
-   "llenadas": 1,
+   "enviadas": 4,
+   "llenadas": 4,
    "pct_llenadas": 100,
    "sin_llenar": 0,
-   "abiertas": 0,
+   "abiertas": 3,
    "cerradas": 1,
    "tp": 0,
    "sl": 0,
@@ -80,7 +100,7 @@
    "r_por_trade": -0.43,
    "usd": -73.51,
    "primera": "2026-12-24 09:45",
-   "ultima": "2026-12-24 09:45",
+   "ultima": "2026-12-25 15:00",
    "estado": "pocos casos cerrados (1), seguir midiendo"
   },
   "doble_suelo_techo": {
@@ -151,17 +171,17 @@
    "llenadas": 1,
    "pct_llenadas": 100,
    "sin_llenar": 0,
-   "abiertas": 1,
-   "cerradas": 0,
+   "abiertas": 0,
+   "cerradas": 1,
    "tp": 0,
    "sl": 0,
-   "pct_tp": null,
-   "r_total": 0,
-   "r_por_trade": null,
-   "usd": 0,
+   "pct_tp": 0,
+   "r_total": -0.52,
+   "r_por_trade": -0.52,
+   "usd": -25.72,
    "primera": "2026-12-24 14:30",
    "ultima": "2026-12-24 14:30",
-   "estado": "pocos casos cerrados (0), seguir midiendo"
+   "estado": "pocos casos cerrados (1), seguir midiendo"
   },
   "fig_HCH_SHORT": {
    "nombre": "👤 HCH SHORT",
@@ -187,21 +207,21 @@
    "nombre": "🔺 TRIANGULO ascendente SHORT",
    "push": false,
    "etapa_actual": true,
-   "enviadas": 2,
-   "llenadas": 2,
+   "enviadas": 3,
+   "llenadas": 3,
    "pct_llenadas": 100,
    "sin_llenar": 0,
    "abiertas": 0,
-   "cerradas": 2,
+   "cerradas": 3,
    "tp": 1,
-   "sl": 0,
-   "pct_tp": 50,
-   "r_total": 1.92,
-   "r_por_trade": 0.96,
-   "usd": 218.41,
+   "sl": 1,
+   "pct_tp": 33,
+   "r_total": 0.79,
+   "r_por_trade": 0.26,
+   "usd": 212.31,
    "primera": "2026-12-23 07:30",
-   "ultima": "2026-12-24 06:45",
-   "estado": "pocos casos cerrados (2), seguir midiendo"
+   "ultima": "2026-12-25 02:30",
+   "estado": "pocos casos cerrados (3), seguir midiendo"
   },
   "fig_TRIANGULO_descendente_LONG (sin push)": {
    "nombre": "🔺 TRIANGULO descendente LONG",
@@ -247,11 +267,11 @@
    "nombre": "🔺 TRIANGULO simetrico LONG",
    "push": false,
    "etapa_actual": true,
-   "enviadas": 1,
-   "llenadas": 1,
+   "enviadas": 2,
+   "llenadas": 2,
    "pct_llenadas": 100,
    "sin_llenar": 0,
-   "abiertas": 0,
+   "abiertas": 1,
    "cerradas": 1,
    "tp": 0,
    "sl": 1,
@@ -260,7 +280,7 @@
    "r_por_trade": -0.71,
    "usd": -122.46,
    "primera": "2026-12-22 21:45",
-   "ultima": "2026-12-22 21:45",
+   "ultima": "2026-12-24 19:15",
    "estado": "pocos casos cerrados (1), seguir midiendo"
   },
   "fig_TRIANGULO_simetrico_SHORT (sin push)": {
@@ -488,6 +508,16 @@
    }
   },
   "semana del 2026-12-20": {
+   "barrida_cierre (sin push)": {
+    "enviadas": 3,
+    "llenadas": 3,
+    "sin_llenar": 0,
+    "abiertas": 3,
+    "tp": 0,
+    "sl": 0,
+    "r_total": 0,
+    "usd": 0
+   },
    "barrida_profunda": {
     "enviadas": 2,
     "llenadas": 1,
@@ -499,9 +529,9 @@
     "usd": 211.26
    },
    "doble_retest (sin push)": {
-    "enviadas": 1,
+    "enviadas": 2,
     "llenadas": 1,
-    "sin_llenar": 0,
+    "sin_llenar": 1,
     "abiertas": 0,
     "tp": 0,
     "sl": 0,
@@ -509,10 +539,10 @@
     "usd": -38.22
    },
    "doble_ruptura (sin push)": {
-    "enviadas": 1,
-    "llenadas": 1,
+    "enviadas": 4,
+    "llenadas": 4,
     "sin_llenar": 0,
-    "abiertas": 0,
+    "abiertas": 3,
     "tp": 0,
     "sl": 0,
     "r_total": -0.43,
@@ -552,21 +582,21 @@
     "enviadas": 1,
     "llenadas": 1,
     "sin_llenar": 0,
-    "abiertas": 1,
+    "abiertas": 0,
     "tp": 0,
     "sl": 0,
-    "r_total": 0,
-    "usd": 0
+    "r_total": -0.52,
+    "usd": -25.72
    },
    "fig_TRIANGULO_ascendente_SHORT (sin push)": {
-    "enviadas": 2,
-    "llenadas": 2,
+    "enviadas": 3,
+    "llenadas": 3,
     "sin_llenar": 0,
     "abiertas": 0,
     "tp": 1,
-    "sl": 0,
-    "r_total": 1.92,
-    "usd": 218.41
+    "sl": 1,
+    "r_total": 0.79,
+    "usd": 212.31
    },
    "fig_TRIANGULO_descendente_LONG (sin push)": {
     "enviadas": 5,
@@ -589,10 +619,10 @@
     "usd": 439.09
    },
    "fig_TRIANGULO_simetrico_LONG (sin push)": {
-    "enviadas": 1,
-    "llenadas": 1,
+    "enviadas": 2,
+    "llenadas": 2,
     "sin_llenar": 0,
-    "abiertas": 0,
+    "abiertas": 1,
     "tp": 0,
     "sl": 1,
     "r_total": -0.71,
@@ -1099,9 +1129,9 @@
   },
   "2026-12-24": {
    "doble_retest (sin push)": {
-    "enviadas": 1,
+    "enviadas": 2,
     "llenadas": 1,
-    "sin_llenar": 0,
+    "sin_llenar": 1,
     "abiertas": 0,
     "tp": 0,
     "sl": 0,
@@ -1109,10 +1139,10 @@
     "usd": -38.22
    },
    "doble_ruptura (sin push)": {
-    "enviadas": 1,
-    "llenadas": 1,
+    "enviadas": 2,
+    "llenadas": 2,
     "sin_llenar": 0,
-    "abiertas": 0,
+    "abiertas": 1,
     "tp": 0,
     "sl": 0,
     "r_total": -0.43,
@@ -1142,11 +1172,11 @@
     "enviadas": 1,
     "llenadas": 1,
     "sin_llenar": 0,
-    "abiertas": 1,
+    "abiertas": 0,
     "tp": 0,
     "sl": 0,
-    "r_total": 0,
-    "usd": 0
+    "r_total": -0.52,
+    "usd": -25.72
    },
    "fig_TRIANGULO_ascendente_SHORT (sin push)": {
     "enviadas": 1,
@@ -1157,6 +1187,16 @@
     "sl": 0,
     "r_total": 0.3,
     "usd": 55.08
+   },
+   "fig_TRIANGULO_simetrico_LONG (sin push)": {
+    "enviadas": 1,
+    "llenadas": 1,
+    "sin_llenar": 0,
+    "abiertas": 1,
+    "tp": 0,
+    "sl": 0,
+    "r_total": 0,
+    "usd": 0
    },
    "nivel_clave": {
     "enviadas": 1,
@@ -1197,6 +1237,48 @@
     "sl": 0,
     "r_total": -0.18,
     "usd": -27.42
+   }
+  },
+  "2026-12-25": {
+   "barrida_cierre (sin push)": {
+    "enviadas": 3,
+    "llenadas": 3,
+    "sin_llenar": 0,
+    "abiertas": 3,
+    "tp": 0,
+    "sl": 0,
+    "r_total": 0,
+    "usd": 0
+   },
+   "doble_ruptura (sin push)": {
+    "enviadas": 2,
+    "llenadas": 2,
+    "sin_llenar": 0,
+    "abiertas": 2,
+    "tp": 0,
+    "sl": 0,
+    "r_total": 0,
+    "usd": 0
+   },
+   "fig_TRIANGULO_ascendente_SHORT (sin push)": {
+    "enviadas": 1,
+    "llenadas": 1,
+    "sin_llenar": 0,
+    "abiertas": 0,
+    "tp": 0,
+    "sl": 1,
+    "r_total": -1.13,
+    "usd": -6.1
+   },
+   "TOTAL (con push)": {
+    "enviadas": 0,
+    "llenadas": 0,
+    "sin_llenar": 0,
+    "abiertas": 0,
+    "tp": 0,
+    "sl": 0,
+    "r_total": 0,
+    "usd": 0
    }
   }
  },
@@ -1565,6 +1647,172 @@
     "fig_TRIANGULO_simetrico_LONG (sin push)": {
      "enviadas": 1,
      "llenadas": 1,
+     "tp": 0,
+     "sl": 1,
+     "r_total": -0.71
+    },
+    "fig_TRIANGULO_simetrico_SHORT (sin push)": {
+     "enviadas": 1,
+     "llenadas": 1,
+     "tp": 0,
+     "sl": 1,
+     "r_total": -1.03
+    },
+    "nivel_clave": {
+     "enviadas": 8,
+     "llenadas": 8,
+     "tp": 3,
+     "sl": 4,
+     "r_total": 0.95
+    },
+    "nivel_dentro": {
+     "enviadas": 3,
+     "llenadas": 3,
+     "tp": 3,
+     "sl": 0,
+     "r_total": 6.37
+    },
+    "nivel_dentro_temprana (sin push)": {
+     "enviadas": 4,
+     "llenadas": 4,
+     "tp": 2,
+     "sl": 1,
+     "r_total": 3.4
+    },
+    "trampa (sin push)": {
+     "enviadas": 9,
+     "llenadas": 2,
+     "tp": 1,
+     "sl": 1,
+     "r_total": 1.0
+    },
+    "trampa": {
+     "enviadas": 14,
+     "llenadas": 3,
+     "tp": 1,
+     "sl": 0,
+     "r_total": 2.89
+    },
+    "zona_choch": {
+     "enviadas": 1,
+     "llenadas": 1,
+     "tp": 1,
+     "sl": 0,
+     "r_total": 2.0
+    },
+    "zona_choch (antes de v17.25/26)": {
+     "enviadas": 8,
+     "llenadas": 5,
+     "tp": 1,
+     "sl": 4,
+     "r_total": -2.0
+    },
+    "zona_choch (antes de v17.33)": {
+     "enviadas": 4,
+     "llenadas": 2,
+     "tp": 1,
+     "sl": 0,
+     "r_total": 2.04
+    }
+   }
+  },
+  {
+   "fecha": "2026-12-25",
+   "tabla": {
+    "barrida_cierre (sin push)": {
+     "enviadas": 3,
+     "llenadas": 3,
+     "tp": 0,
+     "sl": 0,
+     "r_total": 0
+    },
+    "barrida_profunda": {
+     "enviadas": 1,
+     "llenadas": 1,
+     "tp": 1,
+     "sl": 0,
+     "r_total": 2.06
+    },
+    "barrida_profunda (antes de v17.33)": {
+     "enviadas": 1,
+     "llenadas": 0,
+     "tp": 0,
+     "sl": 0,
+     "r_total": 0
+    },
+    "doble_retest (sin push)": {
+     "enviadas": 2,
+     "llenadas": 1,
+     "tp": 0,
+     "sl": 0,
+     "r_total": -0.25
+    },
+    "doble_ruptura (sin push)": {
+     "enviadas": 4,
+     "llenadas": 4,
+     "tp": 0,
+     "sl": 0,
+     "r_total": -0.43
+    },
+    "doble_suelo_techo": {
+     "enviadas": 3,
+     "llenadas": 3,
+     "tp": 0,
+     "sl": 3,
+     "r_total": -2.0
+    },
+    "fig_BANDERA_LONG (sin push)": {
+     "enviadas": 2,
+     "llenadas": 2,
+     "tp": 1,
+     "sl": 1,
+     "r_total": 1.5
+    },
+    "fig_BANDERA_SHORT (sin push)": {
+     "enviadas": 2,
+     "llenadas": 2,
+     "tp": 1,
+     "sl": 1,
+     "r_total": 0.81
+    },
+    "fig_HCH_SHORT (sin push)": {
+     "enviadas": 1,
+     "llenadas": 1,
+     "tp": 0,
+     "sl": 0,
+     "r_total": -0.52
+    },
+    "fig_HCH_SHORT": {
+     "enviadas": 1,
+     "llenadas": 1,
+     "tp": 0,
+     "sl": 1,
+     "r_total": -1.03
+    },
+    "fig_TRIANGULO_ascendente_SHORT (sin push)": {
+     "enviadas": 3,
+     "llenadas": 3,
+     "tp": 1,
+     "sl": 1,
+     "r_total": 0.79
+    },
+    "fig_TRIANGULO_descendente_LONG (sin push)": {
+     "enviadas": 5,
+     "llenadas": 5,
+     "tp": 0,
+     "sl": 5,
+     "r_total": -4.7
+    },
+    "fig_TRIANGULO_descendente_SHORT": {
+     "enviadas": 3,
+     "llenadas": 3,
+     "tp": 2,
+     "sl": 1,
+     "r_total": 3.12
+    },
+    "fig_TRIANGULO_simetrico_LONG (sin push)": {
+     "enviadas": 2,
+     "llenadas": 2,
      "tp": 0,
      "sl": 1,
      "r_total": -0.71

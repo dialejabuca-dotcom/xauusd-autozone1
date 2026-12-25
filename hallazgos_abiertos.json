@@ -1,6 +1,6 @@
 {
- "actualizado": "2026-12-24 22:15:19",
- "cerradas_con_foto": 3,
+ "actualizado": "2026-12-25 21:30:22",
+ "cerradas_con_foto": 5,
  "regla": ">= 15 cerradas, |diferencia| >= 0.15R, mismo signo en ambas mitades",
  "hallazgos": []
 }

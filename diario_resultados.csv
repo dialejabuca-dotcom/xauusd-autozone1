@@ -73,5 +73,14 @@ aviso_col,nombre,tipo,push,entrada_aviso,sl,riesgo_precio,limit,llegada_utc,prec
 2026-12-24 09:45,🔝 Doble techo/piso (ruptura del cuello),SHORT,False,3633.46,3650.5,17.04,False,2026-12-24 14:47:00,3631.76,1.7,2026-12-24 14:47:00,3631.76,cierre_festivo,-0.43,-73.51,,,,,,,,3.97,17.32,,
 2026-12-24 09:45,🔝 Doble techo/piso (retest del cuello),SHORT,False,3635.29,3650.5,15.21,True,2026-12-24 14:47:00,3631.76,3.53,2026-12-24 14:47:00,3635.29,cierre_festivo,-0.25,-38.22,,,,,,,,7.5,13.79,,
 2026-12-24 12:30,🪤 Trampa,SHORT,False,3651.44,3663.84,12.4,True,2026-12-24 17:32:00,3631.26,20.18,,,sin_llenar,,,,,,,,,,,,,LIMIT no se llenó
-2026-12-24 14:30,👤 HCH SHORT,SHORT,False,3636.95,3641.89,4.94,False,2026-12-24 19:32:00,3637.18,-0.23,2026-12-24 19:32:00,3637.18,abierta,,,0.05,2.33,,,,,,2.31,1.17,,
+2026-12-24 14:30,👤 HCH SHORT,SHORT,False,3636.95,3641.89,4.94,False,2026-12-24 19:32:00,3637.18,-0.23,2026-12-24 19:32:00,3637.18,cerrada_24h,-0.52,-25.72,,,,,,,,2.31,3.77,,
 2026-12-24 14:45,🪤 Trampa,SHORT,False,3645.24,3654.82,9.58,True,2026-12-24 19:47:00,3636.83,8.41,,,sin_llenar,,,,,,,,,,,,,LIMIT no se llenó
+2026-12-24 19:15,🔺 TRIANGULO simetrico LONG,LONG,False,3639.67,3635.03,4.64,False,2026-12-25 00:32:00,3639.7,0.03,2026-12-25 00:32:00,3639.7,abierta,,,0.07,3.32,,,,,,1.25,2.55,,
+2026-12-24 19:15,🔝 Doble techo/piso (ruptura del cuello),LONG,False,3639.67,3633.87,5.8,False,2026-12-25 00:32:00,3639.7,0.03,2026-12-25 00:32:00,3639.7,abierta,,,0.06,3.32,,,,,,1.25,2.55,,
+2026-12-24 19:15,🔝 Doble techo/piso (retest del cuello),LONG,False,3638.0,3633.87,4.13,True,2026-12-25 00:32:00,3639.7,1.7,,,sin_llenar,,,,,,,,,,,,,LIMIT no se llenó
+2026-12-25 02:30,🔺 TRIANGULO ascendente SHORT,SHORT,False,3639.79,3640.33,0.54,False,2026-12-25 07:32:00,3639.72,0.07,2026-12-25 07:32:00,3639.72,SL,-1.13,-6.1,,,2026-12-25 07:35:00,,,2026-12-25 08:46:00,74,0.84,0.61,2026-12-25 08:47:00,SL y DESPUÉS fue a 2R (08:47 UTC): SL muy ajustado o entrada temprana | tocó 1R antes del SL: con breakeven en 1R no se perdía
+2026-12-25 07:45,🔝 Doble techo/piso (ruptura del cuello),SHORT,False,3638.81,3641.13,2.32,False,2026-12-25 12:47:00,3640.03,-1.22,2026-12-25 12:47:00,3640.03,abierta,,,-0.0,-0.1,,,,,,2.87,0.92,,al llegar el precio iba $1.2 en contra (0.5R)
+2026-12-25 08:00,🎣 Barrida + cierre de vuelta,LONG,False,3640.28,3636.16,4.12,False,2026-12-25 13:02:00,3639.83,-0.45,2026-12-25 13:02:00,3639.83,abierta,,,0.05,2.04,,,,,,0.76,2.41,,
+2026-12-25 08:15,🎣 Barrida + cierre de vuelta,SHORT,False,3639.78,3641.95,2.17,False,2026-12-25 13:17:00,3639.64,0.14,2026-12-25 13:17:00,3639.64,abierta,,,-0.18,-3.97,2026-12-25 15:17:00,,,,,2.22,0.95,,
+2026-12-25 08:15,🎣 Barrida + cierre de vuelta,LONG,False,3639.78,3636.16,3.62,False,2026-12-25 13:17:00,3639.64,-0.14,2026-12-25 13:17:00,3639.64,abierta,,,0.11,3.97,,,,,,0.95,2.22,,
+2026-12-25 15:00,🔝 Doble techo/piso (ruptura del cuello),SHORT,False,3639.27,3641.33,2.06,False,2026-12-25 20:02:00,3639.64,-0.37,2026-12-25 20:02:00,3639.64,abierta,,,-0.19,-3.95,,,,,,1.29,0.8,,

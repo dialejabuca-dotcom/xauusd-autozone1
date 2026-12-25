@@ -1,29 +1,23 @@
-# Diario XAUUSD — 2026-12-24 (corte 17:15 COL)
+# Diario XAUUSD — 2026-12-25 (corte 16:30 COL)
 
-**Hoy** (desde Wed 17:00 COL): 2 entradas · ✅ 0 TP · ❌ 1 SL · ⏳ 0 abiertas · 0 sin llenar · -0.86R · $-88
-**7 días:** 37 entradas · ✅ 12 · ❌ 6 · +18.40R · $+2,417 · 55% TP
+**Hoy** (desde Thu 17:00 COL): 0 entradas · ✅ 0 TP · ❌ 0 SL · ⏳ 0 abiertas · 0 sin llenar · +0.00R · $+0
+**7 días:** 29 entradas · ✅ 12 · ❌ 6 · +18.46R · $+2,428 · 60% TP
 
 ## Entradas de hoy
 
-- 22:15 COL 🔑 Nivel clave SHORT | entrada 3628.75 SL 3637.78 → **SL** -0.68R $-61
-- 23:15 COL 🪤 Trampa LONG (sin push) | entrada 3610.89 SL 3596.33 → **sin_llenar**  — LIMIT no se llenó
-- 00:45 COL 🔑 Entrada temprana SHORT (sin push) | entrada 3645.85 SL 3659.27 → **SL** -0.81R $-109
-- 04:15 COL 🚩 BANDERA LONG LONG (sin push) | entrada 3660.9 SL 3648.77 → **SL** -0.50R $-60 — al llegar el precio iba $6.1 en contra (0.5R)
-- 05:45 COL 🪤 Trampa LONG (sin push) | entrada 3632.01 SL 3614.88 → **sin_llenar**  — LIMIT no se llenó
-- 06:45 COL 🔺 TRIANGULO ascendente SHORT SHORT (sin push) | entrada 3645.47 SL 3663.77 → **cierre_festivo** +0.30R $+55
-- 07:00 COL 🚩 BANDERA SHORT SHORT (sin push) | entrada 3643.05 SL 3650.05 → **TP** +2.04R $+143 — TP pero casi SL: fue $5.7 en contra (entrada temprana)
-- 07:45 COL 🪤 Trampa SHORT (sin push) | entrada 3658.57 SL 3670.19 → **sin_llenar**  — LIMIT no se llenó
-- 08:30 COL 🔑 Entrada temprana SHORT (sin push) | entrada 3640.76 SL 3659.45 → **cierre_festivo** +0.21R $+39
-- 09:30 COL 🔑 Nivel clave SHORT | entrada 3636.15 SL 3651.34 → **cierre_festivo** -0.18R $-27
-- 09:45 COL 🔝 Doble techo/piso (ruptura del cuello) SHORT (sin push) | entrada 3633.46 SL 3650.5 → **cierre_festivo** -0.43R $-74
-- 09:45 COL 🔝 Doble techo/piso (retest del cuello) SHORT (sin push) | entrada 3635.29 SL 3650.5 → **cierre_festivo** -0.25R $-38
-- 12:30 COL 🪤 Trampa SHORT (sin push) | entrada 3651.44 SL 3663.84 → **sin_llenar**  — LIMIT no se llenó
-- 14:30 COL 👤 HCH SHORT SHORT (sin push) | entrada 3636.95 SL 3641.89 → **abierta** +0.05R $+2
-- 14:45 COL 🪤 Trampa SHORT (sin push) | entrada 3645.24 SL 3654.82 → **sin_llenar**  — LIMIT no se llenó
+- 19:15 COL 🔺 TRIANGULO simetrico LONG LONG (sin push) | entrada 3639.67 SL 3635.03 → **abierta** +0.07R $+3
+- 19:15 COL 🔝 Doble techo/piso (ruptura del cuello) LONG (sin push) | entrada 3639.67 SL 3633.87 → **abierta** +0.06R $+3
+- 19:15 COL 🔝 Doble techo/piso (retest del cuello) LONG (sin push) | entrada 3638.0 SL 3633.87 → **sin_llenar**  — LIMIT no se llenó
+- 02:30 COL 🔺 TRIANGULO ascendente SHORT SHORT (sin push) | entrada 3639.79 SL 3640.33 → **SL** -1.13R $-6 — SL y DESPUÉS fue a 2R (08:47 UTC): SL muy ajustado o entrada temprana; tocó 1R antes del SL: con breakeven en 1R no se perdía
+- 07:45 COL 🔝 Doble techo/piso (ruptura del cuello) SHORT (sin push) | entrada 3638.81 SL 3641.13 → **abierta** -0.00R $-0 — al llegar el precio iba $1.2 en contra (0.5R)
+- 08:00 COL 🎣 Barrida + cierre de vuelta LONG (sin push) | entrada 3640.28 SL 3636.16 → **abierta** +0.05R $+2
+- 08:15 COL 🎣 Barrida + cierre de vuelta SHORT (sin push) | entrada 3639.78 SL 3641.95 → **abierta** -0.18R $-4
+- 08:15 COL 🎣 Barrida + cierre de vuelta LONG (sin push) | entrada 3639.78 SL 3636.16 → **abierta** +0.11R $+4
+- 15:00 COL 🔝 Doble techo/piso (ruptura del cuello) SHORT (sin push) | entrada 3639.27 SL 3641.33 → **abierta** -0.19R $-4
 
 ## Hallazgos 7 días (para mejorar el sistema)
 
-- 🪤 Trampa: LIMIT no se llenó ×11
+- 🪤 Trampa: LIMIT no se llenó ×7
 - 🔑 Nivel clave: SL y DESPUÉS fue a 2R ×3
 - 🔑 Nivel clave: TP pero casi SL ×2
 - 🪤 Trampa: ⚠️ otro aviso lo reemplazó antes de que el lector lo leyera ×1
@@ -66,24 +60,26 @@
 | 2026-12-22 | 8 | 5 | 3 | 2 | 2 | 0 | +2.18 | +307 |
 | 2026-12-23 | 6 | 6 | 0 | 3 | 3 | 0 | +2.86 | +314 |
 | 2026-12-24 | 1 | 1 | 0 | 0 | 0 | 0 | -0.18 | -27 |
+| 2026-12-25 | 0 | 0 | 0 | 0 | 0 | 0 | +0.00 | +0 |
 
 ## Marcador por patrón (desde el 15-dic: enviadas vs funcionaron)
 
 | Patrón | Enviadas | Llenadas | TP | SL | Abiertas | % TP | R por trade | $ | Estado |
 |---|---|---|---|---|---|---|---|---|---|
+| 🎣 Barrida + cierre de vuelta (sin push) | 3 | 3 (100%) | 0 | 0 | 3 | - | - | +0 | pocos casos cerrados (0), seguir midiendo |
 | 🧹 Barrida | 1 | 1 (100%) | 1 | 0 | 0 | 100 | 2.06 | +211 | pocos casos cerrados (1), seguir midiendo |
 | 🧹 Barrida (antes de v17.33) | 1 | 0 (0%) | 0 | 0 | 0 | - | - | +0 | pocos casos cerrados (0), seguir midiendo |
-| 🔝 Doble techo/piso (retest del cuello) (sin push) | 1 | 1 (100%) | 0 | 0 | 0 | 0 | -0.25 | -38 | pocos casos cerrados (1), seguir midiendo |
-| 🔝 Doble techo/piso (ruptura del cuello) (sin push) | 1 | 1 (100%) | 0 | 0 | 0 | 0 | -0.43 | -74 | pocos casos cerrados (1), seguir midiendo |
+| 🔝 Doble techo/piso (retest del cuello) (sin push) | 2 | 1 (50%) | 0 | 0 | 0 | 0 | -0.25 | -38 | pocos casos cerrados (1), seguir midiendo |
+| 🔝 Doble techo/piso (ruptura del cuello) (sin push) | 4 | 4 (100%) | 0 | 0 | 3 | 0 | -0.43 | -74 | pocos casos cerrados (1), seguir midiendo |
 | 👀🧪 Doble suelo/techo (apagado 17-dic) | 3 | 3 (100%) | 0 | 3 | 0 | 0 | -0.67 | -332 | pocos casos cerrados (3), seguir midiendo |
 | 🚩 BANDERA LONG (sin push) | 2 | 2 (100%) | 1 | 1 | 0 | 50 | 0.75 | +144 | pocos casos cerrados (2), seguir midiendo |
 | 🚩 BANDERA SHORT (sin push) | 2 | 2 (100%) | 1 | 1 | 0 | 50 | 0.41 | -51 | pocos casos cerrados (2), seguir midiendo |
-| 👤 HCH SHORT (sin push) | 1 | 1 (100%) | 0 | 0 | 1 | - | - | +0 | pocos casos cerrados (0), seguir midiendo |
+| 👤 HCH SHORT (sin push) | 1 | 1 (100%) | 0 | 0 | 0 | 0 | -0.52 | -26 | pocos casos cerrados (1), seguir midiendo |
 | 👤 HCH SHORT | 1 | 1 (100%) | 0 | 1 | 0 | 0 | -1.03 | -44 | pocos casos cerrados (1), seguir midiendo |
-| 🔺 TRIANGULO ascendente SHORT (sin push) | 2 | 2 (100%) | 1 | 0 | 0 | 50 | 0.96 | +218 | pocos casos cerrados (2), seguir midiendo |
+| 🔺 TRIANGULO ascendente SHORT (sin push) | 3 | 3 (100%) | 1 | 1 | 0 | 33 | 0.26 | +212 | pocos casos cerrados (3), seguir midiendo |
 | 🔺 TRIANGULO descendente LONG (sin push) | 5 | 5 (100%) | 0 | 5 | 0 | 0 | -0.94 | -317 | pocos casos cerrados (5), seguir midiendo |
 | 🔺 TRIANGULO descendente SHORT | 3 | 3 (100%) | 2 | 1 | 0 | 67 | 1.04 | +439 | pocos casos cerrados (3), seguir midiendo |
-| 🔺 TRIANGULO simetrico LONG (sin push) | 1 | 1 (100%) | 0 | 1 | 0 | 0 | -0.71 | -122 | pocos casos cerrados (1), seguir midiendo |
+| 🔺 TRIANGULO simetrico LONG (sin push) | 2 | 2 (100%) | 0 | 1 | 1 | 0 | -0.71 | -122 | pocos casos cerrados (1), seguir midiendo |
 | 🔺 TRIANGULO simetrico SHORT (sin push) | 1 | 1 (100%) | 0 | 1 | 0 | 0 | -1.03 | -177 | pocos casos cerrados (1), seguir midiendo |
 | 🔑 Nivel clave | 8 | 8 (100%) | 3 | 4 | 0 | 38 | 0.12 | +352 |  |
 | 🔑 Rechazo desde adentro | 3 | 3 (100%) | 3 | 0 | 0 | 100 | 2.12 | +848 | pocos casos cerrados (3), seguir midiendo |
@@ -94,7 +90,7 @@
 | ⚡ Zona+CHoCH (antes de v17.25/26) | 8 | 5 (62%) | 1 | 4 | 0 | 20 | -0.4 | -495 | pocos casos cerrados (5), seguir midiendo |
 | ⚡ Zona+CHoCH (antes de v17.33) | 4 | 2 (50%) | 1 | 0 | 0 | 50 | 1.02 | +127 | pocos casos cerrados (2), seguir midiendo |
 
-## Hallazgos abiertos (3 entradas cerradas con foto · >= 15 cerradas, |diferencia| >= 0.15R, mismo signo en ambas mitades)
+## Hallazgos abiertos (5 entradas cerradas con foto · >= 15 cerradas, |diferencia| >= 0.15R, mismo signo en ambas mitades)
 
 - Todavía no hay suficientes entradas cerradas con foto (se necesitan >= 30 por dirección).
 
@@ -102,8 +98,9 @@
 
 | Dirección | Filtro | Estado | Cerradas | TP | SL | R por trade |
 |---|---|---|---|---|---|---|
-| SHORT | TIP (tasas reales) | favor | 8 | 1 | 2 | +0.02 |
-| SHORT | EUR/USD (dólar) | contra | 8 | 1 | 2 | +0.02 |
+| SHORT | TIP (tasas reales) | favor | 10 | 1 | 3 | -0.14 |
+| SHORT | EUR/USD (dólar) | contra | 9 | 1 | 2 | -0.04 |
+| SHORT | EUR/USD (dólar) | neutro | 1 | 0 | 1 | -1.13 |
 | LONG | TIP (tasas reales) | contra | 2 | 1 | 1 | +0.75 |
 | LONG | EUR/USD (dólar) | contra | 1 | 1 | 0 | +2.00 |
 | LONG | EUR/USD (dólar) | neutro | 1 | 0 | 1 | -0.50 |
