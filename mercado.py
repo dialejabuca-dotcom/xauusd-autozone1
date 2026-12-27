@@ -12,10 +12,26 @@ except Exception:
     _NY = None
 FMT = '%Y-%m-%d %H:%M:%S'
 # Cierres festivos completos (UTC): [inicio, fin)
-FESTIVOS = [('2026-12-24 18:45:00', '2026-12-27 23:00:00'),
-            ('2026-12-31 22:00:00', '2027-01-03 23:00:00'),
-            ('2027-03-25 21:00:00', '2027-03-28 22:00:00')]
-DIAS_SIN_MERCADO = {'2026-12-25', '2027-01-01', '2027-03-26'}
+# Fuente: calendario 2027 de CME Globex para oro (GC), horas CT convertidas a UTC (CST = UTC-6, CDT = UTC-5 del 14-mar al 7-nov-2027).
+# Pausas cortas (MLK, Presidentes, Memorial, 4-jul, Labor Day, Acción de Gracias): halt 13:30 CT → reabre 17:00 CT el mismo día.
+FESTIVOS = [('2026-12-24 18:45:00', '2026-12-27 23:00:00'),   # Navidad 2026 (cierre 13:45 ET)
+            ('2026-12-31 22:00:00', '2027-01-03 23:00:00'),   # Año Nuevo 2027 (1-ene cerrado)
+            ('2027-01-18 19:30:00', '2027-01-18 23:00:00'),   # Martin Luther King (pausa)
+            ('2027-02-15 19:30:00', '2027-02-15 23:00:00'),   # Día de los Presidentes (pausa)
+            ('2027-03-25 21:00:00', '2027-03-28 22:00:00'),   # Viernes Santo (26-mar cerrado)
+            ('2027-05-31 18:30:00', '2027-05-31 22:00:00'),   # Memorial Day (pausa)
+            ('2027-06-18 17:00:00', '2027-06-20 22:00:00'),   # Juneteenth (cierre 12:00 CT del viernes)
+            ('2027-07-05 18:30:00', '2027-07-05 22:00:00'),   # 4 de julio observado (pausa)
+            ('2027-09-06 18:30:00', '2027-09-06 22:00:00'),   # Labor Day (pausa)
+            ('2027-11-25 19:30:00', '2027-11-25 23:00:00'),   # Acción de Gracias (pausa)
+            ('2027-11-26 19:45:00', '2027-11-28 23:00:00'),   # viernes después de Acción de Gracias (cierre 13:45 CT)
+            ('2027-12-23 22:00:00', '2027-12-26 23:00:00')]   # Navidad observada 2027 (24-dic cerrado)
+DIAS_SIN_MERCADO = {'2026-12-25', '2027-01-01', '2027-03-26', '2027-12-24'}
+
+
+def cierres_largos(horas_min=6):
+    """Inicios (UTC, texto) de los cierres de más de `horas_min` horas: ahí el diario cierra las entradas abiertas."""
+    return [a for a, b in FESTIVOS if (_utc(b) - _utc(a)).total_seconds() >= horas_min * 3600]
 
 
 def _utc(dt):

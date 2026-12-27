@@ -197,6 +197,39 @@ def main():
             lineas.append(f"Acumulado {nombres.get(k, k)}: {a['cerrados']} trades, {a['pct_tp']}% TP, {a['r_por_trade']:+.2f}R/trade")
     if apagados:
         lineas.append("⛔ Apagado por datos reales: " + ", ".join(apagados))
+    # v17.45: DETECTOR DE CAMBIO DE RÉGIMEN (aprobado por Ale 27-dic). Mira las últimas 4 semanas del diario (velas de 1 min, sin mercado cerrado),
+    # patrón por patrón y dirección. Encender: está en registro (sin push) y tiene >= 15 cerradas, >= +0.30R por trade y positivo en ambas mitades.
+    # Revisar/apagar: manda push y tiene >= 15 cerradas, <= -0.20R por trade y negativo en ambas mitades. Solo PROPONE: Ale aprueba en el chat.
+    try:
+        _dr = json.load(open('diario_resultados.json')).get('entradas', [])
+        _lim = (AHORA - timedelta(days=28)).strftime(FMT)
+        _cer = [f for f in _dr if f.get('aviso_utc', '') >= _lim and f.get('r_resultado') is not None
+                and f.get('estado') in ('TP', 'SL', 'SL_antes_de_llegar', 'cerrada_24h', 'cierre_viernes', 'cierre_festivo')]
+        _gr = {}
+        for f in _cer:
+            _gr.setdefault((f.get('patron'), f.get('tipo'), bool(f.get('push'))), []).append(f)
+        _reg = []
+        for (_pt, _ti, _pu), xs in _gr.items():
+            if len(xs) < 15: continue
+            xs = sorted(xs, key=lambda f: f['aviso_utc']); _m = len(xs) // 2
+            _r = sum(f['r_resultado'] for f in xs) / len(xs)
+            _a = sum(f['r_resultado'] for f in xs[:_m]) / _m; _b = sum(f['r_resultado'] for f in xs[_m:]) / (len(xs) - _m)
+            _tp = round(100 * sum(f['estado'] == 'TP' for f in xs) / len(xs))
+            _nm = (xs[-1].get('nombre') or _pt).replace(' (sin push)', '')
+            if not _pu and _r >= 0.30 and _a > 0 and _b > 0:
+                _reg.append(dict(accion='encender', patron=_pt, tipo=_ti, n=len(xs), pct_tp=_tp, r=round(_r, 2), m1=round(_a, 2), m2=round(_b, 2),
+                                 linea=f"🔄 Posible cambio de mercado: {_nm} {_ti} (hoy en registro) ganó en 4 semanas — {len(xs)} casos, {_tp}% TP, {_r:+.2f}R por trade (mitades {_a:+.2f} / {_b:+.2f}). ¿Lo activo?"))
+            if _pu and _r <= -0.20 and _a < 0 and _b < 0:
+                _reg.append(dict(accion='revisar', patron=_pt, tipo=_ti, n=len(xs), pct_tp=_tp, r=round(_r, 2), m1=round(_a, 2), m2=round(_b, 2),
+                                 linea=f"⚠️ {_nm} {_ti} (con aviso) pierde en 4 semanas — {len(xs)} casos, {_tp}% TP, {_r:+.2f}R por trade (mitades {_a:+.2f} / {_b:+.2f}). ¿Lo apago o bajo el lote?"))
+        res['regimen'] = dict(actualizado=AHORA.strftime(FMT), propuestas=_reg)
+        json.dump(res, open('resultados.json', 'w'), ensure_ascii=False, indent=1)
+        if _reg:
+            lineas += [x['linea'] for x in _reg]
+        else:
+            lineas.append(f"🔄 Cambio de mercado: ningún patrón cambió lo suficiente en 4 semanas ({len(_cer)} entradas cerradas revisadas).")
+    except Exception as _e_rg:
+        print('detector de régimen: error', _e_rg)
     # v17.41: hallazgos abiertos (pistas de la foto de cada entrada, calculadas por diario.py)
     try:
         _ha = json.load(open('hallazgos_abiertos.json'))

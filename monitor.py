@@ -1620,7 +1620,10 @@ except Exception as _e_sfp:
 if doble and not red_hard:
     _d = doble; _cx = _d['ctx']; _star = ' ⭐' if _cx.get('barrida') else ''
     _vh = (now_utc + timedelta(minutes=240) - timedelta(hours=5)).strftime('%H:%M')
-    _linea_d = (f"Techos {_cx['extremo']:.2f} ({_col_t(_cx['techo_a'])} y {_col_t(_cx['techo_b'])} COL) | cuello {_cx['cuello']:.2f} roto con cierre {_Cd[-1]:.2f}\n"
+    def _cuando(t):   # v17.45: si el techo no es de hoy, se muestra el día (el 27-dic los techos eran del jueves 24)
+        _c = datetime.strptime(t, '%Y-%m-%d %H:%M:%S') - timedelta(hours=5); _hoy = (now_utc - timedelta(hours=5)).date()
+        return _c.strftime('%H:%M') if _c.date() == _hoy else ['lun','mar','mié','jue','vie','sáb','dom'][_c.weekday()] + _c.strftime(' %d-%b %H:%M')
+    _linea_d = (f"Techos {_cx['extremo']:.2f} ({_cuando(_cx['techo_a'])} y {_cuando(_cx['techo_b'])} COL) | cuello {_cx['cuello']:.2f} roto con cierre {_Cd[-1]:.2f}\n"
                 f"Contexto: nivel 4H que antes fue piso/techo ✅ | barrida del extremo {'✅' if _cx['barrida'] else '—'} | venía subiendo {'✅' if _cx['venia_en_contra'] else '—'} | tendencia 4H {'a favor' if _cx['tendencia4h'] else 'en contra'}\n"
                 f"LIMIT {_d['entrada']:.2f} (retest del cuello) | SL {_d['sl']:.2f} (${_d['riesgo']:.1f})\n"
                 f"T1 {_d['tp1r']:.2f} (1:1) | T2 {_d['tp']:.2f} (2R) | T3 {_d['tp3r']:.2f} (3R)\n"

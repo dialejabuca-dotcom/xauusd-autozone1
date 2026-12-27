@@ -178,7 +178,7 @@ def simular(e, m1):
     # v17.43 (Ale 24-dic): cierres anticipados por festivo (CME metales) — se cierra ahí, como el viernes
     festivo = None
     for _cf in CIERRES_FESTIVOS:
-        _c = datetime.strptime(_cf, FMT).replace(tzinfo=t_fill.tzinfo)
+        _c = datetime.strptime(_cf, FMT).replace(tzinfo=t_fill.tzinfo) - timedelta(minutes=5)
         if t_fill < _c < limite: limite = _c; festivo = _c; break
     ult_px = px
     for i in range(fill, len(m1)):
@@ -271,7 +271,7 @@ def etapa(patron, aviso_utc):
 
 
 # v17.43: cierres anticipados de CME metales (UTC). 24-dic-2026 13:45 ET; 31-dic cierre normal antes del 1-ene (cerrado); 25-mar-2027 antes de Viernes Santo.
-CIERRES_FESTIVOS = ['2026-12-24 18:40:00', '2026-12-31 21:55:00', '2027-03-25 20:55:00']
+CIERRES_FESTIVOS = _mk.cierres_largos()   # v17.45: una sola lista de festivos, en mercado.py
 
 NOMBRES = { 'barrida_cierre': '🎣 Barrida + cierre de vuelta', 'doble_techo': '🔝 Doble techo', 'doble_ruptura': '🔝 Doble techo/piso (ruptura del cuello)', 'doble_retest': '🔝 Doble techo/piso (retest del cuello)', 'flip_lateral': '🔄 Flip (descartado por lateral)', 'flip_confirmacion': '🔄 Flip + confirmación','zona_choch': '⚡ Zona+CHoCH', 'nivel_clave': '🔑 Nivel clave', 'nivel_dentro': '🔑 Rechazo desde adentro',
            'barrida_profunda': '🧹 Barrida', 'trampa': '🪤 Trampa', 'doble_suelo_techo': '👀🧪 Doble suelo/techo (apagado 17-dic)', 'nivel_dentro_temprana': '🔑 Entrada temprana'}
