@@ -28,16 +28,16 @@
         "r_por_trade": 0.65
       },
       "real": {
-        "senales": 3,
-        "llenadas": 1,
-        "tp": 0,
+        "senales": 6,
+        "llenadas": 3,
+        "tp": 2,
         "sl": 0,
-        "sin_llenar": 2,
-        "r": 0.28,
-        "cerrados": 0,
-        "pct_tp": 0,
-        "r_por_trade": 0,
-        "actualizado": "2026-12-20"
+        "sin_llenar": 3,
+        "r": 4.28,
+        "cerrados": 2,
+        "pct_tp": 100,
+        "r_por_trade": 2.14,
+        "actualizado": "2026-12-27"
       }
     },
     "barrida_profunda": {
@@ -57,7 +57,18 @@
         "r_por_trade": 0.89,
         "objetivo": "3R"
       },
-      "real": {}
+      "real": {
+        "senales": 2,
+        "llenadas": 1,
+        "tp": 1,
+        "sl": 0,
+        "sin_llenar": 1,
+        "r": 2.0,
+        "cerrados": 1,
+        "pct_tp": 100,
+        "r_por_trade": 2.0,
+        "actualizado": "2026-12-27"
+      }
     },
     "liquidez": {
       "nombre": "🧲 Liquidez acumulada (referencia)",
@@ -80,16 +91,16 @@
       "origen": "v17.24 (trampa.py), agregado desde otro chat el 2026-12-17.",
       "resumen_datos": "en prueba; resultados reales en signal.json['trampa']['historial']",
       "real": {
-        "senales": 5,
-        "llenadas": 1,
-        "tp": 0,
+        "senales": 14,
+        "llenadas": 4,
+        "tp": 2,
         "sl": 0,
-        "sin_llenar": 4,
-        "r": 0.03,
-        "cerrados": 0,
-        "pct_tp": 0,
-        "r_por_trade": 0,
-        "actualizado": "2026-12-20"
+        "sin_llenar": 10,
+        "r": 4.88,
+        "cerrados": 2,
+        "pct_tp": 100,
+        "r_por_trade": 2.44,
+        "actualizado": "2026-12-27"
       },
       "apagado_push": "2026-12-22 (Ale): solo registro en GitHub, sin push",
       "motivo": "714 órdenes abr–dic (M15, mismo trampa.py): 34% llenadas, 34% TP 2R de las llenadas, +0.007R por señal (1ª +0.009, 2ª +0.005; LONG −0.022, SHORT +0.032). Filtros: a favor semanal −0.029, en contra +0.036, a favor 4h +0.003, en contra +0.011 — ninguno estable. SL +$1 +0.039, mixta −0.010.",
@@ -177,7 +188,18 @@
           "r_1R": -0.15
         }
       },
-      "real": {}
+      "real": {
+        "senales": 8,
+        "llenadas": 8,
+        "tp": 3,
+        "sl": 4,
+        "sin_llenar": 0,
+        "r": -1.25,
+        "cerrados": 7,
+        "pct_tp": 43,
+        "r_por_trade": -0.18,
+        "actualizado": "2026-12-27"
+      }
     },
     "hch": {
       "nombre": "👤 Hombro-cabeza-hombro — solo SHORT manda entrada (hombro derecho); invertido LONG se guarda",
@@ -188,7 +210,33 @@
       "entrada": "A mercado al cerrar la 3.ª vela después del pico del hombro derecho, si el precio sigue sobre el cuello y bajo la cabeza. SL sobre el hombro derecho + 0.1 ATR (máx $20). T1 1:1, T2 2R, T3 3R.",
       "alternativas_medidas": "Ruptura del cuello: 18 casos, 33% a 2R, 0.00R. Retest del cuello: 17 casos, 47% a 2R, +0.41R. Hombro con SL sobre la cabeza: 22 casos, 45% a 2R, +0.36R.",
       "resumen_datos": "backtest causal M15 4-abr→20-dic 2026: SHORT 29 casos, 67% a 1:1, 55% a 2R (+0.66R), 30% a 3R; 1ª mitad 64% a 2R, 2ª mitad 50% a 2R",
-      "real": {}
+      "real": {},
+      "real_por_tipo": {
+        "fig_HCH_SHORT": {
+          "senales": 2,
+          "llenadas": 2,
+          "tp": 0,
+          "sl": 1,
+          "sin_llenar": 0,
+          "r": -1.57,
+          "cerrados": 1,
+          "pct_tp": 0,
+          "r_por_trade": -1.57,
+          "actualizado": "2026-12-27"
+        },
+        "fig_HCH_LONG": {
+          "senales": 1,
+          "llenadas": 1,
+          "tp": 0,
+          "sl": 1,
+          "sin_llenar": 0,
+          "r": -1.0,
+          "cerrados": 1,
+          "pct_tp": 0,
+          "r_por_trade": -1.0,
+          "actualizado": "2026-12-27"
+        }
+      }
     },
     "bandera": {
       "nombre": "🚩 Banderas — SOLO REGISTRO (sin push), se miden cada domingo",
@@ -199,7 +247,33 @@
       "entrada": "A mercado en el cierre de ruptura. SL bajo la bandera - 0.1 ATR (máx $20). T1 1:1, T2 2R, T3 3R.",
       "resumen_datos": "backtest causal M15 4-abr→20-dic 2026: LONG 68 casos, 59% a 1:1, 43% a 2R (+0.28R); 1ª mitad +0.55R, 2ª mitad +0.05R (se está debilitando)",
       "real": {},
-      "nota_v17_31": "Bandera LONG 43% a 2R (+0.28R) pero 2ª mitad +0.05R; bandera SHORT +0.10R (2ª −0.02R). No pasan la regla de Ale (fuerte en ambas mitades a 2R)."
+      "nota_v17_31": "Bandera LONG 43% a 2R (+0.28R) pero 2ª mitad +0.05R; bandera SHORT +0.10R (2ª −0.02R). No pasan la regla de Ale (fuerte en ambas mitades a 2R).",
+      "real_por_tipo": {
+        "fig_BANDERA_SHORT": {
+          "senales": 2,
+          "llenadas": 2,
+          "tp": 1,
+          "sl": 1,
+          "sin_llenar": 0,
+          "r": 1.0,
+          "cerrados": 2,
+          "pct_tp": 50,
+          "r_por_trade": 0.5,
+          "actualizado": "2026-12-27"
+        },
+        "fig_BANDERA_LONG": {
+          "senales": 2,
+          "llenadas": 2,
+          "tp": 1,
+          "sl": 1,
+          "sin_llenar": 0,
+          "r": 1.0,
+          "cerrados": 2,
+          "pct_tp": 50,
+          "r_por_trade": 0.5,
+          "actualizado": "2026-12-27"
+        }
+      }
     },
     "triangulos": {
       "nombre": "🔺 Triángulos — solo DESCENDENTE SHORT manda entrada; los demás se guardan",
@@ -210,7 +284,69 @@
       "real": {},
       "riesgo_usd": 50,
       "entrada": "A mercado en el primer cierre M15 fuera de la línea; SL al otro lado del último pivote ± 0.1 ATR (máx $20). T1 1:1, T2 2R, T3 3R.",
-      "nota_v17_31": "Push solo para descendente SHORT (96 casos 42% a 2R, +0.25R, ambas mitades +). Ascendente SHORT, simétrico LONG/SHORT, ascendente LONG y descendente LONG: solo registro (fig_TRIANGULO_<subtipo>_<dir>)."
+      "nota_v17_31": "Push solo para descendente SHORT (96 casos 42% a 2R, +0.25R, ambas mitades +). Ascendente SHORT, simétrico LONG/SHORT, ascendente LONG y descendente LONG: solo registro (fig_TRIANGULO_<subtipo>_<dir>).",
+      "real_por_tipo": {
+        "fig_TRIANGULO_descendente_SHORT": {
+          "senales": 3,
+          "llenadas": 3,
+          "tp": 2,
+          "sl": 1,
+          "sin_llenar": 0,
+          "r": 3.0,
+          "cerrados": 3,
+          "pct_tp": 67,
+          "r_por_trade": 1.0,
+          "actualizado": "2026-12-27"
+        },
+        "fig_TRIANGULO_descendente_LONG": {
+          "senales": 5,
+          "llenadas": 5,
+          "tp": 0,
+          "sl": 5,
+          "sin_llenar": 0,
+          "r": -5.0,
+          "cerrados": 5,
+          "pct_tp": 0,
+          "r_por_trade": -1.0,
+          "actualizado": "2026-12-27"
+        },
+        "fig_TRIANGULO_simetrico_LONG": {
+          "senales": 2,
+          "llenadas": 2,
+          "tp": 0,
+          "sl": 1,
+          "sin_llenar": 0,
+          "r": -0.97,
+          "cerrados": 1,
+          "pct_tp": 0,
+          "r_por_trade": -0.97,
+          "actualizado": "2026-12-27"
+        },
+        "fig_TRIANGULO_simetrico_SHORT": {
+          "senales": 1,
+          "llenadas": 1,
+          "tp": 0,
+          "sl": 1,
+          "sin_llenar": 0,
+          "r": -1.0,
+          "cerrados": 1,
+          "pct_tp": 0,
+          "r_por_trade": -1.0,
+          "actualizado": "2026-12-27"
+        },
+        "fig_TRIANGULO_ascendente_SHORT": {
+          "senales": 3,
+          "llenadas": 3,
+          "tp": 1,
+          "sl": 1,
+          "sin_llenar": 0,
+          "r": 1.31,
+          "cerrados": 2,
+          "pct_tp": 50,
+          "r_por_trade": 0.66,
+          "actualizado": "2026-12-27"
+        }
+      }
     },
     "nivel_dentro": {
       "nombre": "🔑 Rechazo desde adentro del techo (SHORT)",
@@ -221,14 +357,36 @@
       "entrada": "A mercado al cierre; SL sobre el máximo de 9 velas o el techo del nivel (el mayor) + 0.1 ATR4, máx $20. T1 1:1, T2 2R, T3 3R.",
       "resumen_datos": "backtest causal M15 6-abr→20-dic 2026: 49 casos, 60% a 1:1, 41% a 2R (+0.22R), 39% a 3R (+0.55R); 1ª mitad +0.33R, 2ª +0.16R a 2R",
       "origen": "rechazo de 3684–3690 del 20-dic 19:15–20:15 COL (Ale)",
-      "real": {}
+      "real": {
+        "senales": 3,
+        "llenadas": 3,
+        "tp": 3,
+        "sl": 0,
+        "sin_llenar": 0,
+        "r": 3.0,
+        "cerrados": 3,
+        "pct_tp": 100,
+        "r_por_trade": 1.0,
+        "actualizado": "2026-12-27"
+      }
     },
     "nivel_dentro_temprana": {
       "nombre": "🔑 Entrada temprana dentro del techo — SOLO REGISTRO",
       "estado": "registro",
       "SHORT": "1.ª vela bajista que cierra bajo la anterior con el precio todavía dentro del nivel (como 20-dic 19:45 COL: 3684.64, SL $5.5, llegó a 2R).",
       "resumen_datos": "backtest causal: 131 casos, 47% a 1:1, 36% a 2R (+0.08R) — no pasa la regla de Ale; se guarda en senales_log para medir en real",
-      "real": {}
+      "real": {
+        "senales": 4,
+        "llenadas": 4,
+        "tp": 2,
+        "sl": 1,
+        "sin_llenar": 0,
+        "r": 3.06,
+        "cerrados": 3,
+        "pct_tp": 67,
+        "r_por_trade": 1.02,
+        "actualizado": "2026-12-27"
+      }
     }
   },
   "regla_global_macro": {
