@@ -22,14 +22,14 @@
     "abiertas": 0,
     "r": 3.0
    },
-   "fig_TRIANGULO_descendente_LONG": {
-    "senales": 5,
-    "llenadas": 5,
+   "fig_TRIANGULO_descendente_LONG|sinpush": {
+    "senales": 4,
+    "llenadas": 4,
     "tp": 0,
-    "sl": 5,
+    "sl": 4,
     "sin_llenar": 0,
     "abiertas": 0,
-    "r": -5.0
+    "r": -4.0
    },
    "nivel_clave": {
     "senales": 8,
@@ -40,7 +40,7 @@
     "abiertas": 0,
     "r": -1.25
    },
-   "nivel_dentro_temprana": {
+   "nivel_dentro_temprana|sinpush": {
     "senales": 4,
     "llenadas": 4,
     "tp": 2,
@@ -49,7 +49,7 @@
     "abiertas": 0,
     "r": 3.06
    },
-   "fig_BANDERA_SHORT": {
+   "fig_BANDERA_SHORT|sinpush": {
     "senales": 2,
     "llenadas": 2,
     "tp": 1,
@@ -76,16 +76,16 @@
     "abiertas": 0,
     "r": 4.0
    },
-   "fig_TRIANGULO_simetrico_LONG": {
-    "senales": 2,
-    "llenadas": 2,
+   "fig_TRIANGULO_simetrico_LONG|sinpush": {
+    "senales": 1,
+    "llenadas": 1,
     "tp": 0,
     "sl": 1,
     "sin_llenar": 0,
     "abiertas": 0,
-    "r": -0.97
+    "r": -1.0
    },
-   "fig_TRIANGULO_simetrico_SHORT": {
+   "fig_TRIANGULO_simetrico_SHORT|sinpush": {
     "senales": 1,
     "llenadas": 1,
     "tp": 0,
@@ -95,24 +95,24 @@
     "r": -1.0
    },
    "fig_HCH_SHORT": {
-    "senales": 2,
-    "llenadas": 2,
+    "senales": 1,
+    "llenadas": 1,
     "tp": 0,
     "sl": 1,
     "sin_llenar": 0,
     "abiertas": 0,
-    "r": -1.57
+    "r": -1.0
    },
-   "fig_TRIANGULO_ascendente_SHORT": {
-    "senales": 3,
-    "llenadas": 3,
+   "fig_TRIANGULO_ascendente_SHORT|sinpush": {
+    "senales": 2,
+    "llenadas": 2,
     "tp": 1,
-    "sl": 1,
+    "sl": 0,
     "sin_llenar": 0,
     "abiertas": 0,
-    "r": 1.31
+    "r": 2.31
    },
-   "fig_BANDERA_LONG": {
+   "fig_BANDERA_LONG|sinpush": {
     "senales": 2,
     "llenadas": 2,
     "tp": 1,
@@ -121,41 +121,23 @@
     "abiertas": 0,
     "r": 1.0
    },
-   "doble_ruptura": {
-    "senales": 4,
-    "llenadas": 4,
-    "tp": 0,
-    "sl": 2,
-    "sin_llenar": 0,
-    "abiertas": 0,
-    "r": -2.35
-   },
-   "doble_retest": {
-    "senales": 2,
-    "llenadas": 1,
-    "tp": 0,
-    "sl": 0,
-    "sin_llenar": 1,
-    "abiertas": 0,
-    "r": -0.29
-   },
-   "barrida_cierre": {
-    "senales": 3,
-    "llenadas": 3,
-    "tp": 0,
-    "sl": 3,
-    "sin_llenar": 0,
-    "abiertas": 0,
-    "r": -3.0
-   },
-   "fig_HCH_LONG": {
+   "doble_ruptura|sinpush": {
     "senales": 1,
     "llenadas": 1,
     "tp": 0,
-    "sl": 1,
+    "sl": 0,
     "sin_llenar": 0,
     "abiertas": 0,
-    "r": -1.0
+    "r": -0.37
+   },
+   "doble_retest|sinpush": {
+    "senales": 1,
+    "llenadas": 1,
+    "tp": 0,
+    "sl": 0,
+    "sin_llenar": 0,
+    "abiertas": 0,
+    "r": -0.29
    },
    "trampa": {
     "senales": 9,
@@ -2380,7 +2362,8 @@
     "resultado": "SL",
     "r": -1.0
    }
-  ]
+  ],
+  "corregido_v17_44": "sin mercado cerrado; (sin push) aparte"
  },
  "acumulado": {
   "zona_choch": {
@@ -2427,17 +2410,6 @@
    "pct_tp": 67,
    "r_por_trade": 1.0
   },
-  "fig_TRIANGULO_descendente_LONG": {
-   "senales": 5,
-   "llenadas": 5,
-   "tp": 0,
-   "sl": 5,
-   "sin_llenar": 0,
-   "r": -5.0,
-   "cerrados": 5,
-   "pct_tp": 0,
-   "r_por_trade": -1.0
-  },
   "nivel_clave": {
    "senales": 8,
    "llenadas": 8,
@@ -2448,28 +2420,6 @@
    "cerrados": 7,
    "pct_tp": 43,
    "r_por_trade": -0.18
-  },
-  "nivel_dentro_temprana": {
-   "senales": 4,
-   "llenadas": 4,
-   "tp": 2,
-   "sl": 1,
-   "sin_llenar": 0,
-   "r": 3.06,
-   "cerrados": 3,
-   "pct_tp": 67,
-   "r_por_trade": 1.02
-  },
-  "fig_BANDERA_SHORT": {
-   "senales": 2,
-   "llenadas": 2,
-   "tp": 1,
-   "sl": 1,
-   "sin_llenar": 0,
-   "r": 1.0,
-   "cerrados": 2,
-   "pct_tp": 50,
-   "r_por_trade": 0.5
   },
   "barrida_profunda": {
    "senales": 2,
@@ -2482,95 +2432,7 @@
    "pct_tp": 100,
    "r_por_trade": 2.0
   },
-  "fig_TRIANGULO_simetrico_LONG": {
-   "senales": 2,
-   "llenadas": 2,
-   "tp": 0,
-   "sl": 1,
-   "sin_llenar": 0,
-   "r": -0.97,
-   "cerrados": 1,
-   "pct_tp": 0,
-   "r_por_trade": -0.97
-  },
-  "fig_TRIANGULO_simetrico_SHORT": {
-   "senales": 1,
-   "llenadas": 1,
-   "tp": 0,
-   "sl": 1,
-   "sin_llenar": 0,
-   "r": -1.0,
-   "cerrados": 1,
-   "pct_tp": 0,
-   "r_por_trade": -1.0
-  },
   "fig_HCH_SHORT": {
-   "senales": 2,
-   "llenadas": 2,
-   "tp": 0,
-   "sl": 1,
-   "sin_llenar": 0,
-   "r": -1.57,
-   "cerrados": 1,
-   "pct_tp": 0,
-   "r_por_trade": -1.57
-  },
-  "fig_TRIANGULO_ascendente_SHORT": {
-   "senales": 3,
-   "llenadas": 3,
-   "tp": 1,
-   "sl": 1,
-   "sin_llenar": 0,
-   "r": 1.31,
-   "cerrados": 2,
-   "pct_tp": 50,
-   "r_por_trade": 0.66
-  },
-  "fig_BANDERA_LONG": {
-   "senales": 2,
-   "llenadas": 2,
-   "tp": 1,
-   "sl": 1,
-   "sin_llenar": 0,
-   "r": 1.0,
-   "cerrados": 2,
-   "pct_tp": 50,
-   "r_por_trade": 0.5
-  },
-  "doble_ruptura": {
-   "senales": 4,
-   "llenadas": 4,
-   "tp": 0,
-   "sl": 2,
-   "sin_llenar": 0,
-   "r": -2.35,
-   "cerrados": 2,
-   "pct_tp": 0,
-   "r_por_trade": -1.18
-  },
-  "doble_retest": {
-   "senales": 2,
-   "llenadas": 1,
-   "tp": 0,
-   "sl": 0,
-   "sin_llenar": 1,
-   "r": -0.29,
-   "cerrados": 0,
-   "pct_tp": 0,
-   "r_por_trade": 0
-  },
-  "barrida_cierre": {
-   "senales": 3,
-   "llenadas": 3,
-   "tp": 0,
-   "sl": 3,
-   "sin_llenar": 0,
-   "r": -3.0,
-   "cerrados": 3,
-   "pct_tp": 0,
-   "r_por_trade": -1.0
-  },
-  "fig_HCH_LONG": {
    "senales": 1,
    "llenadas": 1,
    "tp": 0,
@@ -2591,6 +2453,105 @@
    "cerrados": 2,
    "pct_tp": 50,
    "r_por_trade": 0.5
+  },
+  "fig_TRIANGULO_descendente_LONG|sinpush": {
+   "senales": 4,
+   "llenadas": 4,
+   "tp": 0,
+   "sl": 4,
+   "sin_llenar": 0,
+   "r": -4.0,
+   "cerrados": 4,
+   "pct_tp": 0,
+   "r_por_trade": -1.0
+  },
+  "nivel_dentro_temprana|sinpush": {
+   "senales": 4,
+   "llenadas": 4,
+   "tp": 2,
+   "sl": 1,
+   "sin_llenar": 0,
+   "r": 3.06,
+   "cerrados": 3,
+   "pct_tp": 67,
+   "r_por_trade": 1.02
+  },
+  "fig_BANDERA_SHORT|sinpush": {
+   "senales": 2,
+   "llenadas": 2,
+   "tp": 1,
+   "sl": 1,
+   "sin_llenar": 0,
+   "r": 1.0,
+   "cerrados": 2,
+   "pct_tp": 50,
+   "r_por_trade": 0.5
+  },
+  "fig_TRIANGULO_simetrico_LONG|sinpush": {
+   "senales": 1,
+   "llenadas": 1,
+   "tp": 0,
+   "sl": 1,
+   "sin_llenar": 0,
+   "r": -1.0,
+   "cerrados": 1,
+   "pct_tp": 0,
+   "r_por_trade": -1.0
+  },
+  "fig_TRIANGULO_simetrico_SHORT|sinpush": {
+   "senales": 1,
+   "llenadas": 1,
+   "tp": 0,
+   "sl": 1,
+   "sin_llenar": 0,
+   "r": -1.0,
+   "cerrados": 1,
+   "pct_tp": 0,
+   "r_por_trade": -1.0
+  },
+  "fig_TRIANGULO_ascendente_SHORT|sinpush": {
+   "senales": 2,
+   "llenadas": 2,
+   "tp": 1,
+   "sl": 0,
+   "sin_llenar": 0,
+   "r": 2.31,
+   "cerrados": 1,
+   "pct_tp": 100,
+   "r_por_trade": 2.31
+  },
+  "fig_BANDERA_LONG|sinpush": {
+   "senales": 2,
+   "llenadas": 2,
+   "tp": 1,
+   "sl": 1,
+   "sin_llenar": 0,
+   "r": 1.0,
+   "cerrados": 2,
+   "pct_tp": 50,
+   "r_por_trade": 0.5
+  },
+  "doble_ruptura|sinpush": {
+   "senales": 1,
+   "llenadas": 1,
+   "tp": 0,
+   "sl": 0,
+   "sin_llenar": 0,
+   "r": -0.37,
+   "cerrados": 0,
+   "pct_tp": 0,
+   "r_por_trade": 0
+  },
+  "doble_retest|sinpush": {
+   "senales": 1,
+   "llenadas": 1,
+   "tp": 0,
+   "sl": 0,
+   "sin_llenar": 0,
+   "r": -0.29,
+   "cerrados": 0,
+   "pct_tp": 0,
+   "r_por_trade": 0
   }
  }
 }

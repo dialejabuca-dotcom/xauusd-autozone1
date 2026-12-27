@@ -25,12 +25,14 @@ jobs:
       - name: Fetch price data from Twelve Data
         run: |
           # H1 — 60 velas para OB zones y sesgo H1
-          curl -s "https://api.twelvedata.com/time_series?symbol=XAU%2FUSD&interval=1h&outputsize=60&apikey=21fe3d64e76247199a434bff93f9dffd" > /tmp/az_h1.json
+          curl -s "https://api.twelvedata.com/time_series?symbol=XAU%2FUSD&interval=1h&outputsize=170&timezone=UTC&apikey=21fe3d64e76247199a434bff93f9dffd" > /tmp/az_h1.json
           # D1 — 15 velas para sesgo semanal (swing diario), PDH/PDL, premium/discount
-          curl -s "https://api.twelvedata.com/time_series?symbol=XAU%2FUSD&interval=1day&outputsize=15&apikey=21fe3d64e76247199a434bff93f9dffd" > /tmp/az_d1.json
+          curl -s "https://api.twelvedata.com/time_series?symbol=XAU%2FUSD&interval=1day&outputsize=22&timezone=UTC&apikey=21fe3d64e76247199a434bff93f9dffd" > /tmp/az_d1.json
           # 4H — 20 velas para Asian range (sesion asiatica = 00:00-08:00 UTC)
-          curl -s "https://api.twelvedata.com/time_series?symbol=XAU%2FUSD&interval=4h&outputsize=20&apikey=21fe3d64e76247199a434bff93f9dffd" > /tmp/az_4h.json
-          curl -s "https://api.twelvedata.com/time_series?symbol=XAU%2FUSD&interval=15min&outputsize=200&apikey=21fe3d64e76247199a434bff93f9dffd" > /tmp/az_m15.json
+          curl -s "https://api.twelvedata.com/time_series?symbol=XAU%2FUSD&interval=4h&outputsize=45&timezone=UTC&apikey=21fe3d64e76247199a434bff93f9dffd" > /tmp/az_4h.json
+          curl -s "https://api.twelvedata.com/time_series?symbol=XAU%2FUSD&interval=15min&outputsize=600&timezone=UTC&apikey=21fe3d64e76247199a434bff93f9dffd" > /tmp/az_m15.json
+          # v17.44: hora UTC + quitar velas con mercado cerrado (Twelve Data entrega precios falsos en festivos/fin de semana)
+          python3 mercado.py /tmp/az_h1.json:1h:60 /tmp/az_d1.json:1day:15 /tmp/az_4h.json:4h:20 /tmp/az_m15.json:15min:200
           python3 -c "
           import json, sys
           d = json.load(open('/tmp/az_h1.json'))

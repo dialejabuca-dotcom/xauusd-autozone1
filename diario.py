@@ -20,6 +20,7 @@ Salidas en el repo: diario_resultados.json (todas las entradas, se actualizan la
   diario_analisis.md (resumen del día + 7 días + hallazgos), diario_estado.json; y el push "📊 DIARIO XAUUSD" en signal.json.
 """
 import json, os, subprocess, csv, time
+import mercado as _mk
 from datetime import datetime, timedelta, timezone
 
 FMT = '%Y-%m-%d %H:%M:%S'
@@ -76,7 +77,8 @@ def velas_m1():
                             f'https://api.twelvedata.com/time_series?symbol=XAU%2FUSD&interval=1min&outputsize=5000&timezone=UTC&apikey={TD_KEY}'],
                            capture_output=True, text=True)
         try:
-            v = json.loads(r.stdout)['values']
+            import mercado as _mk
+            v = _mk.filtrar(json.loads(r.stdout)['values'], '1min')   # v17.44
             return [dict(t=datetime.strptime(x['datetime'], FMT), o=float(x['open']), h=float(x['high']), l=float(x['low']), c=float(x['close']))
                     for x in reversed(v)]
         except Exception:
@@ -91,6 +93,7 @@ def entradas():
             t = datetime.strptime(s['ts'], FMT)
         except Exception:
             continue
+        if s.get('mercado_cerrado') or not _mk.abierto(t): continue   # v17.44: entradas con mercado cerrado no cuentan
         out.append(dict(id=f"{s['patron']}|{s['ts']}", patron=s['patron'], tipo=s['tipo'], aviso_utc=t, entrada=float(s['entrada']),
                         sl=float(s['sl']), objetivo_aviso=s.get('tp'), limit=bool(s.get('limit')), validez_min=int(s.get('validez_min', 15)),
                         push=s.get('push', True) is not False, extra={k: s[k] for k in ('conf', 'record', 'vela', 'im', 'foto', 'ctx') if k in s}))
@@ -107,6 +110,7 @@ def entradas():
             cre = datetime.strptime(h['creada'], FMT)
         except Exception:
             continue
+        if not _mk.abierto(cre): continue   # v17.44
         key = (h['creada'], h['lado'], h['entrada'])
         if key in vistos:
             continue
@@ -358,6 +362,8 @@ def main():
     est = cargar('diario_estado.json', {})
     if not toca_correr(est):
         print('diario: no toca'); return
+    if (AHORA - timedelta(hours=5)).strftime('%Y-%m-%d') in _mk.DIAS_SIN_MERCADO and not os.environ.get('FORZAR'):
+        print('diario: día sin mercado (festivo) — no corre'); return   # v17.44
     sig = cargar('signal.json', {})
     u = sig.get('ultima_senal') or {}
     try:

@@ -49,7 +49,8 @@ def velas_m5():
     r = subprocess.run(['curl', '-s', '--max-time', '30',
                         f'https://api.twelvedata.com/time_series?symbol=XAU%2FUSD&interval=5min&outputsize=2300&timezone=UTC&apikey={TD_KEY}'],
                        capture_output=True, text=True)
-    v = json.loads(r.stdout)['values']
+    import mercado as _mk
+    v = _mk.filtrar(json.loads(r.stdout)['values'], '5min')   # v17.44
     return [dict(t=datetime.strptime(x['datetime'], FMT).replace(tzinfo=timezone.utc),
                  h=float(x['high']), l=float(x['low']), c=float(x['close'])) for x in reversed(v)]
 
@@ -97,13 +98,16 @@ def main():
     sig = cargar('signal.json', {})
     pats = cargar('patrones.json', {})
     desde = AHORA - timedelta(days=7)
-    semana = [s for s in log if datetime.strptime(s['ts'], FMT).replace(tzinfo=timezone.utc) >= desde]
+    import mercado as _mk
+    semana = [s for s in log if datetime.strptime(s['ts'], FMT).replace(tzinfo=timezone.utc) >= desde
+              and not s.get('mercado_cerrado') and _mk.abierto(s['ts'])]   # v17.44: sin entradas de mercado cerrado
     m5 = velas_m5() if semana else []
     por = {}
     detalle = []
     for s in semana:
         est, r = simular(s, m5)
-        p = por.setdefault(s['patron'], dict(senales=0, llenadas=0, tp=0, sl=0, sin_llenar=0, abiertas=0, r=0.0))
+        _pk = s['patron'] + ('|sinpush' if s.get('push') is False else '')   # v17.44: lo que no te llegó va aparte y no suma al TOTAL
+        p = por.setdefault(_pk, dict(senales=0, llenadas=0, tp=0, sl=0, sin_llenar=0, abiertas=0, r=0.0))
         p['senales'] += 1
         if est == 'sin_llenar': p['sin_llenar'] += 1
         elif est == 'abierta': p['abiertas'] += 1; p['llenadas'] += 1
@@ -141,6 +145,7 @@ def main():
         a['pct_tp'] = round(100 * a['tp'] / cerr) if cerr else 0
         a['r_por_trade'] = round(a['r'] / cerr, 2) if cerr else 0
         pp = pats.get('patrones', {}).get(k)
+        if k.endswith('|sinpush'): continue
         if k.startswith('fig_'):            # v17.31: figuras → patrones.json['patrones'][hch|bandera|triangulos]['real_por_tipo'][k]
             base = 'hch' if '_HCH_' in k else 'bandera' if '_BANDERA_' in k else 'triangulos'
             bp = pats.get('patrones', {}).get(base)
@@ -160,7 +165,14 @@ def main():
         json.dump(pats, open('patrones.json', 'w'), ensure_ascii=False, indent=2)
     # push
     nombres = {k: v.get('nombre', k) for k, v in pats.get('patrones', {}).items()}
+    _extra_nom = {'barrida_cierre': '🎣 Barrida + cierre de vuelta', 'doble_ruptura': '🔝 Doble techo/piso (ruptura)', 'doble_retest': '🔝 Doble techo/piso (retest)',
+                  'flip_lateral': '🔄 Flip (descartado por lateral)', 'flip_confirmacion': '🔄 Flip + confirmación'}
     for k in list(por) + list(acum):
+        if k.endswith('|sinpush'):
+            _b = k[:-8]
+            _nb = _extra_nom.get(_b) or nombres.get(_b) or (('👤 ' if '_HCH_' in _b else '🚩 ' if '_BANDERA_' in _b else '🔺 ') + _b[4:].replace('_', ' ') if _b.startswith('fig_') else _b)
+            nombres[k] = _nb.replace(' (sin push)', '') + ' (sin push)'; continue
+        if k in _extra_nom: nombres[k] = _extra_nom[k]
         if k == 'trampa_registro':
             nombres[k] = '🪤 Trampa (sin push)'
         if k == 'nivel_dentro_temprana':

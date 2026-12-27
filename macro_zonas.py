@@ -33,7 +33,8 @@ def _td(interval, n, key):
     r = subprocess.run(['curl', '-s', '--max-time', '30',
                         f'https://api.twelvedata.com/time_series?symbol=XAU%2FUSD&interval={interval}&outputsize={n}&timezone=UTC&apikey={key}'],
                        capture_output=True, text=True)
-    return list(reversed(json.loads(r.stdout)['values']))   # más antigua primero
+    import mercado as _mk
+    return list(reversed(_mk.filtrar(json.loads(r.stdout)['values'], interval)))   # más antigua primero; v17.44 sin mercado cerrado
 
 
 def _ohlc(v):

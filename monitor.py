@@ -100,9 +100,8 @@ def gh_put(path, data, sha, msg):
 now_utc = datetime.now(timezone.utc)
 hour_utc = now_utc.hour + now_utc.minute/60
 dow = now_utc.weekday()  # 0=lun 6=dom
-market_open = not (dow == 5 or (dow == 4 and hour_utc >= 22))
-if dow == 6:
-    market_open = hour_utc >= 22
+import mercado as _mk
+market_open = _mk.abierto(now_utc)   # v17.44: horario CME metales (ET) + festivos; antes no conocía los festivos
 
 if not market_open:
     print("MERCADO CERRADO - silencio")
@@ -111,15 +110,20 @@ if not market_open:
 # ── PASO 2: PRECIO Y VELAS ────────────────────────────────────────
 import time as _time
 
+def _extra(interval):
+    # v17.44: velas de más para cubrir hasta ~100 h de mercado cerrado (festivos) que luego se filtran
+    _mn = {'1min': 1, '5min': 5, '15min': 15, '30min': 30, '1h': 60, '4h': 240}.get(interval, 0)
+    return int(100 * 60 / _mn) if _mn else 5
+
 def fetch_td(interval, outputsize, retries=3):
     """Fetch Twelve Data con reintentos en 429/error. v14.5"""
     for attempt in range(retries):
         subprocess.run(
-            f'curl -s "https://api.twelvedata.com/time_series?symbol=XAU%2FUSD&interval={interval}&outputsize={outputsize}{"&timezone=UTC" if interval=="5min" else ""}&apikey={TD_KEY}" > /tmp/td_{interval}.json',
+            f'curl -s "https://api.twelvedata.com/time_series?symbol=XAU%2FUSD&interval={interval}&outputsize={min(5000, outputsize + _extra(interval))}&timezone=UTC&apikey={TD_KEY}" > /tmp/td_{interval}.json',
             shell=True)
         d = json.loads(open(f'/tmp/td_{interval}.json').read())
         if 'values' in d:
-            return d['values']
+            return _mk.filtrar(d['values'], interval)[:outputsize]   # v17.44: sin velas de mercado cerrado (se piden de más y se recorta)
         code = d.get('code', 0)
         msg = d.get('message', '')
         if code == 429 or 'limit' in msg.lower():
@@ -1246,10 +1250,10 @@ try:
     except Exception: _te = {}
     for _i in range(3):
         _r15 = subprocess.run(['curl','-s','--max-time','20',
-            f'https://api.twelvedata.com/time_series?symbol=XAU%2FUSD&interval=15min&outputsize=120&timezone=UTC&apikey={TD_KEY}'],
+            f'https://api.twelvedata.com/time_series?symbol=XAU%2FUSD&interval=15min&outputsize=520&timezone=UTC&apikey={TD_KEY}'],
             capture_output=True, text=True)
         try:
-            _v15 = json.loads(_r15.stdout)['values']; break
+            _v15 = _mk.filtrar(json.loads(_r15.stdout)['values'], '15min')[:120]; break
         except Exception:
             if _i == 2: raise
             _time.sleep(15)
@@ -1469,10 +1473,10 @@ try:
     import figuras_live as _fg
     for _i in range(3):
         _rf = subprocess.run(['curl','-s','--max-time','20',
-            f'https://api.twelvedata.com/time_series?symbol=XAU%2FUSD&interval=15min&outputsize=400&timezone=UTC&apikey={TD_KEY}'],
+            f'https://api.twelvedata.com/time_series?symbol=XAU%2FUSD&interval=15min&outputsize=800&timezone=UTC&apikey={TD_KEY}'],
             capture_output=True, text=True)
         try:
-            _vf = json.loads(_rf.stdout)['values']; break
+            _vf = _mk.filtrar(json.loads(_rf.stdout)['values'], '15min')[:400]; break
         except Exception:
             if _i == 2: raise
             _time.sleep(15)
@@ -1550,8 +1554,8 @@ try:
             _lgd = _dd['type'] == 'LONG'; _ext = _dd['ext']; _neck = _dd['neck']; _ia = _Kd.index(_dd['t_a'])
             if _h4c is None:
                 _r4 = subprocess.run(['curl','-s','--max-time','20',
-                    f'https://api.twelvedata.com/time_series?symbol=XAU%2FUSD&interval=4h&outputsize=200&timezone=UTC&apikey={TD_KEY}'], capture_output=True, text=True)
-                _v4 = [x for x in reversed(json.loads(_r4.stdout)['values'])
+                    f'https://api.twelvedata.com/time_series?symbol=XAU%2FUSD&interval=4h&outputsize=230&timezone=UTC&apikey={TD_KEY}'], capture_output=True, text=True)
+                _v4 = [x for x in reversed(_mk.filtrar(json.loads(_r4.stdout)['values'], '4h'))
                        if datetime.strptime(x['datetime'], '%Y-%m-%d %H:%M:%S').replace(tzinfo=timezone.utc) + timedelta(hours=4) <= now_utc]
                 _h4c = ([float(x['high']) for x in _v4][-180:], [float(x['low']) for x in _v4][-180:], [float(x['close']) for x in _v4])
             _H4, _L4, _C4 = _h4c
@@ -1894,7 +1898,7 @@ try:
             _r = subprocess.run(['curl','-s','--max-time','20',
                 f'https://api.twelvedata.com/time_series?symbol={sym}&interval={itv}&outputsize={n}&timezone=UTC&apikey={TD_KEY}'],
                 capture_output=True, text=True)
-            return list(reversed(json.loads(_r.stdout)['values']))
+            return list(reversed(_mk.filtrar(json.loads(_r.stdout)['values'], itv)))
         intermercado = {}
         try:
             _eu = [x for x in _td('EUR%2FUSD', '15min', 110)
