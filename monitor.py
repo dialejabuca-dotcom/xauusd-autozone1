@@ -1622,7 +1622,7 @@ if doble and not red_hard:
     _vh = (now_utc + timedelta(minutes=240) - timedelta(hours=5)).strftime('%H:%M')
     def _cuando(t):   # v17.45: si el techo no es de hoy, se muestra el día (el 27-dic los techos eran del jueves 24)
         _c = datetime.strptime(t, '%Y-%m-%d %H:%M:%S') - timedelta(hours=5); _hoy = (now_utc - timedelta(hours=5)).date()
-        return _c.strftime('%H:%M') if _c.date() == _hoy else ['lun','mar','mié','jue','vie','sáb','dom'][_c.weekday()] + _c.strftime(' %d-%b %H:%M')
+        return _c.strftime('%H:%M') if _c.date() == _hoy else ['lun','mar','mié','jue','vie','sáb','dom'][_c.weekday()] + _c.strftime(' %d %H:%M')
     _linea_d = (f"Techos {_cx['extremo']:.2f} ({_cuando(_cx['techo_a'])} y {_cuando(_cx['techo_b'])} COL) | cuello {_cx['cuello']:.2f} roto con cierre {_Cd[-1]:.2f}\n"
                 f"Contexto: nivel 4H que antes fue piso/techo ✅ | barrida del extremo {'✅' if _cx['barrida'] else '—'} | venía subiendo {'✅' if _cx['venia_en_contra'] else '—'} | tendencia 4H {'a favor' if _cx['tendencia4h'] else 'en contra'}\n"
                 f"LIMIT {_d['entrada']:.2f} (retest del cuello) | SL {_d['sl']:.2f} (${_d['riesgo']:.1f})\n"
