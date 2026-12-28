@@ -3683,5 +3683,89 @@
 "riesgo_atr": 0.68,
 "d_entrada": -0.0
 }
+},
+{
+"patron": "nivel_clave",
+"tipo": "SHORT",
+"entrada": 3596.98,
+"sl": 3612.96,
+"tp": 3565.03,
+"tp1r": 3581.01,
+"tp3r": 3549.05,
+"limit": false,
+"validez_min": 15,
+"ts": "2026-12-28 08:30:19",
+"push": false,
+"bloqueada": "contra la dirección 15m (LONG desde 23:30 COL)",
+"riesgo_usd": 50,
+"titulo": "🔑 🔴 NIVEL CLAVE SHORT XAUUSD — en prueba",
+"vela": "bloq|nivel_clave|SHORT|3597|2026-12-28 08",
+"foto": {
+"hora_col": "03:30",
+"dia": "lun",
+"sesion": "Londres",
+"kz": "London",
+"precio": 3596.98,
+"sesgo_h1": "BAJISTA",
+"sesgo_h4": "BAJISTA",
+"sesgo_semanal": "BAJISTA",
+"tend_diaria": "MIXTA",
+"tend_semanal": "BAJISTA",
+"dir_15m": "LONG",
+"estructura_1h": "LH+LL",
+"d_pdh": -66.24,
+"d_pdl": -8.09,
+"d_asia_hi": -45.93,
+"d_asia_lo": 11.59,
+"rango8h": 57.5,
+"pos8h": 0.2,
+"zona_precio": "NEUTRO",
+"lateral": false,
+"atr_h4": 25.81,
+"nivel4h": {
+"lo": 3565.02,
+"hi": 3591.18,
+"papel": "SOPORTE",
+"prob_rechazo": 0.61,
+"toques": 6,
+"rechazos": 3,
+"cambio_a_techo": true,
+"cambio_a_piso": true,
+"dist": 5.8
+},
+"eql": 3,
+"eqh": 7,
+"compresion": 4.3,
+"judas": false,
+"barrida_reciente": [],
+"liq_alerta": null,
+"noticia": null,
+"red_hard": false,
+"warn": false,
+"velas15": [
+{
+"t": "2026-12-28 07:45:00",
+"h": 3596.99,
+"l": 3587.51,
+"c": 3596.88
+},
+{
+"t": "2026-12-28 08:00:00",
+"h": 3601.79,
+"l": 3595.68,
+"c": 3599.95
+},
+{
+"t": "2026-12-28 08:15:00",
+"h": 3602.57,
+"l": 3596.59,
+"c": 3598.95
+}
+],
+"trade_abierto": null,
+"riesgo": 15.98,
+"riesgo_atr": 0.62,
+"d_entrada": -0.0
+}
 }
 ]
