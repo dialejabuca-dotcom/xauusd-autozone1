@@ -759,5 +759,13 @@
 "ancla": 3587.87,
 "titulo": "👀 🟢 ZONA_ALCANZADA LONG — Monitorear",
 "silencioso": true
+},
+{
+"ts": "2026-12-28 17:15:15",
+"dir": "LONG",
+"prio": 1,
+"ancla": 3591.24,
+"titulo": "🎯 🟢 ACERCÁNDOSE a piso 3565–3591 — posible LONG (todavía NO entrar)",
+"silencioso": true
 }
 ]
