@@ -1733,6 +1733,22 @@ except Exception as _e_ac:
 aviso = None
 def _dir_de(tt):
     return 'SHORT' if ('SHORT' in tt or '🔴' in tt) else 'LONG' if ('LONG' in tt or '🟢' in tt) else None
+def _sl_ya_tocado(ts_aviso, direc):
+    """v17.48: ¿la(s) entrada(s) con push registradas en senales_log en ese minuto ya tocaron su SL (velas M5 cerradas)?"""
+    try:
+        _sl0 = [x for x in json.load(open('senales_log.json'))[-120:]
+                if x.get('push', True) is not False and x.get('tipo') == direc and x.get('ts', '')[:16] == ts_aviso[:16] and x.get('sl')]
+        if not _sl0: return False
+        _t0 = datetime.strptime(ts_aviso[:19], '%Y-%m-%d %H:%M:%S')
+        _bs = [b for b in m5 if datetime.strptime(b['datetime'], '%Y-%m-%d %H:%M:%S') >= _t0
+               and datetime.strptime(b['datetime'], '%Y-%m-%d %H:%M:%S').replace(tzinfo=timezone.utc) + timedelta(minutes=5) <= now_utc]
+        for x in _sl0:
+            _sl = float(x['sl'])
+            if any((float(b['high']) >= _sl) if direc == 'SHORT' else (float(b['low']) <= _sl) for b in _bs): return True
+        return False
+    except Exception as _e_slt:
+        print('coordinador: no se pudo revisar SL', _e_slt); return False
+
 def _prio(tt):
     if tt.startswith('🔻') or tt.startswith('🔝') or tt.startswith('🔑') or 'ENTRAR' in tt or tt.startswith('🧹') or tt.startswith('👤') or tt.startswith('🚩') or tt.startswith('🔺'): return 3
     if tt.startswith('🪤') and 'CANCELA' not in tt: return 2
@@ -1762,6 +1778,10 @@ if push_needed:
             if _age > 2*3600: break
             if abs(_y.get('ancla', 0) - _x) > 10: continue        # otra zona ($10 de precio)
             if _y.get('dir') == _d and _y.get('prio', 0) >= _p:
+                # v17.48 (Ale 27-dic): si la entrada de ese aviso YA TOCÓ SL, la nueva entrada en la misma dirección SÍ sale (reentrada).
+                # Caso: 27-dic 20:30 COL 🔑 SHORT 3625.93 / SL 3645.46 callado porque el 👤 HCH SHORT de las 18:45 (SL 3641.89, tocado 20:05) estaba en la misma zona.
+                if _sl_ya_tocado(_y['ts'], _d):
+                    print('v17.48 coordinador: el aviso de hace', int(_age//60), 'min ya tocó SL → la reentrada sale:', push_title); continue
                 print('v17.28 coordinador: ya se avisó esta zona/dirección hace', int(_age//60), 'min →', push_title); push_needed = False; break
             if _y.get('dir') and _y.get('dir') != _d and _y.get('prio', 0) >= 2:
                 push_message = (f"⚠️ CAMBIO DE DIRECCIÓN: hace {int(_age//60)} min el sistema avisó {_y['dir']} en esta zona; ahora ve {_d}.\n") + push_message
