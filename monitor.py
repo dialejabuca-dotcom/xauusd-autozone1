@@ -1496,14 +1496,15 @@ except Exception as _e_fg:
 if figura and not red_hard:
     _f = figura; _shf = _f['tipo'] == 'SHORT'
     # backtest causal M15 4-abr→20-dic 2026 (mismo código), resultado a 2R: casos, % a 2R, R por trade, 1ª mitad / 2ª mitad
-    _BT = {('HCH','SHORT'): "29 casos, 55% a 2R (+0.66R) | 1ª mitad +0.91R, 2ª +0.50R ✅",
+    # v17.49: cifras con datos LIMPIOS (sin velas de mercado cerrado) donde se re-corrió el backtest
+    _BT = {('HCH','SHORT'): "29 casos, 59% a 2R (+0.76R) | 1ª mitad +1.10R, 2ª +0.58R ✅ (datos limpios)",
            ('HCH','LONG'): "53 casos, 25% a 2R (−0.26R) | 1ª −0.16R, 2ª −0.36R ⚠️ SIN VENTAJA MEDIDA",
-           ('BANDERA','LONG'): "68 casos, 43% a 2R (+0.28R) | 1ª +0.55R, 2ª +0.05R ⚠️ se está debilitando",
+           ('BANDERA','LONG'): "45 casos, 51% a 2R (+0.53R) | 1ª +0.57R, 2ª +0.50R ✅ (datos limpios)",
            ('BANDERA','SHORT'): "82 casos, 37% a 2R (+0.10R) | 1ª +0.23R, 2ª −0.02R ⚠️ SIN VENTAJA MEDIDA",
            ('ascendente','LONG'): "50 casos, 32% a 2R (−0.04R) ⚠️ SIN VENTAJA MEDIDA",
            ('ascendente','SHORT'): "170 casos, 39% a 2R (+0.16R) | 1ª +0.37R, 2ª −0.09R ⚠️ se está debilitando",
            ('descendente','LONG'): "103 casos, 30% a 2R (−0.10R) ⚠️ SIN VENTAJA MEDIDA",
-           ('descendente','SHORT'): "96 casos, 42% a 2R (+0.25R) | 1ª +0.33R, 2ª +0.16R ✅",
+           ('descendente','SHORT'): "58 casos, 40% a 2R (+0.19R) | 1ª +0.44R, 2ª −0.03R ⚠️ se está debilitando → MITAD del lote (datos limpios)",
            ('simetrico','LONG'): "70 casos, 40% a 2R (+0.20R) | 1ª +0.33R, 2ª 0.00R ⚠️ se está debilitando",
            ('simetrico','SHORT'): "60 casos, 30% a 2R (−0.10R) ⚠️ SIN VENTAJA MEDIDA"}
     if _f['fig'] == 'HCH':
@@ -1519,9 +1520,14 @@ if figura and not red_hard:
         _det = f"Cierre {'sobre el techo' if _f['tipo']=='LONG' else 'bajo el piso'} del triángulo (techo {_f['techo']:.2f} | piso {_f['piso']:.2f} | altura ${_f['altura']:.1f})"
         _bt = _BT[(_f['subtipo'], _f['tipo'])]
     _bt = "Backtest abr–dic: " + _bt
+    _usd_f = 50
+    if _f['fig'] == 'TRIANGULO' and _f.get('subtipo') == 'descendente':   # v17.49: se debilita (2ª mitad −0.03R) → mitad del lote
+        _f['lotes'] = max(0.01, round(_f['lotes'] / 2, 2)); _usd_f = 25
+        for _x in figuras_log:
+            if _x.get('vela') == _f['t'] and _x.get('patron') == _f['patron']: _x['riesgo_usd'] = 25
     _linea_f = (f"{_det}\nEntrada {_f['entrada']:.2f} (a mercado) | SL {_f['sl']:.2f} (${_f['riesgo']:.1f})\n"
                 f"T1 {_f['t1']:.2f} (1:1) | T2 {_f['t2']:.2f} (2R) | T3 {_f['t3']:.2f} (3R)\n"
-                f"Lotes {_f['lotes']} (~$50, en prueba) | {_bt}")
+                f"Lotes {_f['lotes']} (~${_usd_f}, en prueba) | {_bt}")
     if _f.get('conf'): _linea_f += "\n" + _fg.linea_conf(_f['conf'])
     _dir_push = ('SHORT' if ('SHORT' in push_title or '🔴' in push_title) else 'LONG' if ('LONG' in push_title or '🟢' in push_title) else None) if push_needed else None
     _fuerte = push_needed and ('ENTRAR' in push_title or push_title.startswith('🧹') or push_title.startswith('🔑'))
@@ -1573,7 +1579,7 @@ try:
             for _pat, _e, _lim, _val in (('doble_ruptura', _Cd[-1], False, 15), ('doble_retest', _neck, True, 240)):
                 _R = abs(_e - _sl)
                 if not (2 <= _R <= 25): continue
-                _push = bool(DOBLE_PUSH and _pat == 'doble_retest' and not _lgd and _f_nivel and not red_hard)
+                _push = bool(DOBLE_PUSH and _pat == 'doble_retest' and not _lgd and _f_venia and not red_hard)   # v17.49: venía subiendo (datos limpios 110 casos +0.45R) en vez de nivel 4H (106 casos +0.25R, 1ª mitad +0.05R)
                 _ent = dict(ts=now_utc.strftime('%Y-%m-%d %H:%M:%S'), patron=_pat, tipo=_tipo, entrada=round(_e, 2), sl=round(_sl, 2),
                             tp=round(_e + _sg*2*_R, 2), tp1r=round(_e + _sg*_R, 2), tp3r=round(_e + _sg*3*_R, 2), limit=_lim, validez_min=_val,
                             riesgo_usd=50, riesgo=round(_R, 2), push=False, ctx=_ctx, vela=f"doble|{_pat}|{_tipo}|{_dd['t_a']}|{_dd['t_b']}")
@@ -1625,11 +1631,11 @@ if doble and not red_hard:
         _c = datetime.strptime(t, '%Y-%m-%d %H:%M:%S') - timedelta(hours=5); _hoy = (now_utc - timedelta(hours=5)).date()
         return _c.strftime('%H:%M') if _c.date() == _hoy else ['lun','mar','mié','jue','vie','sáb','dom'][_c.weekday()] + _c.strftime(' %d %H:%M')
     _linea_d = (f"Techos {_cx['extremo']:.2f} ({_cuando(_cx['techo_a'])} y {_cuando(_cx['techo_b'])} COL) | cuello {_cx['cuello']:.2f} roto con cierre {_Cd[-1]:.2f}\n"
-                f"Contexto: nivel 4H que antes fue piso/techo ✅ | barrida del extremo {'✅' if _cx['barrida'] else '—'} | venía subiendo {'✅' if _cx['venia_en_contra'] else '—'} | tendencia 4H {'a favor' if _cx['tendencia4h'] else 'en contra'}\n"
+                f"Contexto: venía subiendo antes de los techos ✅ | nivel 4H {'✅' if _cx['nivel4h'] else '—'} | barrida del extremo {'✅' if _cx['barrida'] else '—'} | tendencia 4H {'a favor' if _cx['tendencia4h'] else 'en contra'}\n"
                 f"LIMIT {_d['entrada']:.2f} (retest del cuello) | SL {_d['sl']:.2f} (${_d['riesgo']:.1f})\n"
                 f"T1 {_d['tp1r']:.2f} (1:1) | T2 {_d['tp']:.2f} (2R) | T3 {_d['tp3r']:.2f} (3R)\n"
                 f"⏰ LIMIT válida hasta {_vh} COL (4 h) | Lotes {max(0.01, round(50/(_d['riesgo']*100), 2))} (~$50, en prueba)\n"
-                f"Backtest abr–dic (causal): 119 casos, 41% a 2R (+0.24R) | 1ª +0.22R, 2ª +0.25R ✅" + (" | con barrida: 19 casos, 63% a 2R (+0.89R), pocos casos" if _star else ""))
+                f"Backtest abr–dic (datos limpios): venía subiendo 110 casos, 48% a 2R (+0.45R) | 1ª +0.29R, 2ª +0.61R ✅" + (" | con barrida: 25 casos, 48% a 2R (+0.44R)" if _star else ""))
     _fuerte_d = push_needed and ('ENTRAR' in push_title or push_title[:1] in ('🔑', '🧹', '👤', '🚩', '🔺'))
     _dirp = ('SHORT' if ('SHORT' in push_title or '🔴' in push_title) else 'LONG' if ('LONG' in push_title or '🟢' in push_title) else None) if push_needed else None
     if _fuerte_d and _dirp == 'SHORT':
@@ -1639,7 +1645,7 @@ if doble and not red_hard:
     else:
         push_needed = True
         push_title = f"🔝 🔴 DOBLE TECHO SHORT XAUUSD{_star} — LIMIT en retest del cuello"
-        push_message = f"{hora_col} COL | Doble techo en 15m en nivel 4H\n" + _linea_d
+        push_message = f"{hora_col} COL | Doble techo en 15m después de una subida\n" + _linea_d
 
 # ── v17.47: 🔻 UPTHRUST / 🔺 SPRING EN NIVEL 4H (Wyckoff + confirmación de cierre de Bulkowski) — aprobado por Ale 27-dic ("sí sube las 3 a GitHub") ──
 # El precio rompe un techo (soporte) 4H —pivote de los últimos 30 días— entre $1 y $25, y la última vela de 15m es la PRIMERA que cierra de vuelta

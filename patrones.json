@@ -239,8 +239,8 @@
       }
     },
     "bandera": {
-      "nombre": "🚩 Banderas — SOLO REGISTRO (sin push), se miden cada domingo",
-      "estado": "registro",
+      "nombre": "🚩 Banderas — LONG manda entrada (v17.49); SHORT solo registro",
+      "estado": "en_prueba",
       "riesgo_usd": 50,
       "LONG": "Mástil alcista >= 3 ATR en <= 8 velas M15 + bandera de 4–20 velas que no retrocede más del 50% del mástil ni supera su máximo; entrada al cerrar sobre la bandera.",
       "SHORT": "Bandera bajista (al revés). EN PRUEBA (v17.30, pedido de Ale): manda entrada aunque sin ventaja medida (abr–dic: 82 casos, 37% a 2R, +0.10R; 2ª mitad -0.02R).",
@@ -273,7 +273,8 @@
           "r_por_trade": 0.5,
           "actualizado": "2026-12-27"
         }
-      }
+      },
+      "nota_v17_49": "Datos limpios (sin velas de mercado cerrado) abr–dic: LONG 45 casos, 51% a 2R, +0.53R, mitades +0.57/+0.50 → activa. SHORT 62 casos +0.02R → registro."
     },
     "triangulos": {
       "nombre": "🔺 Triángulos — solo DESCENDENTE SHORT manda entrada; los demás se guardan",
@@ -346,7 +347,8 @@
           "r_por_trade": 0.66,
           "actualizado": "2026-12-27"
         }
-      }
+      },
+      "nota_v17_49": "Datos limpios: descendente SHORT 58 casos +0.19R (1ª +0.44, 2ª −0.03) → sigue con aviso pero MITAD del lote."
     },
     "nivel_dentro": {
       "nombre": "🔑 Rechazo desde adentro del techo (SHORT)",

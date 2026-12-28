@@ -114,7 +114,7 @@ def _triangulo(H,L,C,A,piv,j):
                     altura=round(alt0,2), activo=True, ventaja=False))
     return out
 
-ACTIVAS = {('HCH', 'SHORT', ''), ('TRIANGULO', 'SHORT', 'descendente')}
+ACTIVAS = {('HCH', 'SHORT', ''), ('TRIANGULO', 'SHORT', 'descendente'), ('BANDERA', 'LONG', '')}   # v17.49: bandera LONG activa (datos limpios 45 casos +0.53R, mitades +0.57/+0.50)
 def clave(f):
     return 'fig_' + f['fig'] + ('_' + f['subtipo'] if f.get('subtipo') else '') + '_' + f['tipo']
 
