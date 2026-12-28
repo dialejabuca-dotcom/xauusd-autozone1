@@ -593,5 +593,10 @@
 "ts": "2026-12-28T02:00:28Z",
 "title": "🧹 🟢 BARRIDA PROFUNDA LONG XAUUSD — en prueba",
 "message": "21:00 COL | Ruptura falsa del rango (spring)\n🧹 Barrió piso 3615.83 por 8.8p (27% del rango) y cerró adentro | mecha 76% | 4 toques previos\nEntrada LIMIT 3612.25 (50% mecha) ⏰ válida hasta 22:00 COL | SL 3606.05\nT1 3624.67 (2R) | T2 3630.87 (3R) | T3 3643.29 (5R)\nRiesgo 6.2 | Lotes 0.08 (~$50, en prueba)\nRango 8h 3616–3649 | Backtest 7 meses: 19 casos, 47% a 3R, +0.89R/trade\n🏛 Macro: Semanal BAJISTA | Diaria MIXTA | 📍 Entrada DENTRO del nivel 3604–3634 (9 toques)\n📘 Patrón: 🧹 Barrida profunda del rango 8 h (falso rompimiento) — en_prueba | backtest 7 meses: 19 casos, 47% a 3R, +0.89R/trade | real: 1 trades, 100% TP\n🧭 Dirección: SHORT — desplazamiento 15m 20:15 COL (-13.1p), vigente mientras no cierre sobre 3638.47\n🕯 15m: 20:15 ▼ cuerpo 92% cierre abajo | 20:30 ▼ cuerpo 62% cierre abajo | 20:45 ▼ cuerpo 24% cierre arriba, mecha↓76%"
+},
+{
+"ts": "2026-12-28T02:15:17Z",
+"title": "⚠️ SE LLENÓ EN CONTRA tu LIMIT 🧹 LONG 3612.25",
+"message": "🔁 CAMBIO DE DIRECCIÓN 15m → SHORT (20:15 COL, -13.1p) | tu LONG de las 21:00 COL desde 3612.25 va -0.31R (precio 3610.34, SL 3606.05) — revisa si lo cierras o lo proteges\n——\n21:15 COL\n⚠️ SE LLENÓ EN CONTRA tu LIMIT 🧹 LONG 3612.25 (21:00 COL): la dirección 15m ya giró a SHORT — NO la tomes; si ya está puesta, ciérrala o cancélala | SL 3606.05 | 1R 3618.45 | 2R 3624.65 | precio ahora 3610.34\nYa estás adentro: no la vuelvas a poner.\n🧭 Dirección: SHORT — desplazamiento 15m 20:15 COL (-13.1p), vigente mientras no cierre sobre 3638.47\n🕯 15m: 20:30 ▼ cuerpo 62% cierre abajo | 20:45 ▼ cuerpo 24% cierre arriba, mecha↓76% | 21:00 ▼ cuerpo 54% cierre abajo"
 }
 ]
