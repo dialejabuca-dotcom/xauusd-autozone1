@@ -751,5 +751,13 @@
 "ancla": 3595.38,
 "titulo": "👀 🔴 ZONA_ALCANZADA SHORT — Monitorear",
 "silencioso": true
+},
+{
+"ts": "2026-12-28 15:00:22",
+"dir": "LONG",
+"prio": 1,
+"ancla": 3587.87,
+"titulo": "👀 🟢 ZONA_ALCANZADA LONG — Monitorear",
+"silencioso": true
 }
 ]
