@@ -187,7 +187,7 @@ def simular(e, m1):
             break
         ult_px = b['c']
         fav = sg * ((b['h'] if lg else b['l']) - px); con = sg * (px - (b['l'] if lg else b['h']))
-        sl_hit = (b['l'] <= e['sl']) if lg else (b['h'] >= e['sl'])
+        sl_hit = (b['l'] <= e['sl'] + SPREAD_SL) if lg else (b['h'] >= e['sl'] - SPREAD_SL)   # v17.53: margen de spread del bróker
         if sl_hit and sl_t is None:
             sl_t = b['t']
             mae = max(mae, abs(px - e['sl']))             # si en el mismo minuto tocó SL y objetivo → cuenta SL (peor caso)
@@ -272,6 +272,9 @@ def etapa(patron, aviso_utc):
 
 # v17.43: cierres anticipados de CME metales (UTC). 24-dic-2026 13:45 ET; 31-dic cierre normal antes del 1-ene (cerrado); 25-mar-2027 antes de Viernes Santo.
 CIERRES_FESTIVOS = _mk.cierres_largos()   # v17.45: una sola lista de festivos, en mercado.py
+
+# v17.53 (Ale 27-dic: "muchas veces cierra antes la entrada por el spread"): el SL cuenta como tocado si el precio llega a $0.50 o menos de él.
+SPREAD_SL = 0.50
 
 NOMBRES = { 'upthrust': '🔻 Upthrust (falsa ruptura de techo 4H)', 'spring': '🔺 Spring (falsa ruptura de soporte 4H, registro)', 'triple_piso': '🛑 Triple piso (registro)', 'triple_techo': '🛑 Triple techo (registro)', 'barrida_cierre': '🎣 Barrida + cierre de vuelta', 'doble_techo': '🔝 Doble techo', 'doble_ruptura': '🔝 Doble techo/piso (ruptura del cuello)', 'doble_retest': '🔝 Doble techo/piso (retest del cuello)', 'flip_lateral': '🔄 Flip (descartado por lateral)', 'flip_confirmacion': '🔄 Flip + confirmación','zona_choch': '⚡ Zona+CHoCH', 'nivel_clave': '🔑 Nivel clave', 'nivel_dentro': '🔑 Rechazo desde adentro',
            'barrida_profunda': '🧹 Barrida', 'trampa': '🪤 Trampa', 'doble_suelo_techo': '👀🧪 Doble suelo/techo (apagado 17-dic)', 'nivel_dentro_temprana': '🔑 Entrada temprana'}

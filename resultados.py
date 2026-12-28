@@ -78,7 +78,7 @@ def simular(s, m5):
     else:
         fill = 0
     for j, b in enumerate(barras[fill:fill + 288]):
-        if (lg and b['l'] <= sl) or ((not lg) and b['h'] >= sl):
+        if (lg and b['l'] <= sl + 0.50) or ((not lg) and b['h'] >= sl - 0.50):   # v17.53: margen de spread $0.50 (Ale 27-dic)
             return 'SL', -1.0
         if j > 0 or not s.get('limit'):
             if (lg and b['h'] >= tp) or ((not lg) and b['l'] <= tp):
