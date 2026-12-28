@@ -466,16 +466,23 @@ def fmt_pat(patrones):
 # ── PASO 5C: FILTRO LATERALIZACIÓN ──────────────────────────────
 # v17.8: Si el mercado está lateralizando, no hay dirección institucional real.
 # Rango H1 últimas 8 velas < 50 pips = mercado en acumulación sin dirección → silencio.
+# v17.51 (Ale 27-dic: "¿qué es mercado lateral? definamos eso"): antes era rango 8 h < $50 → activo el 54% de las horas (mediana del
+# rango 8 h = $47.8) y bloqueó la ⚡ SHORT 3637.15 / SL 3645.15 (puntaje 163, habría hecho +4R) el 27-dic 20:00 COL.
+# Ahora lateral = rango 8 h < $30 (el 10% más quieto) Y ningún cierre H1 de las últimas 8 rompió el rango de las 16 anteriores.
 if len(h1_highs) >= 8:
     rango_h1_8v = max(h1_highs[:8]) - min(h1_lows[:8])
-    lateralizando = rango_h1_8v < 50.0
+    _ruptura_h1 = False
+    if len(h1_highs) >= 24:
+        _ph, _pl = max(h1_highs[8:24]), min(h1_lows[8:24])
+        _ruptura_h1 = any(c > _ph or c < _pl for c in h1_closes[:8])
+    lateralizando = rango_h1_8v < 30.0 and not _ruptura_h1
 else:
     rango_h1_8v = 0
     lateralizando = False
 
 lateral_activo = lateralizando
 if lateralizando:
-    print(f"LATERALIZACIÓN: rango H1 8v = {rango_h1_8v:.1f} < 50 — solo pasa zona con barrida alineada")
+    print(f"LATERALIZACIÓN: rango H1 8v = {rango_h1_8v:.1f} < 30 y sin ruptura H1 — solo pasa zona con barrida alineada")
 
 # ── PASO 6: KILLZONE ─────────────────────────────────────────────
 h=hour_utc
