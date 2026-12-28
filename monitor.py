@@ -141,6 +141,38 @@ def fetch_td(interval, outputsize, retries=3):
     sys.exit(0)
 
 m5 = fetch_td('5min', 150)   # v17.20: 120 velas (10 h) para construir M15 del doble suelo/techo
+# ── v17.54: 🌏 BARRIDA DEL MÍNIMO / MÁXIMO DE ASIA (aprobado por Ale 28-dic: "aplica los 3 puntos") ──
+# Rango de Asia = velas M15 de 00:00–07:00 UTC (7 pm–2 am COL). Barrida = primera vela M15 cerrada entre 07:00 y 20:00 UTC que pasa el
+# mínimo (máximo) por > $0.30 y CIERRA de vuelta adentro. Se calcula con todas las M5 ya descargadas (sin créditos extra de Twelve Data).
+# Backtest limpio abr–dic: como confluencia de la ⚡ → LONG a favor 16 casos +0.31R vs sin 100 casos −0.34R vs en contra 13 casos −0.54R;
+# SHORT a favor 15 casos +0.20R vs sin −0.04R vs en contra 11 casos −0.18R. Como entrada propia ver bloque 🌏 más abajo.
+# (El patrón viejo 'asia_sweep' de oct, apagado, era otra definición: rango 00:30–04:00 UTC y TP en el otro extremo de Asia.)
+asia_sw = {}
+try:
+    _a5 = sorted([x for x in _mk.filtrar(json.load(open('/tmp/td_5min.json'))['values'], '5min')
+                  if datetime.strptime(x['datetime'], '%Y-%m-%d %H:%M:%S').replace(tzinfo=timezone.utc) + timedelta(minutes=5) <= now_utc],
+                 key=lambda x: x['datetime'])
+    _hoy = now_utc.strftime('%Y-%m-%d'); _a15 = {}
+    for _x in _a5:
+        if _x['datetime'][:10] != _hoy: continue
+        _k = _x['datetime'][:14] + '%02d:00' % (int(_x['datetime'][14:16]) // 15 * 15)
+        _a15.setdefault(_k, []).append(_x)
+    _a15 = [dict(t=k, o=float(g[0]['open']), h=max(float(y['high']) for y in g), l=min(float(y['low']) for y in g), c=float(g[-1]['close']))
+            for k, g in sorted(_a15.items()) if len(g) == 3]
+    _asia = [b for b in _a15 if int(b['t'][11:13]) < 7]
+    if len(_asia) >= 20:
+        _alo = min(b['l'] for b in _asia); _ahi = max(b['h'] for b in _asia)
+        for _lga, _lv in ((True, _alo), (False, _ahi)):
+            for _q, _b5 in enumerate(_a15):
+                if not (7 <= int(_b5['t'][11:13]) < 20): continue
+                if (_b5['l'] < _lv - 0.3) if _lga else (_b5['h'] > _lv + 0.3):
+                    if (_b5['c'] > _lv) if _lga else (_b5['c'] < _lv):
+                        asia_sw['LONG' if _lga else 'SHORT'] = dict(t=_b5['t'], nivel=round(_lv, 2), extremo=round(_b5['l'] if _lga else _b5['h'], 2),
+                                                                    cierre=round(_b5['c'], 2), ultima=(_q >= len(_a15) - 2))
+                    break
+    if asia_sw: print('v17.54 barrida de Asia:', asia_sw)
+except Exception as _e_as:
+    print('barrida de Asia: no disponible', _e_as)
 h1 = fetch_td('1h', 30)
 
 # v15.0: H4 — sesgo macro extra (1 fetch adicional)
@@ -777,6 +809,13 @@ for z in active_zones:
         if tipo == 'SHORT' and en_killzone and kz_name in ('London','NY') and price_now < asian_low:
             asian_pts = max(asian_pts, 8)
             asian_break_msg = "🌙AsiaLow"
+    # v17.54: el bonus viejo de Asia (v15, +12/+8, nunca medido) se reemplaza por la barrida de Asia medida: +15 a favor / −15 en contra
+    asian_pts = 0; asian_break_msg = ""
+    _opu_a = 'SHORT' if tipo == 'LONG' else 'LONG'
+    if asia_sw.get(tipo):
+        asian_pts = 15; asian_break_msg = f"🌏Asia{'Low' if tipo=='LONG' else 'High'}barrida✅"
+    elif asia_sw.get(_opu_a):
+        asian_pts = -15; asian_break_msg = "🌏Asia⚠️contra"
     score += asian_pts
 
     # v14.3+v17.0: BONUS EQL/EQH + Compresión + Judas Sweep + Acumulación por tiempo
@@ -1317,6 +1356,7 @@ def _clave_patron(title):
     if 'ENTRAR' in title: return 'zona_choch'
     if title.startswith('🧹'): return 'barrida_profunda'
     if title.startswith('🔑'): return 'nivel_clave'
+    if title.startswith('🌏'): return 'barrida_asia'
     if title.startswith('🔝'): return 'doble_retest'
     if title.startswith('🔻'): return 'upthrust'
     if title.startswith('👤'): return 'hch'
@@ -1637,6 +1677,56 @@ try:
 except Exception as _e_sfp:
     print('barrida_cierre: no disponible', _e_sfp)
 
+# ── v17.54: 🌏 BARRIDA DE ASIA como ENTRADA (aprobado por Ale 28-dic) ──
+# Backtest limpio abr–dic (entrada al cierre de la vela de la barrida, SL mecha ∓ $1, 2R):
+#   LONG (barre el mínimo de Asia) 44 casos +0.09R; con confluencia = dirección 15m NO en contra O mínimo sobre un nivel 4H (±$3):
+#   30 casos, 50% a 2R, +0.50R (mitades +0.40 / +0.60) → PUSH. Sin esa confluencia (dirección 15m en contra) 21 casos −0.29R → registro.
+#   SHORT (barre el máximo de Asia) 51 casos −0.18R, ninguna confluencia positiva en las dos mitades → SOLO REGISTRO (marcador propio).
+# Caso que lo motivó: 28-dic 8:30 COL barrió el mínimo de Asia 3585.38 hasta 3582.43 y cerró de vuelta 3593.50; subió a 3600.62.
+asia_ent = None
+try:
+    for _ta, _sa in asia_sw.items():
+        if not _sa.get('ultima'): continue
+        _vela_a = f"asia|{_ta}|{_sa['t']}"
+        try: _ya = any(x.get('vela') == _vela_a for x in json.load(open('senales_log.json'))[-200:])
+        except Exception: _ya = False
+        if _ya: continue
+        _lga = _ta == 'LONG'; _e = price_now; _sl = _sa['extremo'] - 1 if _lga else _sa['extremo'] + 1; _R = abs(_e - _sl)
+        if not (2 <= _R <= 20) or ((_e <= _sl) if _lga else (_e >= _sl)): continue
+        _sg = 1 if _lga else -1
+        _n4 = False
+        try: _n4 = any(abs(n['lo'] - _sa['nivel']) <= 3 or abs(n['hi'] - _sa['nivel']) <= 3 for n in (MACRO or {}).get('niveles') or [])
+        except Exception: pass
+        _dcon = bool(desp_info) and desp_info['tipo'] != _ta
+        _conf = (not _dcon) or _n4
+        _ent = dict(ts=now_utc.strftime('%Y-%m-%d %H:%M:%S'), patron='barrida_asia', tipo=_ta, entrada=round(_e, 2), sl=round(_sl, 2),
+                    tp=round(_e + _sg*2*_R, 2), tp1r=round(_e + _sg*_R, 2), tp3r=round(_e + _sg*3*_R, 2), limit=False, validez_min=15,
+                    riesgo_usd=50, riesgo=round(_R, 2), push=False, vela=_vela_a,
+                    ctx=dict(nivel_asia=_sa['nivel'], extremo=_sa['extremo'], cierre=_sa['cierre'], vela_barrida=_sa['t'],
+                             nivel4h=_n4, dir15_contra=_dcon, confluencia=_conf))
+        if _lga and _conf and not red_hard: asia_ent = _ent
+        else: niveles_log.append(_ent)
+        print('v17.54 🌏', _ta, 'push' if asia_ent is _ent else 'registro', _ent['entrada'], _ent['sl'], 'conf', _conf)
+except Exception as _e_ae:
+    print('🌏 barrida de Asia (entrada): no disponible', _e_ae)
+if asia_ent:
+    _a = asia_ent; _cx = asia_ent['ctx']
+    _linea_a = (f"Barrió el mínimo de Asia {_cx['nivel_asia']:.2f} (sesión 7 pm–2 am COL) hasta {_cx['extremo']:.2f} y la vela de 15m cerró de vuelta arriba en {_cx['cierre']:.2f}\n"
+                f"Confluencia: dirección 15m {'en contra ⚠️' if _cx['dir15_contra'] else 'no va en contra ✅'} | nivel 4H {'✅' if _cx['nivel4h'] else '—'}\n"
+                f"Entrada {_a['entrada']:.2f} (a mercado) | SL {_a['sl']:.2f} (${_a['riesgo']:.1f}, debajo de la mecha)\n"
+                f"T1 {_a['tp1r']:.2f} (1:1) | T2 {_a['tp']:.2f} (2R) | T3 {_a['tp3r']:.2f} (3R) | Lotes {max(0.01, round(50/(_a['riesgo']*100), 2))} (~$50, en prueba)\n"
+                f"Backtest abr–dic (datos limpios): barrida del mínimo de Asia con esta confluencia 30 casos, 50% a 2R (+0.50R) | 1ª +0.40R, 2ª +0.60R")
+    _fuerte_a = push_needed and _prio(push_title) >= 3 if '_prio' in dir() else push_needed and ('ENTRAR' in push_title or push_title[:1] in ('🔑', '🧹', '👤', '🚩', '🔺', '🔝', '🔻'))
+    _dir_a = ('SHORT' if ('SHORT' in push_title or '🔴' in push_title) else 'LONG' if ('LONG' in push_title or '🟢' in push_title) else None) if push_needed else None
+    if _fuerte_a and _dir_a == 'LONG':
+        push_message += "\n🌏 BARRIDA DE ASIA: " + _linea_a; niveles_log.append(dict(_a, push=False, nota='confirmó otra entrada LONG del mismo push'))
+    elif _fuerte_a and _dir_a == 'SHORT':
+        print('v17.54: 🌏 LONG contra una entrada SHORT ya en el push → registro'); niveles_log.append(dict(_a, push=False, nota='push ya tenía un SHORT'))
+    else:
+        push_needed = True
+        push_title = "🌏 🟢 BARRIDA DE ASIA LONG XAUUSD — en prueba"
+        push_message = f"{hora_col} COL | Toma de liquidez debajo del mínimo de Asia\n" + _linea_a
+
 if doble and not red_hard:
     _d = doble; _cx = _d['ctx']; _star = ' ⭐' if _cx.get('barrida') else ''
     _vh = (now_utc + timedelta(minutes=240) - timedelta(hours=5)).strftime('%H:%M')
@@ -1788,6 +1878,8 @@ def _registrar_bloqueo(regla):
                 if _x.get('vela') == figura.get('t') and _x.get('patron') == figura['patron']: _x['push'] = False; _x['bloqueada'] = regla
         elif _t.startswith('🔝') and doble:
             _e = {k: v for k, v in doble.items() if k in ('patron', 'tipo', 'entrada', 'sl', 'tp', 'tp1r', 'tp3r', 'limit', 'validez_min')}
+        elif _t.startswith('🌏') and asia_ent:
+            _e = {k: v for k, v in asia_ent.items() if k in ('patron', 'tipo', 'entrada', 'sl', 'tp', 'tp1r', 'tp3r', 'limit', 'validez_min')}
         elif _t.startswith('🔻') and upthrust:
             _e = {k: v for k, v in upthrust.items() if k in ('patron', 'tipo', 'entrada', 'sl', 'tp', 'tp1r', 'tp3r', 'limit', 'validez_min')}
         if _e:
@@ -1799,7 +1891,7 @@ def _registrar_bloqueo(regla):
         print('registrar bloqueo:', _e_rb)
 
 def _prio(tt):
-    if tt.startswith('🔻') or tt.startswith('🔝') or tt.startswith('🔑') or 'ENTRAR' in tt or tt.startswith('🧹') or tt.startswith('👤') or tt.startswith('🚩') or tt.startswith('🔺'): return 3
+    if tt.startswith('🔻') or tt.startswith('🔝') or tt.startswith('🔑') or 'ENTRAR' in tt or tt.startswith('🧹') or tt.startswith('👤') or tt.startswith('🚩') or tt.startswith('🔺') or tt.startswith('🌏'): return 3
     if tt.startswith('🪤') and 'CANCELA' not in tt: return 2
     if tt.startswith('👀') or 'ZONA_ALCANZADA' in tt or tt.startswith('🧲') or tt.startswith('🎯'): return 1
     return 0
@@ -1808,6 +1900,7 @@ def _ancla():
     if push_title.startswith('🔝') and doble: return doble['entrada']
     if push_title.startswith('🔻') and upthrust: return upthrust['entrada']
     if push_title.startswith('🧹') and barrida: return barrida['entrada']
+    if push_title.startswith('🌏') and asia_ent: return asia_ent['entrada']
     if push_title.startswith('🎯') and acercamiento: return acercamiento['lo'] if acercamiento['tipo'] == 'SHORT' else acercamiento['hi']
     if (push_title.startswith('👤') or push_title.startswith('🚩') or push_title.startswith('🔺')) and figura: return figura['entrada']
     if best_signal and ('ENTRAR' in push_title or 'ZONA_ALCANZADA' in push_title): return best_signal['entrada']
@@ -1846,7 +1939,7 @@ if push_needed:
 # a favor 93 casos +0.45R (+0.73/+0.19); sin desplazamiento 150 casos +0.24R. → las de contra quedan en registro con 'bloqueada'.
 # EXCEPCIÓN 🧹 barrida profunda: es un patrón de giro (siempre va contra el desplazamiento previo): contra 24 señales +0.33R/señal
 # vs a favor 11 señales +0.27R → bloquearla quitaría entradas que ganan.
-if push_needed and _prio(push_title) >= 2 and desp_info and not push_title.startswith('🧹'):
+if push_needed and _prio(push_title) >= 2 and desp_info and not push_title.startswith('🧹') and not push_title.startswith('🌏'):   # 🌏 trae su propio filtro de dirección (v17.54)
     _dd = _dir_de(push_title)
     if _dd and _dd != desp_info['tipo']:
         print('v17.52: entrada contra la dirección 15m →', push_title)
@@ -1925,6 +2018,13 @@ if push_needed:
             _rr = f" | real: {_real.get('cerrados',0)} trades, {_real.get('pct_tp',0)}% TP" if _real.get('cerrados') else ""
             _ls.append(f"📘 Patrón: {_p.get('nombre', _k)} — {_p.get('estado','?')} | {_p.get('resumen_datos','')}{_rr}")
         _ls.append("🧭 Dirección: " + (direccion['texto'] if direccion else "libre (sin desplazamiento 15m vigente en 4 h)"))
+        try:   # v17.54: barrida de Asia de hoy como contexto (a favor / en contra de la entrada)
+            _da = _dir_de(push_title)
+            for _ta, _sa in asia_sw.items():
+                _c = datetime.strptime(_sa['t'], '%Y-%m-%d %H:%M:%S') - timedelta(hours=5)
+                _ls.append(f"🌏 Barrida de Asia: {'mínimo' if _ta=='LONG' else 'máximo'} {_sa['nivel']:.2f} barrido a las {_c.strftime('%H:%M')} COL (hasta {_sa['extremo']:.2f}) → "
+                           + ("a favor ✅" if _ta == _da else "en contra ⚠️" if _da else _ta))
+        except Exception as _e_al: print('línea Asia', _e_al)
         _v = _velas15()
         if _v: _ls.append(_v)
         push_message += "\n" + "\n".join(_ls)
@@ -1937,6 +2037,8 @@ if push_needed:
             senal_log = dict(ts=_ts, patron=nivel_clave.get('patron', _k), tipo=nivel_clave['tipo'], entrada=nivel_clave['entrada'], sl=nivel_clave['sl'],
                              tp=nivel_clave['t1'], tp2r=nivel_clave['t2'], tp3r=nivel_clave['t3'], nivel_lo=nivel_clave['lo'], limit=False, validez_min=15, riesgo_usd=_p.get('riesgo_usd',50))
             if nivel_clave.get('ubicacion'): senal_log['ubicacion'] = nivel_clave['ubicacion']; senal_log['riesgo_usd'] = 25
+        elif _k == 'barrida_asia' and asia_ent:
+            senal_log = {k: v for k, v in asia_ent.items() if k != 'push'}; senal_log['ts'] = _ts
         elif _k == 'upthrust' and upthrust:
             senal_log = {k: v for k, v in upthrust.items() if k != 'push'}; senal_log['ts'] = _ts
         elif _k == 'doble_retest' and doble:

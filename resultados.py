@@ -165,7 +165,7 @@ def main():
         json.dump(pats, open('patrones.json', 'w'), ensure_ascii=False, indent=2)
     # push
     nombres = {k: v.get('nombre', k) for k, v in pats.get('patrones', {}).items()}
-    _extra_nom = {'barrida_cierre': '🎣 Barrida + cierre de vuelta', 'doble_ruptura': '🔝 Doble techo/piso (ruptura)', 'doble_retest': '🔝 Doble techo/piso (retest)',
+    _extra_nom = {'barrida_cierre': '🎣 Barrida + cierre de vuelta', 'barrida_asia': '🌏 Barrida de Asia', 'doble_ruptura': '🔝 Doble techo/piso (ruptura)', 'doble_retest': '🔝 Doble techo/piso (retest)',
                   'flip_lateral': '🔄 Flip (descartado por lateral)', 'upthrust': '🔻 Upthrust', 'spring': '🔺 Spring', 'triple_piso': '🛑 Triple piso', 'triple_techo': '🛑 Triple techo', 'flip_confirmacion': '🔄 Flip + confirmación'}
     for k in list(por) + list(acum):
         if k.endswith('|sinpush'):
