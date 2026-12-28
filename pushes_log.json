@@ -608,5 +608,10 @@
 "ts": "2026-12-28T04:45:27Z",
 "title": "⚠️ SE LLENÓ EN CONTRA tu LIMIT ⚡ SHORT 3595.38",
 "message": "23:45 COL\n⚠️ SE LLENÓ EN CONTRA tu LIMIT ⚡ SHORT 3595.38 (23:30 COL): la dirección 15m ya giró a LONG — NO la tomes; si ya está puesta, ciérrala o cancélala | SL 3602.87 | 1R 3587.89 | 2R 3580.40 | precio ahora 3613.58\nYa estás adentro: no la vuelvas a poner.\n🧭 Dirección: LONG — desplazamiento 15m 23:30 COL (+19.0p), vigente mientras no cierre bajo 3594.61\n🕯 15m: 23:00 ▲ cuerpo 60% cierre arriba | 23:15 ▲ cuerpo 65% cierre arriba | 23:30 ▲ cuerpo 97% cierre arriba"
+},
+{
+"ts": "2026-12-28T09:00:21Z",
+"title": "🔑 🔴 NIVEL CLAVE SHORT XAUUSD — en prueba",
+"message": "04:00 COL | Nivel que cambió de papel\nTecho 3604–3634: techo 23-Nov ROTO → techo 26-Nov → techo 27-Nov ROTO → piso 30-Nov → piso 04-Dec → piso 16-Dec → piso 18-Dec → piso 21-Dec ROTO\nVela 15m cerró abajo del nivel\nRechazo ~76% (promedio de niveles) | este nivel como techo: 3 visitas, 1 rechazos, 0 para ambos lados, 2 rupturas\nSemanal BAJISTA | Diaria MIXTA\nEntrada 3600.99 (a mercado) | SL 3613.07 ($12.1)\nT1 3588.90 (1:1) | T2 3576.81 (2R) | T3 3564.73 (3R)\n⚠️ Ubicación en contra: vende en el piso del rango 8 h (27% de 3585–3643) → MITAD del lote (con falla: 78 casos +0.38R vs sin falla 46 casos +0.57R)\nLotes 0.02 (~$25, en prueba) | Backtest: SHORT 158 casos, 57% a 1:1, 50% a 2R (jun–dic)\n📘 Patrón: 🔑 Nivel clave que cambió de papel — en_prueba | jun–dic 2026 (1 aviso/nivel cada 4 h): 221 casos, 53% a 1:1, 42% a 2R (+0.27R); SHORT 57% a 1:1 y 50% a 2R; LONG 43% a 1:1 (sin ventaja aún) | real: 7 trades, 43% TP\n🧭 Dirección: libre (sin desplazamiento 15m vigente en 4 h)\n🕯 15m: 03:15 ▼ cuerpo 23% cierre medio | 03:30 ▲ cuerpo 84% cierre arriba | 03:45 ▼ cuerpo 36% cierre abajo, mecha↑57%"
 }
 ]
