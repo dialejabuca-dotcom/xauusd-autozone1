@@ -1841,6 +1841,17 @@ if push_needed:
         push_message += "\n⏳ Viernes: el mercado cierra 17:00 COL. Hueco de fin de semana típico $1 (máx $11.9 en 30 semanas); un SL en breakeven exacto puede saltar."
 # v17.37 (Ale 23-dic: "a mí me sirve que me salga la entrada"): avisos de referencia (👀 zona, 🧲 liquidez, 🎯 acercándose) SIN PUSH.
 # Se guardan en avisos_log.json con silencioso=true. El 23-dic llegaron 10 pushes hasta las 10:30 COL y 6 eran 🎯/🧲.
+# ── v17.52: NO SALEN ENTRADAS CONTRA LA DIRECCIÓN 15m (aprobado por Ale 27-dic) ──
+# Backtest limpio abr–dic (🔑, 👤, 🔺, 🚩): contra el desplazamiento 15m vigente 103 casos +0.11R (mitades +0.14/+0.08);
+# a favor 93 casos +0.45R (+0.73/+0.19); sin desplazamiento 150 casos +0.24R. → las de contra quedan en registro con 'bloqueada'.
+# EXCEPCIÓN 🧹 barrida profunda: es un patrón de giro (siempre va contra el desplazamiento previo): contra 24 señales +0.33R/señal
+# vs a favor 11 señales +0.27R → bloquearla quitaría entradas que ganan.
+if push_needed and _prio(push_title) >= 2 and desp_info and not push_title.startswith('🧹'):
+    _dd = _dir_de(push_title)
+    if _dd and _dd != desp_info['tipo']:
+        print('v17.52: entrada contra la dirección 15m →', push_title)
+        _registrar_bloqueo(f"contra la dirección 15m ({desp_info['tipo']} desde {_col_t(desp_info['t'])} COL)")
+        push_needed = False
 aviso_silencioso = None
 if push_needed and _prio(push_title) == 1:
     aviso_silencioso = dict(ts=now_utc.strftime('%Y-%m-%d %H:%M:%S'), dir=_dir_de(push_title), prio=1, ancla=round(_ancla(), 2),
