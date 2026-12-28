@@ -96,7 +96,7 @@ def entradas():
         if s.get('mercado_cerrado') or not _mk.abierto(t): continue   # v17.44: entradas con mercado cerrado no cuentan
         out.append(dict(id=f"{s['patron']}|{s['ts']}", patron=s['patron'], tipo=s['tipo'], aviso_utc=t, entrada=float(s['entrada']),
                         sl=float(s['sl']), objetivo_aviso=s.get('tp'), limit=bool(s.get('limit')), validez_min=int(s.get('validez_min', 15)),
-                        push=s.get('push', True) is not False, extra={k: s[k] for k in ('conf', 'record', 'vela', 'im', 'foto', 'ctx') if k in s}))
+                        push=s.get('push', True) is not False, extra={k: s[k] for k in ('conf', 'record', 'vela', 'im', 'foto', 'ctx', 'bloqueada', 'score') if k in s}))
     # entradas del 16–17 dic reconstruidas del historial de signal.json (antes de que existiera senales_log)
     for s in cargar('entradas_historicas.json', []):
         t = datetime.strptime(s['ts'], FMT)
@@ -547,6 +547,33 @@ def main():
         lineas.append(f"   → {res}" + (f" · {f['diagnostico'][0]}" if f.get('diagnostico') and est_ != 'sin_llenar' else ''))
     if not dia:
         lineas.append('Sin entradas enviadas hoy.')
+    # v17.50 (Ale 27-dic): entradas que una regla FRENÓ y qué habría pasado — se leen cada día
+    try:
+        _bq = [f for f in filas if f.get('bloqueada') and datetime.strptime(f['aviso_utc'], FMT) >= hoy_ini - timedelta(hours=24)]
+        if _bq:
+            lineas.append(''); lineas.append(f"🚫 Bloqueadas (últimas 24 h): {len(_bq)}")
+            for f in _bq[-8:]:
+                _t = datetime.strptime(f['aviso_col'], '%Y-%m-%d %H:%M'); _cu = _t.strftime('%H:%M') if _t.date() == COL.date() else f"{DIAS[_t.weekday()]} {_t:%H:%M}"
+                _es = f.get('estado'); _rr = f.get('r_resultado', f.get('r_flotante'))
+                lineas.append(f"• {f['tipo']} {_cu} COL {f['nombre'].replace(' (sin push)', '')} E {f['entrada_aviso']:.2f} SL {f['sl']:.2f} — frenada por «{f['bloqueada']}» → "
+                              + ICON.get(_es, str(_es)) + (f" {_rr:+.2f}R" if _rr is not None and _es not in ('sin_llenar', 'orden_viva') else ''))
+            _cb = [f for f in _bq if f.get('r_resultado') is not None]
+            if _cb:
+                lineas.append(f"   Si hubieran salido: {sum(f['r_resultado'] for f in _cb):+.2f}R en {len(_cb)} cerradas ({sum(f['estado'] == 'TP' for f in _cb)} TP / {sum(f['estado'] in ('SL', 'SL_antes_de_llegar') for f in _cb)} SL)")
+        out['bloqueadas_24h'] = [{k: f.get(k) for k in ('aviso_col', 'nombre', 'tipo', 'entrada_aviso', 'sl', 'bloqueada', 'estado', 'r_resultado')} for f in _bq]
+        # marcador por regla (todo el historial de bloqueos)
+        _reg = {}
+        for f in filas:
+            if f.get('bloqueada') and f.get('r_resultado') is not None:
+                _k = f['bloqueada'].split(':')[0]
+                _m = _reg.setdefault(_k, dict(cerradas=0, tp=0, sl=0, r=0.0)); _m['cerradas'] += 1; _m['r'] = round(_m['r'] + f['r_resultado'], 2)
+                _m['tp'] += f['estado'] == 'TP'; _m['sl'] += f['estado'] in ('SL', 'SL_antes_de_llegar')
+        out['marcador_reglas'] = _reg
+        if _reg:
+            lineas.append('🚫 Marcador de reglas (lo que frenaron, desde el 27-dic): ' + ' | '.join(f"{k}: {m['cerradas']} cerradas, {m['tp']} TP/{m['sl']} SL, {m['r']:+.1f}R" for k, m in _reg.items()))
+        json.dump(out, open('diario_resultados.json', 'w'), ensure_ascii=False, indent=1)
+    except Exception as _e_bq:
+        print('bloqueadas:', _e_bq)
     lineas.append('')
     # v17.36: ¿el monitor usó la vela de 15 min al día? (retraso <= 5 min = al día)
     try:

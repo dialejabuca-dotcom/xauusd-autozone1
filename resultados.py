@@ -197,6 +197,16 @@ def main():
             lineas.append(f"Acumulado {nombres.get(k, k)}: {a['cerrados']} trades, {a['pct_tp']}% TP, {a['r_por_trade']:+.2f}R/trade")
     if apagados:
         lineas.append("⛔ Apagado por datos reales: " + ", ".join(apagados))
+    # v17.50: marcador semanal de cada regla que bloquea entradas (lo calcula diario.py en diario_resultados.json['marcador_reglas'])
+    try:
+        _mr = json.load(open('diario_resultados.json')).get('marcador_reglas') or {}
+        if _mr:
+            lineas.append('🚫 Reglas que frenaron entradas (si hubieran salido): ' + ' | '.join(f"{k}: {m['cerradas']} cerradas, {m['tp']} TP/{m['sl']} SL, {m['r']:+.1f}R" for k, m in _mr.items()))
+            for k, m in _mr.items():
+                if m['cerradas'] >= 10 and m['r'] > 0:
+                    lineas.append(f"   ⚠️ La regla «{k}» está frenando entradas que habrían ganado ({m['r']:+.1f}R en {m['cerradas']}): ¿la quitamos?")
+    except Exception as _e_mr:
+        print('marcador de reglas:', _e_mr)
     # v17.45: DETECTOR DE CAMBIO DE RÉGIMEN (aprobado por Ale 27-dic). Mira las últimas 4 semanas del diario (velas de 1 min, sin mercado cerrado),
     # patrón por patrón y dirección. Encender: está en registro (sin push) y tiene >= 15 cerradas, >= +0.30R por trade y positivo en ambas mitades.
     # Revisar/apagar: manda push y tiene >= 15 cerradas, <= -0.20R por trade y negativo en ambas mitades. Solo PROPONE: Ale aprueba en el chat.

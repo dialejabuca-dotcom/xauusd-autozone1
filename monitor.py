@@ -628,6 +628,7 @@ news_ctx_msg = " 📰"+"|".join(news_ctx) if news_ctx else ""
 
 # ── PASO 10: SCORE Y DECISIÓN ────────────────────────────────────
 best_signal = None
+bloqueadas_log = []   # v17.50: entradas que una regla frenó (se miden y se reportan cada día)
 best_score = -999
 
 # v17.0: OVERLAP detector — precio dentro de zonas SHORT y LONG simultáneamente
@@ -952,21 +953,22 @@ for z in active_zones:
     # CHoCH presente (≤24v) solo cuenta si score es muy alto (sin_choch_min)
     choch_valido_entrada = choch or choch_confirmado
     puede_entrar = score>=score_entrar_min and rr_ok and not red_hard and not patron_bloquea and (choch_valido_entrada or score>=score_entrar_sin_choch)
+    _bloqueo = None   # v17.50: qué regla frenó una ⚡ que ya cumplía puntaje, RR y CHoCH/puntaje
     # v17.28: en LATERAL no se entra sin CHoCH (replay: lateral 38% a 1:1 vs 79% fuera de lateral)
     if puede_entrar and lateral_activo and not choch_valido_entrada:
-        puede_entrar = False; print('v17.28: ENTRAR sin CHoCH en lateral → no')
+        puede_entrar = False; _bloqueo = 'sin CHoCH en lateral'; print('v17.28: ENTRAR sin CHoCH en lateral → no')
     if '4' in FIX and puede_entrar:
         try:
             for q in range(len(_b)-8, len(_b)):
                 ph=max(_H[q-24:q]); pl=min(_L[q-24:q])
                 if tipo=='LONG' and _H[q]>ph and _C[q]<ph and not any(_C[k]>_H[q] for k in range(q+1,len(_b))): puede_entrar=False
                 if tipo=='SHORT' and _L[q]<pl and _C[q]>pl and not any(_C[k]<_L[q] for k in range(q+1,len(_b))): puede_entrar=False
-            if not puede_entrar: print('FIX4: ENTRAR bloqueado por upthrust/spring en contra')
+            if not puede_entrar: _bloqueo = 'upthrust/spring en contra'; print('FIX4: ENTRAR bloqueado por upthrust/spring en contra')
         except Exception as _e: print('fix4',_e)
     if '7' in FIX and puede_entrar and desp_m15 and desp_m15 != tipo:
-        puede_entrar=False; print('FIX7: ENTRAR bloqueado — último desplazamiento M15 en contra')
+        puede_entrar=False; _bloqueo = 'desplazamiento 15m en contra'; print('FIX7: ENTRAR bloqueado — último desplazamiento M15 en contra')
     if '6' in FIX and puede_entrar and z.get('origen')=='flip' and z.get('retests',0)>=1:
-        puede_entrar=False; print('FIX6: flip con retest previo → solo ZONA')
+        puede_entrar=False; _bloqueo = 'flip con retest previo'; print('FIX6: flip con retest previo → solo ZONA')
 
     if score > best_score:
         best_score = score
@@ -977,7 +979,7 @@ for z in active_zones:
             't1':t1,'rr':rr,'rr_ok':rr_ok,'lotes':lotes,'riesgo_usd':riesgo_usd,'t_1a1':t_1a1,'t2_nivel':t2_nivel,'t3_nivel':t3_nivel,'potencial_r':potencial_r,'alto_potencial':alto_potencial,'niveles_liq':_niv[:6],
             'choch':choch,'choch_confirmado':choch_confirmado,'choch_presente':choch_presente,
             'choch_valido_entrada':choch_valido_entrada,'velas':velas,'estr':estr,
-            'pat_line':pat_line,'puede_entrar':puede_entrar,
+            'pat_line':pat_line,'puede_entrar':puede_entrar,'bloqueo':_bloqueo,
             'patron_bloquea':patron_bloquea,
             'score_entrar_sin_choch':score_entrar_sin_choch,
             'contra_semanal':contra_semanal,'h1_alineado_zona':h1_alineado_zona,
@@ -1355,6 +1357,10 @@ if push_needed and 'ENTRAR' in push_title and best_signal:
     macro_ctx = _macro_cruce(best_signal['tipo'], best_signal['entrada'], best_signal['t1'])
     if macro_ctx and macro_ctx['bloquea']:
         print('v17.26 MACRO: ENTRAR bloqueado —', macro_ctx['linea']); push_needed = False
+        bloqueadas_log.append(dict(ts=now_utc.strftime('%Y-%m-%d %H:%M:%S'), patron='zona_choch', tipo=best_signal['tipo'], entrada=round(best_signal['entrada'], 2),
+                                   sl=round(best_signal['sl_calc'], 2), tp=round(best_signal['t1'], 2), limit=abs(best_signal['entrada'] - price_now) > 0.5,
+                                   validez_min=120, push=False, bloqueada='macro: nivel 4H fuerte en el camino', riesgo_usd=50,
+                                   vela=f"bloq|zona_choch|{best_signal['tipo']}|{round(best_signal['entrada'])}|{now_utc.strftime('%Y-%m-%d %H')}"))
 elif push_needed and barrida and push_title.startswith('🧹'):
     macro_ctx = _macro_cruce(barrida['tipo'], barrida['entrada'], barrida['t1'])
 if push_needed and macro_ctx:
@@ -1755,6 +1761,36 @@ def _sl_ya_tocado(ts_aviso, direc):
     except Exception as _e_slt:
         print('coordinador: no se pudo revisar SL', _e_slt); return False
 
+def _registrar_bloqueo(regla):
+    """v17.50: guarda la entrada del push que una regla acaba de frenar (para medir si la regla ayuda o cuesta)."""
+    try:
+        _t = push_title; _e = None
+        if ('ENTRAR' in _t) and best_signal:
+            _e = dict(patron='zona_choch', tipo=best_signal['tipo'], entrada=round(best_signal['entrada'], 2), sl=round(best_signal['sl_calc'], 2),
+                      tp=round(best_signal['t1'], 2), limit=abs(best_signal['entrada'] - price_now) > 0.5, validez_min=120)
+        elif _t.startswith('🔑') and nivel_clave:
+            _e = dict(patron=nivel_clave.get('patron', 'nivel_clave'), tipo=nivel_clave['tipo'], entrada=nivel_clave['entrada'], sl=nivel_clave['sl'],
+                      tp=nivel_clave['t2'], tp1r=nivel_clave['t1'], tp3r=nivel_clave['t3'], limit=False, validez_min=15)
+        elif _t.startswith('🧹') and barrida:
+            _e = dict(patron='barrida_profunda', tipo=barrida['tipo'], entrada=barrida['entrada'], sl=barrida['sl'], tp=barrida['t1'],
+                      limit=not barrida.get('mercado'), validez_min=60)
+        elif _t[:1] in ('👤', '🚩', '🔺') and figura:
+            _e = dict(patron=figura['patron'], tipo=figura['tipo'], entrada=figura['entrada'], sl=figura['sl'], tp=figura['t2'],
+                      tp1r=figura['t1'], tp3r=figura['t3'], limit=False, validez_min=15)
+            for _x in figuras_log:
+                if _x.get('vela') == figura.get('t') and _x.get('patron') == figura['patron']: _x['push'] = False; _x['bloqueada'] = regla
+        elif _t.startswith('🔝') and doble:
+            _e = {k: v for k, v in doble.items() if k in ('patron', 'tipo', 'entrada', 'sl', 'tp', 'tp1r', 'tp3r', 'limit', 'validez_min')}
+        elif _t.startswith('🔻') and upthrust:
+            _e = {k: v for k, v in upthrust.items() if k in ('patron', 'tipo', 'entrada', 'sl', 'tp', 'tp1r', 'tp3r', 'limit', 'validez_min')}
+        if _e:
+            _e.update(ts=now_utc.strftime('%Y-%m-%d %H:%M:%S'), push=False, bloqueada=regla, riesgo_usd=50, titulo=_t[:70],
+                      vela=f"bloq|{_e['patron']}|{_e['tipo']}|{round(_e['entrada'])}|{now_utc.strftime('%Y-%m-%d %H')}")
+            if not (_t[:1] in ('👤', '🚩', '🔺')): bloqueadas_log.append(_e)
+            print('v17.50 entrada bloqueada guardada:', regla, _e['patron'], _e['tipo'], _e['entrada'])
+    except Exception as _e_rb:
+        print('registrar bloqueo:', _e_rb)
+
 def _prio(tt):
     if tt.startswith('🔻') or tt.startswith('🔝') or tt.startswith('🔑') or 'ENTRAR' in tt or tt.startswith('🧹') or tt.startswith('👤') or tt.startswith('🚩') or tt.startswith('🔺'): return 3
     if tt.startswith('🪤') and 'CANCELA' not in tt: return 2
@@ -1775,7 +1811,7 @@ if push_needed:
     aviso = dict(ts=now_utc.strftime('%Y-%m-%d %H:%M:%S'), dir=_d, prio=_p, ancla=round(_x, 2), titulo=push_title[:60])
     # viernes: después de las 15:00 COL no hay entradas nuevas (cierre 17:00 COL)
     if _ahora_col.weekday() == 4 and _ahora_col.hour >= 15 and _p >= 2:
-        print('v17.28: viernes >= 15:00 COL → sin entradas nuevas:', push_title); push_needed = False
+        print('v17.28: viernes >= 15:00 COL → sin entradas nuevas:', push_title); _registrar_bloqueo('viernes después de las 3 pm'); push_needed = False
     elif _p >= 1 and _d:
         try: _av = json.load(open('avisos_log.json'))
         except Exception: _av = []
@@ -1788,7 +1824,9 @@ if push_needed:
                 # Caso: 27-dic 20:30 COL 🔑 SHORT 3625.93 / SL 3645.46 callado porque el 👤 HCH SHORT de las 18:45 (SL 3641.89, tocado 20:05) estaba en la misma zona.
                 if _sl_ya_tocado(_y['ts'], _d):
                     print('v17.48 coordinador: el aviso de hace', int(_age//60), 'min ya tocó SL → la reentrada sale:', push_title); continue
-                print('v17.28 coordinador: ya se avisó esta zona/dirección hace', int(_age//60), 'min →', push_title); push_needed = False; break
+                print('v17.28 coordinador: ya se avisó esta zona/dirección hace', int(_age//60), 'min →', push_title)
+                if _p >= 2: _registrar_bloqueo(f'coordinador: misma zona avisada hace {int(_age//60)} min')
+                push_needed = False; break
             if _y.get('dir') and _y.get('dir') != _d and _y.get('prio', 0) >= 2:
                 push_message = (f"⚠️ CAMBIO DE DIRECCIÓN: hace {int(_age//60)} min el sistema avisó {_y['dir']} en esta zona; ahora ve {_d}.\n") + push_message
                 break
@@ -1861,7 +1899,7 @@ if push_needed:
     if _k == 'nivel_clave' and nivel_clave and nivel_clave.get('patron') == 'nivel_dentro': _k = 'nivel_dentro'
     _p = PATRONES.get(_k, {}) if _k else {}
     if _p.get('estado') == 'apagado':
-        print('patrones.json: patrón apagado → sin push:', _k); push_needed = False
+        print('patrones.json: patrón apagado → sin push:', _k); _registrar_bloqueo(f'patrón apagado ({_k})'); push_needed = False
     else:
         _ls = []
         if _p:
@@ -1928,7 +1966,7 @@ try:
         _mismo = [a for a in _abiertos if a['tipo'] == _dnew]; _contra = [a for a in _abiertos if a['tipo'] != _dnew]
         if _mismo:
             a = _mismo[-1]; trade_abierto = dict(a, relacion='misma')
-            if senal_log: senal_log['push'] = False; senal_log['nota'] = 'callada: trade abierto en la misma dirección'
+            if senal_log: senal_log['push'] = False; senal_log['nota'] = 'callada: trade abierto en la misma dirección'; senal_log['bloqueada'] = 'trade abierto en la misma dirección'
             for _f in figuras_log:
                 if _f.get('push'): _f['push'] = False; _f['nota'] = 'callada: trade abierto en la misma dirección'
             try: _le2 = limites_estado if limites_estado is not None else json.load(open('limites_estado.json'))
@@ -2110,6 +2148,19 @@ try:
 except Exception as _e_im:
     print('intermercado: no disponible', _e_im)
 
+# ── v17.50: ENTRADAS BLOQUEADAS → registro (Ale 27-dic: la ⚡ SHORT 3637.15 / SL 3645.15 de las 20:00 COL, puntaje 163, se frenó
+# por 'sin CHoCH en lateral' y habría ido a +4R; "de nada sirven las mediciones internas si no me las reportas").
+# Cada bloqueo queda en senales_log con push=False y 'bloqueada'=<regla>; diario.py lo mide con velas de 1 min y lo reporta cada día.
+try:
+    if best_signal and best_signal.get('bloqueo') and not best_signal.get('puede_entrar') and not red_hard:
+        bloqueadas_log.append(dict(ts=now_utc.strftime('%Y-%m-%d %H:%M:%S'), patron='zona_choch', tipo=best_signal['tipo'], entrada=round(best_signal['entrada'], 2),
+                                   sl=round(best_signal['sl_calc'], 2), tp=round(best_signal['t1'], 2), limit=abs(best_signal['entrada'] - price_now) > 0.5,
+                                   validez_min=120, push=False, bloqueada=best_signal['bloqueo'], riesgo_usd=50, score=best_signal.get('score'),
+                                   vela=f"bloq|zona_choch|{best_signal['tipo']}|{round(best_signal['zl'])}|{round(best_signal['zh'])}|{now_utc.strftime('%Y-%m-%d')}|{now_utc.hour // 2}"))
+    niveles_log.extend(bloqueadas_log)
+except Exception as _e_bl:
+    print('entradas bloqueadas:', _e_bl)
+
 # ── v17.41: FOTO DEL MERCADO en cada entrada registrada (aprobado por Ale 24-dic: "sí aplica así") ──
 # Objetivo de Ale: guardar con detalle suficiente para descubrir hallazgos que no estábamos buscando (revisión semanal).
 # Cero créditos extra: todo sale de datos que esta corrida ya tiene. Se añade 'foto' a senal_log, figuras_log y niveles_log.
@@ -2175,6 +2226,7 @@ except Exception as _e_ft:
 
 result = {
     'intermercado': intermercado,
+    'bloqueadas': bloqueadas_log,
     'giro_aviso': giro_aviso, 'aguante': aguante,
     'foto': foto,
     'trampa_estado': trampa_estado,
