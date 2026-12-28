@@ -583,5 +583,10 @@
 "ts": "2026-12-27T23:45:17Z",
 "title": "👤 🔴 HOMBRO-CABEZA-HOMBRO SHORT XAUUSD — en prueba",
 "message": "18:45 COL | Figura en 15m (vela 18:30 COL)\nHombro derecho confirmado bajo la cabeza 3649.08 | cuello 3626.42 | altura figura $19.8\nEntrada 3627.40 (a mercado) | SL 3641.89 ($14.5)\nT1 3612.91 (1:1) | T2 3598.43 (2R) | T3 3583.94 (3R)\nLotes 0.03 (~$50, en prueba) | Backtest abr–dic: 29 casos, 55% a 2R (+0.66R) | 1ª mitad +0.91R, 2ª +0.50R ✅\n🧩 Confluencias 3/8: ❌ tendencia 4h · ✅ tendencia diaria · ✅ tendencia semanal · ❌ nivel 4h · ✅ camino libre a 2R · ❌ order block H1 · ❌ barrida de liquidez · ❌ sesión Londres/NY (informativo: en backtest sumar señales no subió el % de TP)\n🔝 DOBLE TECHO: Techos 3637.29 (11:30 y 12:15 COL) | cuello 3628.84 roto con cierre 3627.40\nContexto: nivel 4H que antes fue piso/techo ✅ | barrida del extremo — | venía subiendo — | tendencia 4H en contra\nLIMIT 3628.84 (retest del cuello) | SL 3638.29 ($9.4)\nT1 3619.39 (1:1) | T2 3609.95 (2R) | T3 3600.50 (3R)\n⏰ LIMIT válida hasta 22:45 COL (4 h) | Lotes 0.05 (~$50, en prueba)\nBacktest abr–dic (causal): 119 casos, 41% a 2R (+0.24R) | 1ª +0.22R, 2ª +0.25R ✅\n📘 Patrón: 👤 Hombro-cabeza-hombro — solo SHORT manda entrada (hombro derecho); invertido LONG se guarda — en_prueba | backtest causal M15 4-abr→20-dic 2026: SHORT 29 casos, 67% a 1:1, 55% a 2R (+0.66R), 30% a 3R; 1ª mitad 64% a 2R, 2ª mitad 50% a 2R\n🧭 Dirección: SHORT — desplazamiento 15m 18:00 COL (-7.7p), vigente mientras no cierre sobre 3639.36\n🕯 15m: 18:00 ▼ cuerpo 83% cierre abajo | 18:15 ▼ cuerpo 53% cierre abajo | 18:30 ▼ cuerpo 33% cierre medio, mecha↓54%"
+},
+{
+"ts": "2026-12-28T01:00:22Z",
+"title": "✅ SE LLENÓ tu LIMIT doble_retest SHORT 3628.84",
+"message": "20:00 COL\n✅ SE LLENÓ tu LIMIT doble_retest SHORT 3628.84 (19:55 COL) | SL 3638.29 | 1R 3619.39 | 2R 3609.94 | precio ahora 3632.15\nYa estás adentro: no la vuelvas a poner.\n🧭 Dirección: LONG — desplazamiento 15m 19:45 COL (+13.9p), vigente mientras no cierre bajo 3618.25\n🕯 15m: 19:15 ▼ cuerpo 3% cierre abajo, mecha↑89% | 19:30 ▼ cuerpo 30% cierre abajo, mecha↑47% | 19:45 ▲ cuerpo 87% cierre arriba"
 }
 ]
