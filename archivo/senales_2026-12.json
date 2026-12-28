@@ -2819,5 +2819,38 @@
 "riesgo_atr": 0.45,
 "d_entrada": -0.0
 }
+},
+{
+"ts": "2026-12-28 01:00:20",
+"patron": "zona_choch",
+"tipo": "SHORT",
+"entrada": 3637.15,
+"sl": 3645.15,
+"tp": 3621.15,
+"limit": true,
+"validez_min": 120,
+"push": false,
+"bloqueada": "sin CHoCH en lateral",
+"riesgo_usd": 50,
+"score": 157,
+"vela": "bloq|zona_choch|SHORT|3630|3637|2026-12-28|0",
+"nota": "agregada a mano (v17.50): bloqueo real de la corrida 01:00 UTC"
+},
+{
+"ts": "2026-12-28 01:30:18",
+"patron": "nivel_clave",
+"tipo": "SHORT",
+"entrada": 3625.93,
+"sl": 3645.46,
+"tp": 3586.88,
+"tp1r": 3606.41,
+"tp3r": 3567.35,
+"limit": false,
+"validez_min": 15,
+"push": false,
+"bloqueada": "coordinador: misma zona avisada hace 105 min",
+"riesgo_usd": 25,
+"vela": "bloq|nivel_clave|SHORT|3626|2026-12-28 01",
+"nota": "agregada a mano (v17.50): bloqueo real de la corrida 01:30 UTC"
 }
 ]
