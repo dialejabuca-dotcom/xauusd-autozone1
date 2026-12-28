@@ -2852,5 +2852,102 @@
 "riesgo_usd": 25,
 "vela": "bloq|nivel_clave|SHORT|3626|2026-12-28 01",
 "nota": "agregada a mano (v17.50): bloqueo real de la corrida 01:30 UTC"
+},
+{
+"ts": "2026-12-28 03:45:15",
+"patron": "zona_choch",
+"tipo": "SHORT",
+"entrada": 3595.38,
+"sl": 3602.87,
+"tp": 3580.4,
+"limit": true,
+"validez_min": 120,
+"riesgo_usd": 100,
+"im": {
+"eurusd": "favor",
+"eurusd_pct": -0.124,
+"tip": "favor"
+},
+"foto": {
+"hora_col": "22:45",
+"dia": "dom",
+"sesion": "Asia",
+"kz": "ACUM",
+"precio": 3592.88,
+"sesgo_h1": "NEUTRO",
+"sesgo_h4": "BAJISTA",
+"sesgo_semanal": "BAJISTA",
+"tend_diaria": "MIXTA",
+"tend_semanal": "BAJISTA",
+"dir_15m": "SHORT",
+"estructura_1h": null,
+"d_pdh": -70.34,
+"d_pdl": -12.19,
+"d_asia_hi": -50.03,
+"d_asia_lo": 2.71,
+"rango8h": 52.7,
+"pos8h": 0.05,
+"zona_precio": "NEUTRO",
+"lateral": false,
+"atr_h4": 25.53,
+"nivel4h": {
+"lo": 3565.05,
+"hi": 3591.16,
+"papel": "SOPORTE",
+"prob_rechazo": 0.61,
+"toques": 6,
+"rechazos": 3,
+"cambio_a_techo": true,
+"cambio_a_piso": true,
+"dist": 1.72
+},
+"eql": 10,
+"eqh": 3,
+"compresion": 3.3,
+"judas": false,
+"barrida_reciente": [
+"LONG"
+],
+"liq_alerta": null,
+"noticia": null,
+"red_hard": false,
+"warn": false,
+"velas15": [
+{
+"t": "2026-12-28 03:00:00",
+"h": 3596.73,
+"l": 3592.51,
+"c": 3593.3
+},
+{
+"t": "2026-12-28 03:15:00",
+"h": 3595.57,
+"l": 3590.17,
+"c": 3593.48
+},
+{
+"t": "2026-12-28 03:30:00",
+"h": 3595.18,
+"l": 3591.57,
+"c": 3592.88
+}
+],
+"trade_abierto": null,
+"riesgo": 7.49,
+"riesgo_atr": 0.29,
+"d_entrada": 2.5,
+"senal": {
+"score": 110,
+"choch": false,
+"origen": null,
+"flags": [
+"🔄FLIP r0",
+"EQH×3",
+"COMP3.3p",
+"JudasSobre22p",
+"⏱ACUM1h"
+]
+}
+}
 }
 ]
