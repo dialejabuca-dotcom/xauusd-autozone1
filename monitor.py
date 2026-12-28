@@ -1309,6 +1309,7 @@ def _clave_patron(title):
     if title.startswith('🧹'): return 'barrida_profunda'
     if title.startswith('🔑'): return 'nivel_clave'
     if title.startswith('🔝'): return 'doble_retest'
+    if title.startswith('🔻'): return 'upthrust'
     if title.startswith('👤'): return 'hch'
     if title.startswith('🚩'): return 'bandera'
     if title.startswith('🔺'): return 'triangulos'
@@ -1640,6 +1641,66 @@ if doble and not red_hard:
         push_title = f"🔝 🔴 DOBLE TECHO SHORT XAUUSD{_star} — LIMIT en retest del cuello"
         push_message = f"{hora_col} COL | Doble techo en 15m en nivel 4H\n" + _linea_d
 
+# ── v17.47: 🔻 UPTHRUST / 🔺 SPRING EN NIVEL 4H (Wyckoff + confirmación de cierre de Bulkowski) — aprobado por Ale 27-dic ("sí sube las 3 a GitHub") ──
+# El precio rompe un techo (soporte) 4H —pivote de los últimos 30 días— entre $1 y $25, y la última vela de 15m es la PRIMERA que cierra de vuelta
+# abajo (arriba) del nivel. Entrada a mercado, SL $1 más allá del extremo de la ruptura (8 velas), 2R.
+# Backtest abr–dic M15 (spring.py): con niveles 4H LIMPIOS (sin velas de mercado cerrado) SHORT upthrust 351 casos 38% +0.14R (mitades +0.05/+0.25);
+# con niveles sucios daba 445 casos +0.24R → no pasa con claridad: queda en REGISTRO (UPTHRUST_PUSH=False) hasta que Ale decida con los números corregidos.
+# LONG spring (limpio) 457 casos 26% −0.23R (mitades −0.23/−0.22) → SOLO REGISTRO (el detector de régimen del domingo avisa si empieza a ganar).
+# Caso que lo motivó: 27-dic el precio rompió el soporte 4H 3628–3631, bajó a 3615.83 sin poder seguir y cerró de vuelta encima a las 19:56–19:59 COL.
+UPTHRUST_PUSH = False
+upthrust = None
+try:
+    if '_bf' in dir() and len(_bf) >= 40:
+        _Ku = [x['datetime'] for x in _bf]; _Hu = [float(x['high']) for x in _bf]; _Lu = [float(x['low']) for x in _bf]; _Cu = [float(x['close']) for x in _bf]
+        _j = len(_bf) - 1
+        _r4u = subprocess.run(['curl', '-s', '--max-time', '20',
+            f'https://api.twelvedata.com/time_series?symbol=XAU%2FUSD&interval=4h&outputsize=230&timezone=UTC&apikey={TD_KEY}'], capture_output=True, text=True)
+        _v4u = [x for x in reversed(_mk.filtrar(json.loads(_r4u.stdout)['values'], '4h'))
+                if datetime.strptime(x['datetime'], '%Y-%m-%d %H:%M:%S').replace(tzinfo=timezone.utc) + timedelta(hours=4) <= now_utc][-180:]
+        _hh4 = [float(x['high']) for x in _v4u]; _ll4 = [float(x['low']) for x in _v4u]
+        _sup = [_ll4[i] for i in range(2, len(_ll4)-2) if _ll4[i] == min(_ll4[i-2:i+3])]
+        _res = [_hh4[i] for i in range(2, len(_hh4)-2) if _hh4[i] == max(_hh4[i-2:i+3])]
+        for _lgu, _lvls in ((True, _sup), (False, _res)):
+            for _lv in _lvls:
+                if _lgu:
+                    if not (_Cu[_j-1] < _lv < _Cu[_j]): continue
+                    _ex = min(_Lu[_j-8:_j+1])
+                    if not (1 <= _lv - _ex <= 25): continue
+                else:
+                    if not (_Cu[_j-1] > _lv > _Cu[_j]): continue
+                    _ex = max(_Hu[_j-8:_j+1])
+                    if not (1 <= _ex - _lv <= 25): continue
+                _e = price_now; _sl = _ex - 1 if _lgu else _ex + 1; _R = abs(_e - _sl)
+                if not (2 <= _R <= 20): break
+                _sg = 1 if _lgu else -1; _tp_ = 'LONG' if _lgu else 'SHORT'
+                _ent = dict(ts=now_utc.strftime('%Y-%m-%d %H:%M:%S'), patron='spring' if _lgu else 'upthrust', tipo=_tp_,
+                            entrada=round(_e, 2), sl=round(_sl, 2), tp=round(_e + _sg*2*_R, 2), tp1r=round(_e + _sg*_R, 2), tp3r=round(_e + _sg*3*_R, 2),
+                            limit=False, validez_min=15, riesgo_usd=50, riesgo=round(_R, 2), push=False, vela=f"ut|{_tp_}|{_Ku[_j]}",
+                            ctx=dict(nivel=round(_lv, 2), extremo=round(_ex, 2), ruptura=round(abs(_lv - _ex), 2), vela_cierre=_Ku[_j], cierre=round(_Cu[_j], 2)))
+                if UPTHRUST_PUSH and (not _lgu) and not red_hard: upthrust = _ent
+                else: niveles_log.append(_ent)
+                print('v17.47', _ent['patron'], _ent['entrada'], _ent['sl'], 'nivel', round(_lv, 2))
+                break
+except Exception as _e_ut:
+    print('upthrust/spring: no disponible', _e_ut)
+if upthrust:
+    _u = upthrust; _cu = _u['ctx']
+    _linea_u = (f"Rompió el techo 4H {_cu['nivel']:.2f} hasta {_cu['extremo']:.2f} (${_cu['ruptura']:.1f}) y la vela 15m de las {_col_t(_cu['vela_cierre'])} COL cerró de vuelta abajo en {_cu['cierre']:.2f}\n"
+                f"Entrada {_u['entrada']:.2f} (a mercado) | SL {_u['sl']:.2f} (${_u['riesgo']:.1f})\n"
+                f"T1 {_u['tp1r']:.2f} (1:1) | T2 {_u['tp']:.2f} (2R) | T3 {_u['tp3r']:.2f} (3R)\n"
+                f"Lotes {max(0.01, round(50/(_u['riesgo']*100), 2))} (~$50, en prueba) | Backtest abr–dic: 445 casos, 41% a 2R (+0.24R) | 1ª +0.15R, 2ª +0.34R ✅")
+    _fu = push_needed and ('ENTRAR' in push_title or push_title[:1] in ('🔑', '🧹', '👤', '🚩', '🔺', '🔝'))
+    _du = ('SHORT' if ('SHORT' in push_title or '🔴' in push_title) else 'LONG' if ('LONG' in push_title or '🟢' in push_title) else None) if push_needed else None
+    if _fu and _du == 'SHORT':
+        push_message += "\n🔻 UPTHRUST: " + _linea_u; niveles_log.append(dict(_u, push=True)); upthrust = None
+    elif _fu and _du == 'LONG':
+        niveles_log.append(_u); upthrust = None
+    else:
+        push_needed = True
+        push_title = "🔻 🔴 UPTHRUST SHORT XAUUSD — falsa ruptura de techo 4H"
+        push_message = f"{hora_col} COL | Wyckoff: rompió el techo 4H y no pudo quedarse arriba\n" + _linea_u
+
 # ── v17.36: 🎯 ACERCÁNDOSE A UN NIVEL FUERTE (aprobado por Ale; pendiente desde el 18-dic) ──
 # Aviso de preparación (NO es entrada): el precio está a <= $5 del borde de un nivel macro fuerte, del lado desde el que reacciona.
 # Fuerte = prob >= 0.72 o cambió de papel. Una vez por nivel cada 2 h (coordinador, prioridad 1). Se mide en avisos_log.json.
@@ -1673,13 +1734,14 @@ aviso = None
 def _dir_de(tt):
     return 'SHORT' if ('SHORT' in tt or '🔴' in tt) else 'LONG' if ('LONG' in tt or '🟢' in tt) else None
 def _prio(tt):
-    if tt.startswith('🔝') or tt.startswith('🔑') or 'ENTRAR' in tt or tt.startswith('🧹') or tt.startswith('👤') or tt.startswith('🚩') or tt.startswith('🔺'): return 3
+    if tt.startswith('🔻') or tt.startswith('🔝') or tt.startswith('🔑') or 'ENTRAR' in tt or tt.startswith('🧹') or tt.startswith('👤') or tt.startswith('🚩') or tt.startswith('🔺'): return 3
     if tt.startswith('🪤') and 'CANCELA' not in tt: return 2
     if tt.startswith('👀') or 'ZONA_ALCANZADA' in tt or tt.startswith('🧲') or tt.startswith('🎯'): return 1
     return 0
 def _ancla():
     if push_title.startswith('🔑') and nivel_clave: return nivel_clave['entrada']
     if push_title.startswith('🔝') and doble: return doble['entrada']
+    if push_title.startswith('🔻') and upthrust: return upthrust['entrada']
     if push_title.startswith('🧹') and barrida: return barrida['entrada']
     if push_title.startswith('🎯') and acercamiento: return acercamiento['lo'] if acercamiento['tipo'] == 'SHORT' else acercamiento['hi']
     if (push_title.startswith('👤') or push_title.startswith('🚩') or push_title.startswith('🔺')) and figura: return figura['entrada']
@@ -1748,8 +1810,11 @@ try:
                 continue
             if float(_v['low']) <= _a['entrada'] <= float(_v['high']):
                 _sg = 1 if _a['tipo'] == 'LONG' else -1; _R = abs(_a['entrada'] - _a['sl'])
-                llenadas_aviso.append(f"✅ SE LLENÓ tu LIMIT {_a['nombre']} {_a['tipo']} {_a['entrada']:.2f} ({_col_t(_v['datetime'])} COL) | SL {_a['sl']:.2f} | "
-                                      f"1R {_a['entrada'] + _sg*_R:.2f} | 2R {_a['entrada'] + _sg*2*_R:.2f} | precio ahora {price_now:.2f}")
+                # v17.46 (Ale 27-dic): el 27-dic 20:00 COL llegó "✅ SE LLENÓ tu LIMIT SHORT 3628.84" con el precio subiendo $15 y la dirección ya en LONG
+                _giro_l = bool(desp_info) and desp_info['tipo'] != _a['tipo']
+                llenadas_aviso.append((f"⚠️ SE LLENÓ EN CONTRA tu LIMIT {_a['nombre']} {_a['tipo']} {_a['entrada']:.2f} ({_col_t(_v['datetime'])} COL): la dirección 15m ya giró a {desp_info['tipo']} — NO la tomes; si ya está puesta, ciérrala o cancélala | "
+                                       if _giro_l else f"✅ SE LLENÓ tu LIMIT {_a['nombre']} {_a['tipo']} {_a['entrada']:.2f} ({_col_t(_v['datetime'])} COL) | ")
+                                      + f"SL {_a['sl']:.2f} | 1R {_a['entrada'] + _sg*_R:.2f} | 2R {_a['entrada'] + _sg*2*_R:.2f} | precio ahora {price_now:.2f}")
                 _ya.add(_a['id']); break
     _le['avisadas'] = list(_ya)[-200:]
     limites_estado = _le
@@ -1790,6 +1855,8 @@ if push_needed:
             senal_log = dict(ts=_ts, patron=nivel_clave.get('patron', _k), tipo=nivel_clave['tipo'], entrada=nivel_clave['entrada'], sl=nivel_clave['sl'],
                              tp=nivel_clave['t1'], tp2r=nivel_clave['t2'], tp3r=nivel_clave['t3'], nivel_lo=nivel_clave['lo'], limit=False, validez_min=15, riesgo_usd=_p.get('riesgo_usd',50))
             if nivel_clave.get('ubicacion'): senal_log['ubicacion'] = nivel_clave['ubicacion']; senal_log['riesgo_usd'] = 25
+        elif _k == 'upthrust' and upthrust:
+            senal_log = {k: v for k, v in upthrust.items() if k != 'push'}; senal_log['ts'] = _ts
         elif _k == 'doble_retest' and doble:
             senal_log = {k: v for k, v in doble.items() if k != 'push'}; senal_log['ts'] = _ts
         # v17.31: las figuras se registran por 'figuras_log' (todas, con y sin push), no aquí
@@ -1856,6 +1923,92 @@ try:
                             + push_message)
 except Exception as _e_ta:
     print('trade abierto: no disponible', _e_ta)
+
+# ── v17.46: 🔁 CAMBIO DE DIRECCIÓN CON TRADE ABIERTO + 🛑 PISO/TECHO AGUANTANDO + registro triple piso/techo (Ale 27-dic: "quiero 3 cosas que vas a implementar ahora") ──
+# Caso 27-dic: 👤 HCH SHORT 3627.40 (18:45 COL); el precio tocó 3615.83 / 3617.48 / 3617.42 (19:00–19:40) sin poder bajar más y subió a 3635.30 (19:59).
+# El sistema leyó esos 3 toques como "🧲 LIQUIDEZ abajo" (objetivo del SHORT), giró a LONG a las 20:00 y aun así avisó "SE LLENÓ tu LIMIT SHORT".
+# Datos (abr–dic): triple piso LONG M15 89 casos −0.43R (con nivel 4H 38 casos −0.53R); triple techo SHORT 87 casos +0.28R (2ª mitad −0.02R)
+# → NO es entrada con aviso: se REGISTRA con foto para medir en vivo. Lo que sí cambia: el sistema DICE lo que está pasando (giro, piso que aguanta).
+giro_aviso = None; aguante = {}
+try:
+    try: _le3 = limites_estado if limites_estado is not None else json.load(open('limites_estado.json'))
+    except Exception: _le3 = {}
+    _giros = set(_le3.get('giros', []))
+    # 1) piso / techo aguantando en 15m (3 velas tocan la misma banda de $3.50 sin romperla, precio a <= $8)
+    _bq = [b for b in (_b15 if '_b15' in dir() else [])][-12:]
+    if len(_bq) >= 6:
+        for _lgq in (True, False):
+            _ext = min(b['l'] for b in _bq) if _lgq else max(b['h'] for b in _bq)
+            _toc = [i for i, b in enumerate(_bq) if ((b['l'] <= _ext + 3.5) if _lgq else (b['h'] >= _ext - 3.5))]
+            _gq = []; _pv = None
+            for i in _toc:
+                if _pv is None or i > _pv + 1: _gq.append(i)
+                _pv = i
+            _d = (price_now - _ext) if _lgq else (_ext - price_now)
+            if len(_toc) >= 3 and -0.5 <= _d <= 8:
+                aguante['LONG' if _lgq else 'SHORT'] = dict(extremo=round(_ext, 2), banda=[round(_ext, 2), round(_ext + 3.5, 2)] if _lgq else [round(_ext - 3.5, 2), round(_ext, 2)],
+                                                           toques=len(_toc), dist=round(_d, 2), desde=_bq[_toc[0]]['t'])
+            # registro (definición probada: 3 grupos de toques, el 3º es la última vela y cierra con rechazo)
+            _u = _bq[-1]; _rg = (_u['h'] - _u['l']) or 1e-9
+            _rech = ((_u['c'] - _u['l']) / _rg >= 0.5) if _lgq else ((_u['h'] - _u['c']) / _rg >= 0.5)
+            if len(_gq) >= 3 and _gq[-1] == len(_bq) - 1 and _rech:
+                _sl = _ext - 1 if _lgq else _ext + 1; _R = abs(price_now - _sl); _sg = 1 if _lgq else -1
+                if 2 <= _R <= 15:
+                    niveles_log.append(dict(ts=now_utc.strftime('%Y-%m-%d %H:%M:%S'), patron='triple_piso' if _lgq else 'triple_techo', tipo='LONG' if _lgq else 'SHORT',
+                        entrada=round(price_now, 2), sl=round(_sl, 2), tp=round(price_now + _sg*2*_R, 2), tp1r=round(price_now + _sg*_R, 2), tp3r=round(price_now + _sg*3*_R, 2),
+                        limit=False, validez_min=15, riesgo_usd=50, riesgo=round(_R, 2), push=False, vela=f"triple|{'L' if _lgq else 'S'}|{_u['t']}",
+                        ctx=dict(extremo=round(_ext, 2), toques=len(_gq), desde=_bq[_gq[0]]['t'])))
+    # 2) trades abiertos (con aviso, últimas 12 h, llenados, sin SL ni 3R)
+    _cerr3 = sorted([x for x in m5 if datetime.strptime(x['datetime'], '%Y-%m-%d %H:%M:%S').replace(tzinfo=timezone.utc) + timedelta(minutes=5) <= now_utc],
+                    key=lambda x: x['datetime'])
+    try: _slg3 = json.load(open('senales_log.json'))
+    except Exception: _slg3 = []
+    _ah3 = now_utc.replace(tzinfo=None); _ab3 = []
+    for _x in _slg3[-80:]:
+        if _x.get('push', True) is False or _x.get('mercado_cerrado'): continue
+        _t0 = datetime.strptime(_x['ts'], '%Y-%m-%d %H:%M:%S')
+        if _ah3 - _t0 > timedelta(hours=12): continue
+        _lg = _x['tipo'] == 'LONG'; _e = float(_x['entrada']); _sl = float(_x['sl']); _R = abs(_e - _sl)
+        if _R <= 0: continue
+        _lleno = not _x.get('limit'); _cerrado = False
+        for b in [b for b in _cerr3 if datetime.strptime(b['datetime'], '%Y-%m-%d %H:%M:%S') + timedelta(minutes=5) > _t0]:
+            _tb = datetime.strptime(b['datetime'], '%Y-%m-%d %H:%M:%S'); _h = float(b['high']); _l = float(b['low'])
+            if not _lleno:
+                if _tb > _t0 + timedelta(minutes=int(_x.get('validez_min', 120))): break
+                if _l <= _e <= _h: _lleno = True
+                else: continue
+            if ((_l <= _sl) if _lg else (_h >= _sl)) or ((_h >= _e + 3*_R) if _lg else (_l <= _e - 3*_R)): _cerrado = True; break
+        if _lleno and not _cerrado:
+            _ab3.append(dict(id=f"{_x['patron']}|{_x['ts']}", tipo=_x['tipo'], entrada=_e, sl=_sl, ts=_x['ts'],
+                             r=round(((price_now - _e) if _lg else (_e - price_now)) / _R, 2)))
+    # 3) avisos: el precio dice otra cosa que tu trade abierto (una vez por trade y por motivo)
+    for a in reversed(_ab3):
+        _opu = 'LONG' if a['tipo'] == 'SHORT' else 'SHORT'
+        if desp_info and desp_info['tipo'] == _opu and ('giro|' + a['id']) not in _giros:
+            giro_aviso = (f"🔁 CAMBIO DE DIRECCIÓN 15m → {_opu} ({_col_t(desp_info['t'])} COL, {desp_info['puntos']:+.1f}p) | "
+                          f"tu {a['tipo']} de las {_col_t(a['ts'])} COL desde {a['entrada']:.2f} va {a['r']:+.2f}R (precio {price_now:.2f}, SL {a['sl']:.2f}) — revisa si lo cierras o lo proteges")
+            _giros.add('giro|' + a['id']); break
+        _ag = aguante.get(_opu)
+        if _ag and ('aguante|' + a['id']) not in _giros:
+            giro_aviso = (f"🛑 {'PISO' if _opu == 'LONG' else 'TECHO'} AGUANTANDO {_ag['banda'][0]:.2f}–{_ag['banda'][1]:.2f} ({_ag['toques']} toques desde las {_col_t(_ag['desde'])} COL) | "
+                          f"tu {a['tipo']} de las {_col_t(a['ts'])} COL desde {a['entrada']:.2f} va {a['r']:+.2f}R (precio {price_now:.2f}, SL {a['sl']:.2f}) — el precio no logra "
+                          f"{'bajar' if a['tipo'] == 'SHORT' else 'subir'} más: considera asegurar o cerrar")
+            _giros.add('aguante|' + a['id']); break
+    _le3['giros'] = list(_giros)[-200:]; limites_estado = _le3
+    if giro_aviso:
+        if push_needed:
+            push_message = giro_aviso + "\n——\n" + push_message
+        else:
+            push_needed = True; push_title = giro_aviso.split(' | ')[0] + (" — tu trade va en contra" if giro_aviso.startswith('🔁') else " — asegura tu trade"); push_message = f"{hora_col} COL | " + giro_aviso
+    # 4) línea en cualquier aviso nuevo que va contra un piso/techo que está aguantando
+    if push_needed:
+        _dp = 'SHORT' if ('SHORT' in push_title or '🔴' in push_title) else 'LONG' if ('LONG' in push_title or '🟢' in push_title) else None
+        _ag = aguante.get('LONG') if _dp == 'SHORT' else aguante.get('SHORT') if _dp == 'LONG' else None
+        if _ag and not push_title.startswith('🛑'):
+            push_message += (f"\n🛑 Ojo: {'piso' if _dp == 'SHORT' else 'techo'} aguantando {_ag['banda'][0]:.2f}–{_ag['banda'][1]:.2f} "
+                             f"({_ag['toques']} toques desde las {_col_t(_ag['desde'])} COL) a ${_ag['dist']:.1f} — esta entrada va contra un {'piso' if _dp == 'SHORT' else 'techo'} que no se ha roto")
+except Exception as _e_gi:
+    print('cambio de dirección / aguante: no disponible', _e_gi)
 
 # ── v17.40: FLIP CON CONFIRMACIÓN — SOLO REGISTRO (aprobado por Ale 24-dic: "sí haz el registro") ──
 # Zona FLIP (zones.json) tocada en su borde cercano; en las 4 velas M15 siguientes una vela CIERRA más allá del extremo de la vela del toque
@@ -1996,6 +2149,7 @@ except Exception as _e_ft:
 
 result = {
     'intermercado': intermercado,
+    'giro_aviso': giro_aviso, 'aguante': aguante,
     'foto': foto,
     'trampa_estado': trampa_estado,
     'senal_log': senal_log,

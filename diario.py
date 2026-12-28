@@ -273,7 +273,7 @@ def etapa(patron, aviso_utc):
 # v17.43: cierres anticipados de CME metales (UTC). 24-dic-2026 13:45 ET; 31-dic cierre normal antes del 1-ene (cerrado); 25-mar-2027 antes de Viernes Santo.
 CIERRES_FESTIVOS = _mk.cierres_largos()   # v17.45: una sola lista de festivos, en mercado.py
 
-NOMBRES = { 'barrida_cierre': '🎣 Barrida + cierre de vuelta', 'doble_techo': '🔝 Doble techo', 'doble_ruptura': '🔝 Doble techo/piso (ruptura del cuello)', 'doble_retest': '🔝 Doble techo/piso (retest del cuello)', 'flip_lateral': '🔄 Flip (descartado por lateral)', 'flip_confirmacion': '🔄 Flip + confirmación','zona_choch': '⚡ Zona+CHoCH', 'nivel_clave': '🔑 Nivel clave', 'nivel_dentro': '🔑 Rechazo desde adentro',
+NOMBRES = { 'upthrust': '🔻 Upthrust (falsa ruptura de techo 4H)', 'spring': '🔺 Spring (falsa ruptura de soporte 4H, registro)', 'triple_piso': '🛑 Triple piso (registro)', 'triple_techo': '🛑 Triple techo (registro)', 'barrida_cierre': '🎣 Barrida + cierre de vuelta', 'doble_techo': '🔝 Doble techo', 'doble_ruptura': '🔝 Doble techo/piso (ruptura del cuello)', 'doble_retest': '🔝 Doble techo/piso (retest del cuello)', 'flip_lateral': '🔄 Flip (descartado por lateral)', 'flip_confirmacion': '🔄 Flip + confirmación','zona_choch': '⚡ Zona+CHoCH', 'nivel_clave': '🔑 Nivel clave', 'nivel_dentro': '🔑 Rechazo desde adentro',
            'barrida_profunda': '🧹 Barrida', 'trampa': '🪤 Trampa', 'doble_suelo_techo': '👀🧪 Doble suelo/techo (apagado 17-dic)', 'nivel_dentro_temprana': '🔑 Entrada temprana'}
 def nombre(p):
     if p.startswith('fig_'):
