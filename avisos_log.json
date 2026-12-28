@@ -791,5 +791,13 @@
 "ancla": 3587.87,
 "titulo": "👀 🔴 ZONA_ALCANZADA SHORT — Monitorear",
 "silencioso": true
+},
+{
+"ts": "2026-12-28 23:30:18",
+"dir": "SHORT",
+"prio": 1,
+"ancla": 3603.92,
+"titulo": "🎯 🔴 ACERCÁNDOSE a techo 3604–3634 — posible SHORT (todavía NO entrar)",
+"silencioso": true
 }
 ]
