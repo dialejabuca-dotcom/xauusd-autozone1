@@ -623,5 +623,10 @@
 "ts": "2026-12-28T12:15:15Z",
 "title": "➕ CONFIRMA tu SHORT de las 04:00 COL (va +0.5R)",
 "message": "07:15 COL | Nueva señal 🔺 🔴 TRIÁNGULO DESCENDENTE SHORT en la misma dirección.\nTu SHORT desde 3600.99 (SL 3613.07) sigue abierto, precio 3595.09. No hace falta entrar de nuevo.\n🛑 Ojo: piso aguantando 3594.99–3598.49 (6 toques desde las 05:30 COL) a $0.1 — esta entrada va contra un piso que no se ha roto"
+},
+{
+"ts": "2026-12-28T14:15:19Z",
+"title": "🔁 CAMBIO DE DIRECCIÓN 15m → LONG (09:00 COL, +7.9p) — tu trade va en contra",
+"message": "09:15 COL | 🔁 CAMBIO DE DIRECCIÓN 15m → LONG (09:00 COL, +7.9p) | tu SHORT de las 04:00 COL desde 3600.99 va +0.18R (precio 3598.81, SL 3613.07) — revisa si lo cierras o lo proteges\n🛑 Ojo: techo aguantando 3597.12–3600.62 (8 toques desde las 06:15 COL) a $1.8 — esta entrada va contra un techo que no se ha roto"
 }
 ]
