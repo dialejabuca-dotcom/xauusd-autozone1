@@ -4615,5 +4615,87 @@
 "riesgo_atr": 0.38,
 "d_entrada": 1.0
 }
+},
+{
+"patron": "zona_choch",
+"tipo": "SHORT",
+"entrada": 3595.38,
+"sl": 3602.87,
+"tp": 3580.4,
+"limit": true,
+"validez_min": 120,
+"ts": "2026-12-28 12:45:15",
+"push": false,
+"bloqueada": "coordinador: misma zona avisada hace 30 min",
+"riesgo_usd": 50,
+"titulo": "⚡ 🔴 SHORT XAUUSD — ENTRAR",
+"vela": "bloq|zona_choch|SHORT|3595|2026-12-28 12",
+"foto": {
+"hora_col": "07:45",
+"dia": "lun",
+"sesion": "Londres+NY",
+"kz": "NY",
+"precio": 3592.47,
+"sesgo_h1": "BAJISTA",
+"sesgo_h4": "BAJISTA",
+"sesgo_semanal": "BAJISTA",
+"tend_diaria": "MIXTA",
+"tend_semanal": "BAJISTA",
+"dir_15m": null,
+"estructura_1h": "LH+HL",
+"d_pdh": -70.75,
+"d_pdl": -12.6,
+"d_asia_hi": -50.44,
+"d_asia_lo": 7.08,
+"rango8h": 33.3,
+"pos8h": 0.15,
+"zona_precio": "NEUTRO",
+"lateral": false,
+"atr_h4": 26.94,
+"nivel4h": {
+"lo": 3564.91,
+"hi": 3591.3,
+"papel": "SOPORTE",
+"prob_rechazo": 0.61,
+"toques": 7,
+"rechazos": 4,
+"cambio_a_techo": true,
+"cambio_a_piso": true,
+"dist": 1.17
+},
+"eql": 7,
+"eqh": 16,
+"compresion": 3.5,
+"judas": false,
+"barrida_reciente": [],
+"liq_alerta": null,
+"noticia": null,
+"red_hard": false,
+"warn": false,
+"velas15": [
+{
+"t": "2026-12-28 12:00:00",
+"h": 3600.36,
+"l": 3594.2,
+"c": 3594.47
+},
+{
+"t": "2026-12-28 12:15:00",
+"h": 3597.28,
+"l": 3591.18,
+"c": 3593.41
+},
+{
+"t": "2026-12-28 12:30:00",
+"h": 3595.44,
+"l": 3590.28,
+"c": 3592.47
+}
+],
+"trade_abierto": null,
+"riesgo": 7.49,
+"riesgo_atr": 0.28,
+"d_entrada": 2.91
+}
 }
 ]
