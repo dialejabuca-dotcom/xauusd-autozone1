@@ -643,5 +643,10 @@
 "ts": "2026-12-29T10:45:16Z",
 "title": "⚠️ SE LLENÓ EN CONTRA tu LIMIT ⚡ LONG 3587.87",
 "message": "🔁 CAMBIO DE DIRECCIÓN 15m → SHORT (05:30 COL, -11.0p) | tu LONG de las 05:30 COL desde 3587.87 va +0.27R (precio 3590.01, SL 3579.87) — revisa si lo cierras o lo proteges\n——\n05:45 COL\n⚠️ SE LLENÓ EN CONTRA tu LIMIT ⚡ LONG 3587.87 (05:35 COL): la dirección 15m ya giró a SHORT — NO la tomes; si ya está puesta, ciérrala o cancélala | SL 3579.87 | 1R 3595.87 | 2R 3603.87 | precio ahora 3590.01\nYa estás adentro: no la vuelvas a poner.\n🧭 Dirección: SHORT — desplazamiento 15m 05:30 COL (-11.0p), vigente mientras no cierre sobre 3600.97\n🕯 15m: 05:00 ▼ cuerpo 83% cierre abajo | 05:15 ▼ cuerpo 91% cierre abajo | 05:30 ▼ cuerpo 66% cierre abajo"
+},
+{
+"ts": "2026-12-29T13:45:19Z",
+"title": "🛑 TECHO AGUANTANDO 3595.82–3599.32 (3 toques desde las 05:45 COL) — asegura tu trade",
+"message": "08:45 COL | 🛑 TECHO AGUANTANDO 3595.82–3599.32 (3 toques desde las 05:45 COL) | tu LONG de las 05:30 COL desde 3587.87 va +0.51R (precio 3591.93, SL 3579.87) — el precio no logra subir más: considera asegurar o cerrar"
 }
 ]
