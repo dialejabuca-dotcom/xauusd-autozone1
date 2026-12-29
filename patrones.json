@@ -401,6 +401,19 @@
    "tp": "T1 1R | T2 2R | T3 3R.",
    "resumen_datos": "backtest limpio abr–dic: LONG con confluencia 30 casos, 50% a 2R, +0.50R (1ª +0.40, 2ª +0.60); como confluencia de la ⚡ ±15 pts",
    "real": {}
+  },
+  "barrida_rango": {
+   "nombre": "🔄 Barrida del rango de acumulación + switch (v17.55, 29-dic)",
+   "estado": "en_prueba",
+   "riesgo_usd": 50,
+   "SHORT": "Desplazamiento 15m bajista vigente → rango de acumulación (>= 6 velas M15, ancho <= $15) → mecha pasa el TECHO > $0.30 y cierra de vuelta adentro → SHORT.",
+   "LONG": "Espejo: desplazamiento alcista → rango → mecha pasa el PISO y cierra adentro → LONG (push en prueba por pedido de Ale; backtest 24 casos 0.00R).",
+   "entrada": "A mercado al cierre de la vela de la barrida.",
+   "sl": "Extremo de la mecha ∓ $3.",
+   "tp": "T1 1R | T2 2R | T3 3R.",
+   "switch": "Si hay un trade abierto en contra: '🔄 CIERRA tu LONG/SHORT — entrada …'.",
+   "resumen_datos": "backtest limpio abr–dic: SHORT 23 casos, 70% a 2R, +1.09R (1ª +1.10, 2ª +1.08) | LONG 24 casos, 33%, 0.00R",
+   "real": {}
   }
  },
  "regla_global_macro": {
