@@ -6999,5 +6999,89 @@
 "riesgo_atr": 0.27,
 "d_entrada": -0.0
 }
+},
+{
+"patron": "nivel_clave",
+"tipo": "SHORT",
+"entrada": 3602.26,
+"sl": 3611.84,
+"tp": 3583.11,
+"tp1r": 3592.68,
+"tp3r": 3573.53,
+"limit": false,
+"validez_min": 15,
+"ts": "2026-12-29 00:15:13",
+"push": false,
+"bloqueada": "contra la dirección 15m (LONG desde 18:15 COL)",
+"riesgo_usd": 50,
+"titulo": "🔑 🔴 NIVEL CLAVE SHORT XAUUSD — en prueba",
+"vela": "bloq|nivel_clave|SHORT|3602|2026-12-29 00",
+"foto": {
+"hora_col": "19:15",
+"dia": "lun",
+"sesion": "Asia",
+"kz": "ACUM",
+"precio": 3602.26,
+"sesgo_h1": "ALCISTA",
+"sesgo_h4": "ALCISTA",
+"sesgo_semanal": "ALCISTA",
+"tend_diaria": "MIXTA",
+"tend_semanal": "BAJISTA",
+"dir_15m": "LONG",
+"estructura_1h": "LH+HL",
+"d_pdh": -40.65,
+"d_pdl": 19.83,
+"d_asia_hi": -40.65,
+"d_asia_lo": 19.83,
+"rango8h": 26.1,
+"pos8h": 0.73,
+"zona_precio": "NEUTRO",
+"lateral": true,
+"atr_h4": 25.46,
+"nivel4h": {
+"lo": 3603.92,
+"hi": 3633.63,
+"papel": "RESISTENCIA",
+"prob_rechazo": 0.76,
+"toques": 9,
+"rechazos": 5,
+"cambio_a_techo": true,
+"cambio_a_piso": true,
+"dist": 1.66
+},
+"eql": 15,
+"eqh": 5,
+"compresion": 3.7,
+"judas": false,
+"barrida_reciente": [],
+"liq_alerta": "techo",
+"noticia": null,
+"red_hard": false,
+"warn": false,
+"velas15": [
+{
+"t": "2026-12-28 23:30:00",
+"h": 3609.29,
+"l": 3601.14,
+"c": 3607.15
+},
+{
+"t": "2026-12-28 23:45:00",
+"h": 3607.44,
+"l": 3602.16,
+"c": 3603.54
+},
+{
+"t": "2026-12-29 00:00:00",
+"h": 3607.17,
+"l": 3602.05,
+"c": 3602.26
+}
+],
+"trade_abierto": null,
+"riesgo": 9.58,
+"riesgo_atr": 0.38,
+"d_entrada": 0.0
+}
 }
 ]
