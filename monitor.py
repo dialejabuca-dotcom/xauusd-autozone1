@@ -1756,7 +1756,7 @@ try:
                         _tr = desp_info['tipo']
                         _ent = dict(ts=now_utc.strftime('%Y-%m-%d %H:%M:%S'), patron='barrida_rango', tipo=_tr, entrada=round(_e, 2), sl=round(_sl, 2),
                                     tp=round(_e + _sg*2*_R, 2), tp1r=round(_e + _sg*_R, 2), tp3r=round(_e + _sg*3*_R, 2), limit=False, validez_min=15,
-                                    riesgo_usd=50, riesgo=round(_R, 2), push=False, vela=_vela_r,
+                                    riesgo_usd=(25 if _lgr else 50), riesgo=round(_R, 2), push=False, vela=_vela_r,   # v17.56: LONG a mitad de lote (Ale 29-dic)
                                     ctx=dict(rango_hi=round(_rh, 2), rango_lo=round(_rl, 2), ancho=round(_W, 2), velas_rango=_j - _q - 1,
                                              extremo=round(_ex, 2), cierre=round(_Cr[_j], 2), mecha=round((min(float(_bf[_j]['open']), _Cr[_j]) - _ex) if _lgr else (_ex - max(float(_bf[_j]['open']), _Cr[_j])), 2),
                                              desplazamiento=desp_info['t'], vela_barrida=_Kr[_j]))
@@ -1770,7 +1770,9 @@ if rango_ent:
     _linea_r = (f"Rango de acumulación {_cx['rango_lo']:.2f}–{_cx['rango_hi']:.2f} (${_cx['ancho']:.1f}, {_cx['velas_rango']} velas de 15m) después del desplazamiento {_a['tipo']} de las {_col_t(_cx['desplazamiento'])} COL\n"
                 f"Toma de liquidez: mecha de ${_cx['mecha']:.1f} hasta {_cx['extremo']:.2f} ({'debajo del piso' if _lgr else 'encima del techo'}) y cierre de vuelta adentro en {_cx['cierre']:.2f}\n"
                 f"Entrada {_a['entrada']:.2f} (a mercado) | SL {_a['sl']:.2f} (${_a['riesgo']:.1f}, $3 {'debajo' if _lgr else 'encima'} de la mecha)\n"
-                f"T1 {_a['tp1r']:.2f} (1:1) | T2 {_a['tp']:.2f} (2R) | T3 {_a['tp3r']:.2f} (3R) | Lotes {max(0.01, round(50/(_a['riesgo']*100), 2))} (~$50, en prueba)\n"
+                f"T1 {_a['tp1r']:.2f} (1:1) | T2 {_a['tp']:.2f} (2R) | T3 {_a['tp3r']:.2f} (3R) | "
+                + (f"Lotes {max(0.01, round(25/(_a['riesgo']*100), 2))} — ⚠️ MITAD DE LOTE (~$25): LONG con menos probabilidad en el historial, trabájalo con precaución\n" if _lgr else
+                   f"Lotes {max(0.01, round(50/(_a['riesgo']*100), 2))} (~$50, en prueba)\n")
                 + ("Backtest abr–dic (datos limpios): SHORT 23 casos, 70% a 2R (+1.09R) | 1ª +1.10R, 2ª +1.08R ✅" if not _lgr else
                    "Backtest abr–dic (datos limpios): LONG 24 casos, 33% a 2R (0.00R) — en prueba por pedido de Ale, el marcador en vivo decide"))
     _fuerte_r = push_needed and ('ENTRAR' in push_title or push_title[:1] in ('🔑', '🧹', '👤', '🚩', '🔺', '🔝', '🔻', '🌏'))
