@@ -8766,5 +8766,100 @@
 "riesgo_atr": 0.8,
 "d_entrada": -0.0
 }
+},
+{
+"ts": "2026-12-29 07:15:16",
+"patron": "spring",
+"tipo": "LONG",
+"entrada": 3618.53,
+"sl": 3601.37,
+"tp": 3652.84,
+"tp1r": 3635.69,
+"tp3r": 3670.0,
+"limit": false,
+"validez_min": 15,
+"riesgo_usd": 50,
+"riesgo": 17.16,
+"push": false,
+"vela": "ut|LONG|2026-12-29 07:00:00",
+"ctx": {
+"nivel": 3617.16,
+"extremo": 3602.37,
+"ruptura": 14.79,
+"vela_cierre": "2026-12-29 07:00:00",
+"cierre": 3618.53
+},
+"im": {
+"eurusd": "neutro",
+"eurusd_pct": -0.035,
+"tip": "contra"
+},
+"foto": {
+"hora_col": "02:15",
+"dia": "mar",
+"sesion": "Londres",
+"kz": "London",
+"precio": 3618.53,
+"sesgo_h1": "ALCISTA",
+"sesgo_h4": "ALCISTA",
+"sesgo_semanal": "ALCISTA",
+"tend_diaria": "MIXTA",
+"tend_semanal": "BAJISTA",
+"dir_15m": "LONG",
+"estructura_1h": "HH+HL",
+"d_pdh": -24.38,
+"d_pdl": 36.1,
+"d_asia_hi": -0.59,
+"d_asia_lo": 22.96,
+"rango8h": 23.8,
+"pos8h": 0.97,
+"zona_precio": "NEUTRO",
+"lateral": false,
+"atr_h4": 24.92,
+"nivel4h": {
+"lo": 3603.97,
+"hi": 3633.57,
+"papel": "DENTRO",
+"prob_rechazo": 0.61,
+"toques": 9,
+"rechazos": 5,
+"cambio_a_techo": true,
+"cambio_a_piso": true,
+"dist": 0
+},
+"eql": 6,
+"eqh": 17,
+"compresion": 2.4,
+"judas": false,
+"barrida_reciente": [],
+"liq_alerta": null,
+"noticia": null,
+"red_hard": false,
+"warn": false,
+"velas15": [
+{
+"t": "2026-12-29 06:30:00",
+"h": 3619.12,
+"l": 3613.59,
+"c": 3618.52
+},
+{
+"t": "2026-12-29 06:45:00",
+"h": 3618.99,
+"l": 3614.54,
+"c": 3616.15
+},
+{
+"t": "2026-12-29 07:00:00",
+"h": 3619.32,
+"l": 3614.94,
+"c": 3618.53
+}
+],
+"trade_abierto": null,
+"riesgo": 17.16,
+"riesgo_atr": 0.69,
+"d_entrada": 0.0
+}
 }
 ]
