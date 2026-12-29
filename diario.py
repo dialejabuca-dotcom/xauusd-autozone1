@@ -552,7 +552,13 @@ def main():
         lineas.append('Sin entradas enviadas hoy.')
     # v17.50 (Ale 27-dic): entradas que una regla FRENÓ y qué habría pasado — se leen cada día
     try:
-        _bq = [f for f in filas if f.get('bloqueada') and datetime.strptime(f['aviso_utc'], FMT) >= hoy_ini - timedelta(hours=24)]
+        # v17.58 (Ale 29-dic): la misma entrada (dirección + entrada + SL) frenada en varias corridas se cuenta UNA vez
+        def _llave_bq(f): return (f['tipo'], round(f['entrada_aviso'], 1), round(f['sl'], 1))
+        def _regla(txt): return txt.split(':')[0].split(' (')[0].strip()   # sin la hora: «contra la dirección 15m (LONG desde 23:…)» → una sola regla
+        _vis = set(); _bq = []
+        for f in filas:
+            if f.get('bloqueada') and datetime.strptime(f['aviso_utc'], FMT) >= hoy_ini - timedelta(hours=24) and _llave_bq(f) not in _vis:
+                _vis.add(_llave_bq(f)); _bq.append(f)
         if _bq:
             lineas.append(''); lineas.append(f"🚫 Bloqueadas (últimas 24 h): {len(_bq)}")
             for f in _bq[-8:]:
@@ -565,10 +571,12 @@ def main():
                 lineas.append(f"   Si hubieran salido: {sum(f['r_resultado'] for f in _cb):+.2f}R en {len(_cb)} cerradas ({sum(f['estado'] == 'TP' for f in _cb)} TP / {sum(f['estado'] in ('SL', 'SL_antes_de_llegar') for f in _cb)} SL)")
         out['bloqueadas_24h'] = [{k: f.get(k) for k in ('aviso_col', 'nombre', 'tipo', 'entrada_aviso', 'sl', 'bloqueada', 'estado', 'r_resultado')} for f in _bq]
         # marcador por regla (todo el historial de bloqueos)
-        _reg = {}
+        _reg = {}; _vis2 = set()
         for f in filas:
             if f.get('bloqueada') and f.get('r_resultado') is not None:
-                _k = f['bloqueada'].split(':')[0]
+                if _llave_bq(f) in _vis2: continue
+                _vis2.add(_llave_bq(f))
+                _k = _regla(f['bloqueada'])
                 _m = _reg.setdefault(_k, dict(cerradas=0, tp=0, sl=0, r=0.0)); _m['cerradas'] += 1; _m['r'] = round(_m['r'] + f['r_resultado'], 2)
                 _m['tp'] += f['estado'] == 'TP'; _m['sl'] += f['estado'] in ('SL', 'SL_antes_de_llegar')
         out['marcador_reglas'] = _reg
