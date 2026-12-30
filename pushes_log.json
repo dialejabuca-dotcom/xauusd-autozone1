@@ -658,5 +658,10 @@
 "ts": "2026-12-30T00:15:17Z",
 "title": "🔺 🔴 TRIÁNGULO DESCENDENTE SHORT XAUUSD — en prueba",
 "message": "19:15 COL | Figura en 15m (vela 19:00 COL)\nCierre bajo el piso del triángulo (techo 3541.95 | piso 3541.45 | altura $61.9)\nEntrada 3541.21 (a mercado) | SL 3548.44 ($7.2)\nT1 3533.98 (1:1) | T2 3526.74 (2R) | T3 3519.51 (3R)\nLotes 0.04 (~$25, en prueba) | Backtest abr–dic: 58 casos, 40% a 2R (+0.19R) | 1ª +0.44R, 2ª −0.03R ⚠️ se está debilitando → MITAD del lote (datos limpios)\n🧩 Confluencias 4/8: ✅ tendencia 4h · ✅ tendencia diaria · ✅ tendencia semanal · ❌ nivel 4h · ✅ camino libre a 2R · ❌ order block H1 · ❌ barrida de liquidez · ❌ sesión Londres/NY (informativo: en backtest sumar señales no subió el % de TP)\n📘 Patrón: 🔺 Triángulos — solo DESCENDENTE SHORT manda entrada; los demás se guardan — en_prueba | backtest causal M15 4-abr→20-dic 2026 a 2R: descendente SHORT 96 casos 42% (+0.25R, ambas mitades +); ascendente SHORT 170 39% (+0.16R, 2ª −0.09R); simétrico LONG 70 40% (+0.20R, 2ª 0.00R); simétrico SHORT 60 30% (−0.10R); ascendente LONG 50 32% (−0.04R); descendente LONG 103 30% (−0.10R)\n🧭 Dirección: SHORT — desplazamiento 15m 18:30 COL (-5.1p), vigente mientras no cierre sobre 3545.72\n🕯 15m: 18:30 ▼ cuerpo 71% cierre abajo | 18:45 ▲ cuerpo 27% cierre medio, mecha↑65% | 19:00 ▼ cuerpo 10% cierre medio, mecha↑53%\n🛑 Ojo: piso aguantando 3539.13–3542.63 (12 toques desde las 15:15 COL) a $2.1 — esta entrada va contra un piso que no se ha roto"
+},
+{
+"ts": "2026-12-30T00:30:26Z",
+"title": "🛑 PISO AGUANTANDO 3539.13–3542.63 (12 toques desde las 15:30 COL) — asegura tu trade",
+"message": "19:30 COL | 🛑 PISO AGUANTANDO 3539.13–3542.63 (12 toques desde las 15:30 COL) | tu SHORT de las 19:15 COL desde 3541.21 va -0.33R (precio 3543.61, SL 3548.44) — el precio no logra bajar más: considera asegurar o cerrar"
 }
 ]
