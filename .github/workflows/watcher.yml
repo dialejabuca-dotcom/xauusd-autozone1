@@ -44,6 +44,15 @@ jobs:
               s['trampa'] = r['trampa_estado']
           if r.get('push_needed'):
               s['ultima_senal'] = {'ts': now, 'title': r.get('push_title',''), 'message': r.get('push_message','')}
+          # v17.61 (Ale 30-dic): cola de avisos → ningún aviso tapa a otro; los lectores mandan TODOS los de su ventana
+          try:
+              _ahora = datetime.now(timezone.utc)
+              _pend = [x for x in (s.get('pendientes') or []) if (_ahora - datetime.strptime(x['ts'], '%Y-%m-%dT%H:%M:%SZ').replace(tzinfo=timezone.utc)).total_seconds() <= 2 * 3600]
+              if r.get('push_needed'):
+                  _pend.append({'ts': now, 'title': r.get('push_title',''), 'message': r.get('push_message','')})
+              s['pendientes'] = _pend[-12:]
+          except Exception as _e_pd:
+              print('cola de avisos: error', _e_pd)
           # v17.28: registro de avisos para el coordinador del monitor (1 aviso por zona/dirección cada 2 h)
           if r.get('push_needed') and r.get('aviso'):
               try: av = json.load(open('avisos_log.json'))
