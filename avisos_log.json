@@ -916,5 +916,13 @@
 "prio": 3,
 "ancla": 3561.81,
 "titulo": "🔄 🟢 BARRIDA DEL RANGO LONG XAUUSD — en prueba"
+},
+{
+"ts": "2026-12-30 11:15:15",
+"dir": null,
+"prio": 1,
+"ancla": 3543.7,
+"titulo": "🧲 LIQUIDEZ abajo 3543–3546 (3 toques) — referencia",
+"silencioso": true
 }
 ]
