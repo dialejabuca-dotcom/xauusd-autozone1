@@ -678,5 +678,10 @@
 "ts": "2026-12-30T19:00:23Z",
 "title": "✅ SE LLENÓ tu LIMIT ⚡ SHORT 3527.96",
 "message": "14:00 COL\n✅ SE LLENÓ tu LIMIT ⚡ SHORT 3527.96 (13:40 COL) | SL 3536.94 | 1R 3518.98 | 2R 3510.00 | precio ahora 3525.79\nYa estás adentro: no la vuelvas a poner.\n🧭 Dirección: SHORT — desplazamiento 15m 11:00 COL (-9.0p), vigente mientras no cierre sobre 3537.12\n🕯 15m: 13:15 ▲ cuerpo 67% cierre arriba | 13:30 ▲ cuerpo 79% cierre arriba | 13:45 ▼ cuerpo 29% cierre abajo, mecha↑59%"
+},
+{
+"ts": "2026-12-30T20:30:18Z",
+"title": "↩️ 🟢 ROMPIMIENTO FALLIDO LONG XAUUSD — en prueba",
+"message": "15:30 COL | El precio rompió un piso de varios toques, barrió los SL y volvió\nPiso 3521.39 con 5 toques (15m). Rompió a las 15:00 COL hasta 3518.64 (barrió los SL) y a las 15:15 COL volvió a cerrar arriba en 3527.20\nEntrada 3527.20 (a mercado) | SL 3517.64 ($9.6, $1 debajo de la barrida)\nT1 3536.75 (1:1) | T2 3546.31 (2R) | T3 3555.86 (3R) | Lotes 0.05 — ⚠️ MITAD DE LOTE (~$50): LONG con menos probabilidad en el historial, trabájalo con precaución\nBacktest abr–dic (datos limpios): LONG 182 casos, 25% a 2R (−0.26R) — ⚠️ en prueba por pedido de Ale, el marcador decide\n📘 Patrón: ↩️ Rompimiento fallido de piso/techo (v17.59, 30-dic) — en_prueba | backtest limpio abr–dic (banda de toques): SHORT 125 casos 42% a 2R +0.25R (−0.11/+0.54); LONG 182 casos 25% −0.26R (−0.20/−0.31)\n🧭 Dirección: libre (sin desplazamiento 15m vigente en 4 h)\n🕯 15m: 14:45 ▼ cuerpo 68% cierre abajo | 15:00 ▼ cuerpo 77% cierre abajo | 15:15 ▲ cuerpo 80% cierre arriba"
 }
 ]

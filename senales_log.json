@@ -12601,5 +12601,190 @@
 "riesgo_atr": 0.37,
 "d_entrada": 8.13
 }
+},
+{
+"ts": "2026-12-30 20:30:16",
+"patron": "rompimiento_fallido",
+"tipo": "LONG",
+"entrada": 3527.2,
+"sl": 3517.64,
+"tp": 3546.31,
+"tp1r": 3536.75,
+"tp3r": 3555.86,
+"limit": false,
+"validez_min": 15,
+"riesgo_usd": 50,
+"riesgo": 9.56,
+"vela": "fallido|LONG|2026-12-30 20:15:00",
+"ctx": {
+"nivel": 3521.39,
+"toques": 5,
+"extremo": 3518.64,
+"velas_fuera": 1,
+"rompio": "2026-12-30 20:00:00",
+"recupero": "2026-12-30 20:15:00",
+"cierre": 3527.2,
+"m5": [
+{
+"datetime": "2026-12-30 20:25:00",
+"open": "3527.80853",
+"high": "3527.86923",
+"low": "3526.21743",
+"close": "3527.19812"
+},
+{
+"datetime": "2026-12-30 20:20:00",
+"open": "3522.90208",
+"high": "3528.33251",
+"low": "3522.43335",
+"close": "3528.16845"
+},
+{
+"datetime": "2026-12-30 20:15:00",
+"open": "3519.47762",
+"high": "3523.11161",
+"low": "3518.64287",
+"close": "3523.05429"
+},
+{
+"datetime": "2026-12-30 20:10:00",
+"open": "3519.79253",
+"high": "3520.25909",
+"low": "3518.77265",
+"close": "3519.11556"
+},
+{
+"datetime": "2026-12-30 20:05:00",
+"open": "3520.74833",
+"high": "3521.62276",
+"low": "3519.01498",
+"close": "3519.2729"
+},
+{
+"datetime": "2026-12-30 20:00:00",
+"open": "3521.3028",
+"high": "3521.53142",
+"low": "3520.01858",
+"close": "3521.24917"
+},
+{
+"datetime": "2026-12-30 19:55:00",
+"open": "3524.09469",
+"high": "3524.57323",
+"low": "3521.00272",
+"close": "3521.11886"
+},
+{
+"datetime": "2026-12-30 19:50:00",
+"open": "3527.05742",
+"high": "3527.05742",
+"low": "3522.98749",
+"close": "3524.27111"
+},
+{
+"datetime": "2026-12-30 19:45:00",
+"open": "3525.78084",
+"high": "3527.83462",
+"low": "3523.93281",
+"close": "3527.57565"
+},
+{
+"datetime": "2026-12-30 19:40:00",
+"open": "3523.83278",
+"high": "3526.98748",
+"low": "3522.61773",
+"close": "3526.48356"
+},
+{
+"datetime": "2026-12-30 19:35:00",
+"open": "3524.64578",
+"high": "3524.64578",
+"low": "3522.82164",
+"close": "3524.01064"
+},
+{
+"datetime": "2026-12-30 19:30:00",
+"open": "3527.92804",
+"high": "3529.95164",
+"low": "3523.63209",
+"close": "3524.06085"
+}
+]
+},
+"im": {
+"eurusd": "contra",
+"eurusd_pct": -0.26,
+"tip": "contra"
+},
+"foto": {
+"hora_col": "15:30",
+"dia": "mié",
+"sesion": "NY",
+"kz": "ACUM",
+"precio": 3527.2,
+"sesgo_h1": "BAJISTA",
+"sesgo_h4": "BAJISTA",
+"sesgo_semanal": "BAJISTA",
+"tend_diaria": "BAJISTA",
+"tend_semanal": "BAJISTA",
+"dir_15m": null,
+"estructura_1h": "LH+LL",
+"d_pdh": -44.74,
+"d_pdl": 13.37,
+"d_asia_hi": -44.74,
+"d_asia_lo": -5.84,
+"rango8h": 44.8,
+"pos8h": 0.3,
+"zona_precio": "NEUTRO",
+"lateral": false,
+"atr_h4": 24.39,
+"nivel4h": {
+"lo": 3565.17,
+"hi": 3591.04,
+"papel": "RESISTENCIA",
+"prob_rechazo": 0.76,
+"toques": 7,
+"rechazos": 4,
+"cambio_a_techo": true,
+"cambio_a_piso": true,
+"dist": 37.97
+},
+"eql": 13,
+"eqh": 3,
+"compresion": 3.3,
+"judas": false,
+"barrida_reciente": [],
+"liq_alerta": null,
+"noticia": {
+"cat": "FOMC",
+"min": -90
+},
+"red_hard": false,
+"warn": false,
+"velas15": [
+{
+"t": "2026-12-30 19:45:00",
+"h": 3527.83,
+"l": 3521.0,
+"c": 3521.12
+},
+{
+"t": "2026-12-30 20:00:00",
+"h": 3521.62,
+"l": 3518.77,
+"c": 3519.12
+},
+{
+"t": "2026-12-30 20:15:00",
+"h": 3528.33,
+"l": 3518.64,
+"c": 3527.2
+}
+],
+"trade_abierto": null,
+"riesgo": 9.56,
+"riesgo_atr": 0.39,
+"d_entrada": 0.0
+}
 }
 ]
