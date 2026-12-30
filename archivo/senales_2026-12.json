@@ -12958,5 +12958,106 @@
 "riesgo_atr": 0.21,
 "d_entrada": 0.0
 }
+},
+{
+"ts": "2026-12-30 23:00:20",
+"patron": "fig_TRIANGULO_descendente_LONG",
+"tipo": "LONG",
+"entrada": 3526.12,
+"sl": 3517.98,
+"tp": 3542.4,
+"tp1r": 3534.26,
+"tp3r": 3550.54,
+"limit": false,
+"validez_min": 15,
+"riesgo_usd": 50,
+"riesgo": 8.14,
+"push": false,
+"conf": {
+"tend4": false,
+"tendD": false,
+"tendW": false,
+"nivel": false,
+"camino": true,
+"ob": false,
+"liq": false,
+"ses": false
+},
+"vela": "2026-12-30 21:45:00",
+"im": {
+"eurusd": "contra",
+"eurusd_pct": -0.28,
+"tip": "contra"
+},
+"foto": {
+"hora_col": "18:00",
+"dia": "mié",
+"sesion": "cierre/reapertura",
+"kz": "ACUM",
+"precio": 3526.12,
+"sesgo_h1": "BAJISTA",
+"sesgo_h4": "NEUTRO",
+"sesgo_semanal": "BAJISTA",
+"tend_diaria": "BAJISTA",
+"tend_semanal": "BAJISTA",
+"dir_15m": null,
+"estructura_1h": "LH+LL",
+"d_pdh": -45.82,
+"d_pdl": 12.29,
+"d_asia_hi": -45.82,
+"d_asia_lo": -6.92,
+"rango8h": 44.8,
+"pos8h": 0.27,
+"zona_precio": "NEUTRO",
+"lateral": false,
+"atr_h4": 25.34,
+"nivel4h": {
+"lo": 3565.07,
+"hi": 3591.14,
+"papel": "RESISTENCIA",
+"prob_rechazo": 0.76,
+"toques": 7,
+"rechazos": 4,
+"cambio_a_techo": true,
+"cambio_a_piso": true,
+"dist": 38.95
+},
+"eql": 17,
+"eqh": 9,
+"compresion": 2.0,
+"judas": false,
+"barrida_reciente": [],
+"liq_alerta": null,
+"noticia": {
+"cat": "DESEMPLEO",
+"min": 870
+},
+"red_hard": false,
+"warn": false,
+"velas15": [
+{
+"t": "2026-12-30 21:15:00",
+"h": 3523.28,
+"l": 3520.01,
+"c": 3523.11
+},
+{
+"t": "2026-12-30 21:30:00",
+"h": 3524.23,
+"l": 3522.08,
+"c": 3523.18
+},
+{
+"t": "2026-12-30 21:45:00",
+"h": 3527.19,
+"l": 3522.84,
+"c": 3526.12
+}
+],
+"trade_abierto": null,
+"riesgo": 8.14,
+"riesgo_atr": 0.32,
+"d_entrada": 0.0
+}
 }
 ]
