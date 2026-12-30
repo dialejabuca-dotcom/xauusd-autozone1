@@ -576,7 +576,7 @@ for i in range(2, min(len(m5_highs)-1, CHOCH_VENTANA+1)):
     if choch_long: break
 
 # FIX1b: jerarquía M15 — desplazamiento M15 reciente (≤8 velas) sin cierre posterior más allá de su apertura
-desp_m15 = None; desp_info = None
+desp_m15 = None; desp_info = None; desp_rebote = None
 if '1' in FIX or '7' in FIX:
     try:
         _rgs=[_H[q]-_L[q] for q in range(len(_b))]
@@ -586,6 +586,17 @@ if '1' in FIX or '7' in FIX:
                 d='SHORT' if _C[q]<_O[q] else 'LONG'
                 anul = any((_C[k]>_O[q]) if d=='SHORT' else (_C[k]<_O[q]) for k in range(q+1,len(_b)))
                 if not anul: desp_m15=d; desp_info=dict(tipo=d, t=_b[q]['datetime'], puntos=round(_C[q]-_O[q],1), apertura=round(_O[q],2))
+                # v17.60 (aprobado por Ale 30-dic): un desplazamiento que va CONTRA un movimiento de >= $15 de las 4 h previas es un REBOTE,
+                # no una dirección: no bloquea entradas, no anula CHoCH y no manda "🔁 cambio de dirección".
+                # Backtest limpio abr–dic (dror.py, mayor movimiento de 4 h u 8 h): entradas contra un rebote 24 casos 50% a 2R +0.50R (+0.36/+0.62)
+                # vs contra una dirección real 79 casos −0.01R. Caso: 30-dic 9:45 COL rebote +$21 tras caída de $50 bloqueó el 🔑 SHORT 10:15 (habría dado TP).
+                if desp_info and q >= 17:
+                    # el movimiento previo más grande entre las últimas 4 h y 8 h (si hay velas): así se ve la caída de $50 del 30-dic
+                    _p4 = _C[q-1] - _C[q-17]; _p8 = (_C[q-1] - _C[q-33]) if q >= 33 else _p4
+                    _prev4h = _p4 if abs(_p4) >= abs(_p8) else _p8
+                    if (d == 'LONG' and _prev4h <= -15) or (d == 'SHORT' and _prev4h >= 15):
+                        print(f"v17.60: desplazamiento {d} {_b[q]['datetime']} es un REBOTE (movimiento previo {_prev4h:+.1f}) → no cuenta como dirección")
+                        desp_rebote = dict(desp_info, previo_4h=round(_prev4h, 2)); desp_m15 = None; desp_info = None
                 break
     except Exception as _e: print('desp_m15', _e)
     if '1' in FIX and desp_m15=='SHORT' and choch_long: choch_long=False; print('FIX1b: CHoCH LONG M5 anulado por desplazamiento bajista M15')
