@@ -909,5 +909,12 @@
 "ancla": 3567.01,
 "titulo": "🧲 LIQUIDEZ arriba 3568–3572 (3 toques) — referencia",
 "silencioso": true
+},
+{
+"ts": "2026-12-30 08:00:21",
+"dir": "LONG",
+"prio": 3,
+"ancla": 3561.81,
+"titulo": "🔄 🟢 BARRIDA DEL RANGO LONG XAUUSD — en prueba"
 }
 ]
