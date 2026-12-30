@@ -869,5 +869,13 @@
 "ancla": 3547.95,
 "titulo": "👀 🔴 ZONA_ALCANZADA SHORT — Monitorear",
 "silencioso": true
+},
+{
+"ts": "2026-12-30 02:00:32",
+"dir": null,
+"prio": 1,
+"ancla": 3553.26,
+"titulo": "🧲 LIQUIDEZ arriba 3557–3560 (3 toques) — referencia",
+"silencioso": true
 }
 ]
