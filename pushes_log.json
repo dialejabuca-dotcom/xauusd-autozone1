@@ -668,5 +668,10 @@
 "ts": "2026-12-30T08:00:24Z",
 "title": "🔄 🟢 BARRIDA DEL RANGO LONG XAUUSD — en prueba",
 "message": "03:00 COL | El precio tomó liquidez y volvió al rango: la dirección LONG sigue\nRango de acumulación 3558.33–3571.94 ($13.6, 10 velas de 15m) después del desplazamiento LONG de las 00:00 COL\nToma de liquidez: mecha de $1.1 hasta 3557.45 (debajo del piso) y cierre de vuelta adentro en 3561.81\nEntrada 3561.81 (a mercado) | SL 3554.45 ($7.3, $3 debajo de la mecha)\nT1 3569.16 (1:1) | T2 3576.52 (2R) | T3 3583.87 (3R) | Lotes 0.07 — ⚠️ MITAD DE LOTE (~$50): LONG con menos probabilidad en el historial, trabájalo con precaución\nBacktest abr–dic (datos limpios): LONG 24 casos, 33% a 2R (0.00R) — en prueba por pedido de Ale, el marcador en vivo decide\n📘 Patrón: 🔄 Barrida del rango de acumulación + switch (v17.55, 29-dic) — en_prueba | backtest limpio abr–dic: SHORT 23 casos, 70% a 2R, +1.09R (1ª +1.10, 2ª +1.08) | LONG 24 casos, 33%, 0.00R\n🧭 Dirección: LONG — desplazamiento 15m 00:00 COL (+9.3p), vigente mientras no cierre bajo 3554.72\n🕯 15m: 02:15 ▼ cuerpo 51% cierre abajo, mecha↑48% | 02:30 ▼ cuerpo 86% cierre abajo | 02:45 ▲ cuerpo 72% cierre arriba"
+},
+{
+"ts": "2026-12-30T16:45:32Z",
+"title": "⚡ 🔴 SHORT XAUUSD — ENTRAR",
+"message": "11:45 COL | Score 115/65 | CHoCH🟡9v 📐🔄FLIP r0 EQH×5 COMP4.2p JudasSobre26p ⏱ACUM2h 🔄SWEEP_REV\nZona: 3528–3533 | H1:BAJISTA 📉SELL_MODEL H4:BAJISTA | Sem:BAJISTA\nEntrada: 3527.96 | SL: 3536.94 | T1: 3510.00\nRR: 2.0x | Lotes: 0.11 (~$99) | KZ: ACUM⏳\n1:1 3518.98 | T2 - | T3 -\nPotencial 2.0R\n📊 Rango 8h 3521–3559 (37p) | tercio BAJO\nVela 15m: cierre a favor ✅ | mecha en contra 19% | 🔄Upthrust ✅\n⚡ FVG Alc M5|FVG Alc M5\n🏛 Macro: Semanal BAJISTA | Diaria BAJISTA\n📘 Patrón: ⚡ Zona + CHoCH (señal principal ENTRAR) — activo | replay 18 d con macro: 20 trades, 55% TP, +0.65R/trade | real: 2 trades, 100% TP\n🧭 Dirección: SHORT — desplazamiento 15m 11:00 COL (-9.0p), vigente mientras no cierre sobre 3537.12\n🕯 15m: 11:00 ▼ cuerpo 80% cierre abajo | 11:15 ▼ cuerpo 26% cierre medio, mecha↓59% | 11:30 ▲ cuerpo 29% cierre medio, mecha↑52%"
 }
 ]
