@@ -171,6 +171,7 @@ def toca(viejo):
     if os.environ.get('FORZAR') == '1' or not viejo.get('actualizado'):
         return True
     t = datetime.strptime(viejo['actualizado'], '%Y-%m-%dT%H:%M:%SZ').replace(tzinfo=timezone.utc)
+    if os.environ.get('SIM_AT'): return True   # v17.59: en el simulador se recalcula cada paso
     return datetime.now(timezone.utc) - t >= timedelta(hours=4)
 
 

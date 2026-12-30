@@ -1,0 +1,65 @@
+#!/usr/bin/env python3
+"""curl falso del SIMULADOR (v17.59). Solo existe en el PATH cuando corre simular.py.
+- Twelve Data /time_series: se descarga UNA vez por (símbolo, intervalo) hasta SIM_FIN y se corta en SIM_AT
+  (solo velas YA CERRADAS a esa hora: sin mirar el futuro). Así una simulación entera gasta ~8 créditos.
+- raw.githubusercontent.com: devuelve el archivo local de la copia simulada (zones.json, ff_calendar.json…).
+- api.github.com (PUT / dispatch): no hace nada (la simulación nunca escribe en el repo real)."""
+import sys, os, json, subprocess, re, urllib.parse, hashlib
+from datetime import datetime, timedelta
+REAL = '/usr/bin/curl'
+args = sys.argv[1:]
+url = next((a for a in args if a.startswith('http')), '')
+def out(txt):
+    o = None
+    for i, a in enumerate(args):
+        if a == '-o' and i + 1 < len(args): o = args[i+1]
+    if o and o != '/dev/null': open(o, 'w').write(txt)
+    elif o == '/dev/null': pass
+    else: sys.stdout.write(txt)
+    if '-w' in args: sys.stdout.write('204')
+    sys.exit(0)
+if 'api.twelvedata.com/time_series' in url:
+    q = dict(urllib.parse.parse_qsl(urllib.parse.urlparse(url).query))
+    sym, itv, n = q.get('symbol', 'XAU/USD'), q['interval'], int(q.get('outputsize', 30))
+    at = datetime.strptime(os.environ['SIM_AT'], '%Y-%m-%d %H:%M:%S'); fin = os.environ['SIM_FIN']
+    cdir = os.environ.get('SIM_CACHE', '/tmp/sim_cache'); os.makedirs(cdir, exist_ok=True)
+    cf = os.path.join(cdir, hashlib.md5(f'{sym}|{itv}'.encode()).hexdigest() + '.json')
+    if not os.path.exists(cf):
+        q2 = dict(q, outputsize='5000', end_date=fin, timezone='UTC')
+        u2 = 'https://api.twelvedata.com/time_series?' + urllib.parse.urlencode(q2)
+        for _ in range(3):
+            r = subprocess.run([REAL, '-s', '--max-time', '40', u2], capture_output=True, text=True)
+            try:
+                d = json.loads(r.stdout)
+                if 'values' in d: json.dump(d, open(cf, 'w')); break
+            except Exception: pass
+            import time; time.sleep(65)
+    d = json.load(open(cf))
+    paso = {'1min': 1, '5min': 5, '15min': 15, '30min': 30, '45min': 45, '1h': 60, '2h': 120, '4h': 240, '1day': 1440, '1week': 10080}.get(itv, 15)
+    def fecha(t): return datetime.strptime(t[:19] if len(t) > 10 else t + ' 00:00:00', '%Y-%m-%d %H:%M:%S')
+    vals = [x for x in d['values'] if fecha(x['datetime']) + timedelta(minutes=paso) <= at]
+    # En vivo Twelve Data entrega también la vela EN FORMACIÓN (parcial) y el sistema cuenta con eso.
+    # Se arma con las velas de 1 min ya cerradas a esa hora (sin futuro).
+    if paso > 1 and sym in ('XAU/USD', 'XAU%2FUSD'):
+        c1 = os.path.join(cdir, hashlib.md5(f'{sym}|1min'.encode()).hexdigest() + '.json')
+        if not os.path.exists(c1):
+            q1 = dict(q, interval='1min', outputsize='5000', end_date=fin, timezone='UTC')
+            r = subprocess.run([REAL, '-s', '--max-time', '40', 'https://api.twelvedata.com/time_series?' + urllib.parse.urlencode(q1)], capture_output=True, text=True)
+            try: json.dump(json.loads(r.stdout), open(c1, 'w'))
+            except Exception: json.dump({'values': []}, open(c1, 'w'))
+        m1 = json.load(open(c1)).get('values', [])
+        if paso >= 1440: ini = at.replace(hour=0, minute=0)
+        else:
+            mins = (at.hour * 60 + at.minute) // paso * paso; ini = at.replace(hour=mins // 60, minute=mins % 60, second=0)
+        parte = sorted([x for x in m1 if ini <= fecha(x['datetime']) and fecha(x['datetime']) + timedelta(minutes=1) <= at], key=lambda x: x['datetime'])
+        if parte:
+            vals = [dict(datetime=ini.strftime('%Y-%m-%d %H:%M:%S') if paso < 1440 else ini.strftime('%Y-%m-%d'), open=parte[0]['open'],
+                         high=str(max(float(x['high']) for x in parte)), low=str(min(float(x['low']) for x in parte)), close=parte[-1]['close'])] + vals
+    out(json.dumps(dict(d, values=vals[:n])))
+m = re.match(r'https://raw\.githubusercontent\.com/[^/]+/[^/]+/main/([^?]+)', url)
+if m:
+    p = m.group(1)
+    out(open(p).read() if os.path.exists(p) else '{}')
+if 'api.github.com' in url:
+    out('{}')
+os.execv(REAL, [REAL] + args)

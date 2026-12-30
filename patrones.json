@@ -414,6 +414,13 @@
    "switch": "Si hay un trade abierto en contra: '🔄 CIERRA tu LONG/SHORT — entrada …'.",
    "resumen_datos": "backtest limpio abr–dic: SHORT 23 casos, 70% a 2R, +1.09R (1ª +1.10, 2ª +1.08) | LONG 24 casos, 33%, 0.00R",
    "real": {}
+  },
+  "rompimiento_fallido": {
+   "nombre": "↩️ Rompimiento fallido de piso/techo (v17.59, 30-dic)",
+   "estado": "en_prueba",
+   "regla": "Piso/techo = banda de $1.50 con más toques (>=3) dentro de los $8 extremos de 48 velas M15; vela cierra fuera (>$0.30); en 1–3 velas cierra de vuelta adentro → entrada a mercado, SL extremo ∓ $1, T1/T2/T3 1R/2R/3R. SHORT ~$100, LONG ~$50 (mitad).",
+   "resumen_datos": "backtest limpio abr–dic (banda de toques): SHORT 125 casos 42% a 2R +0.25R (−0.11/+0.54); LONG 182 casos 25% −0.26R (−0.20/−0.31)",
+   "real": {}
   }
  },
  "regla_global_macro": {

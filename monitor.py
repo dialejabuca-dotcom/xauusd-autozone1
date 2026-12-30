@@ -97,7 +97,7 @@ def gh_put(path, data, sha, msg):
     return json.loads(r.stdout)
 
 # ── PASO 1: HORA Y MERCADO ────────────────────────────────────────
-now_utc = datetime.now(timezone.utc)
+now_utc = datetime.strptime(os.environ['SIM_AT'], '%Y-%m-%d %H:%M:%S').replace(tzinfo=timezone.utc) if os.environ.get('SIM_AT') else datetime.now(timezone.utc)   # v17.59: simulador
 hour_utc = now_utc.hour + now_utc.minute/60
 dow = now_utc.weekday()  # 0=lun 6=dom
 import mercado as _mk
@@ -1358,6 +1358,7 @@ def _clave_patron(title):
     if title.startswith('🔑'): return 'nivel_clave'
     if title.startswith('🌏'): return 'barrida_asia'
     if title.startswith('🔄 🟢') or title.startswith('🔄 🔴'): return 'barrida_rango'
+    if title.startswith('↩️'): return 'rompimiento_fallido'
     if title.startswith('🔝'): return 'doble_retest'
     if title.startswith('🔻'): return 'upthrust'
     if title.startswith('👤'): return 'hch'
@@ -1785,6 +1786,72 @@ if rango_ent:
         push_title = f"🔄 {'🟢' if _lgr else '🔴'} BARRIDA DEL RANGO {_a['tipo']} XAUUSD — en prueba"
         push_message = f"{hora_col} COL | El precio tomó liquidez y volvió al rango: la dirección {_a['tipo']} sigue\n" + _linea_r
 
+# ── v17.59: ↩️ ROMPIMIENTO FALLIDO de piso/techo con varios toques (aprobado por Ale 30-dic: "si aplicalo") ──
+# Piso = banda de $1.50 con más toques (>= 3) dentro de los $8 más bajos de las 48 velas M15 previas (reclaim2.py). Rompimiento = vela que CIERRA debajo del piso − $0.30.
+# Recuperación = en 1–3 velas una vela CIERRA otra vez arriba del piso → entrada a mercado, SL = extremo del rompimiento − $1, T1 1R | T2 2R | T3 3R.
+# Espejo para techos (SHORT). Backtest limpio abr–dic (reclaim2.py, banda): SHORT 125 casos 42% a 2R +0.25R (−0.11 / +0.54);
+# LONG 182 casos 25% −0.26R (−0.20 / −0.31) → LONG a MITAD de lote (~$50) por pedido de Ale; SHORT ~$100.
+# Caso: 29-dic piso 3539 con 12 toques (M5), rompe a 3534.32/3533.04, 20:30 COL vela envolvente 3535→3548.56, sube a 3571.54.
+# Guarda las últimas 12 velas M5 del caso en ctx para medir en vivo si la entrada temprana en 5 min funciona mejor.
+fallido_ent = None
+try:
+    if '_bf' in dir() and len(_bf) >= 60:
+        _Hf = [float(x['high']) for x in _bf]; _Lf = [float(x['low']) for x in _bf]; _Cf = [float(x['close']) for x in _bf]; _Kf = [x['datetime'] for x in _bf]
+        _j = len(_bf) - 1
+        for _lgf in (True, False):
+            if fallido_ent: break
+            for _k in (1, 2, 3):
+                _i = _j - _k
+                _w = range(_i - 48, _i)
+                # banda de $1.50 con más toques dentro de los $8 más bajos (altos): una mecha suelta más abajo no esconde el piso real
+                _xs = [_Lf[q] for q in _w] if _lgf else [_Hf[q] for q in _w]; _ext0 = min(_xs) if _lgf else max(_xs); _lv, _toq = None, 0
+                for _x in [x for x in _xs if ((x <= _ext0 + 8) if _lgf else (x >= _ext0 - 8))]:
+                    _tq = [y for y in _xs if ((_x <= y <= _x + 1.5) if _lgf else (_x - 1.5 <= y <= _x))]
+                    if len(_tq) > _toq: _lv, _toq = (min(_tq) if _lgf else max(_tq)), len(_tq)
+                _rompe = (_Cf[_i] < _lv - 0.3) if _lgf else (_Cf[_i] > _lv + 0.3)
+                _antes = (_Cf[_i-1] < _lv - 0.3) if _lgf else (_Cf[_i-1] > _lv + 0.3)
+                _sigue = all(((_Cf[q] <= _lv) if _lgf else (_Cf[q] >= _lv)) for q in range(_i + 1, _j))
+                _vuelve = (_Cf[_j] > _lv) if _lgf else (_Cf[_j] < _lv)
+                if _toq >= 3 and _rompe and not _antes and _sigue and _vuelve:
+                    _ex = min(_Lf[_i:_j+1]) if _lgf else max(_Hf[_i:_j+1]); _sl = _ex - 1 if _lgf else _ex + 1
+                    _e = price_now; _R = abs(_e - _sl); _sg = 1 if _lgf else -1; _ta = 'LONG' if _lgf else 'SHORT'
+                    _vela_f = f"fallido|{_ta}|{_Kf[_j]}"
+                    try: _yaf = any(x.get('vela') == _vela_f for x in json.load(open('senales_log.json'))[-200:])
+                    except Exception: _yaf = False
+                    print('v17.59 ↩️ rompimiento fallido', _ta, 'nivel', round(_lv, 2), 'toques', _toq, 'R', round(_R, 2), 'ya' if _yaf else '')
+                    if _yaf or not (2 <= _R <= 20) or ((_e <= _sl) if _lgf else (_e >= _sl)): break
+                    try: _m5c = [{k: x[k] for k in ('datetime', 'open', 'high', 'low', 'close')} for x in m5[:12]]
+                    except Exception: _m5c = []
+                    _ent = dict(ts=now_utc.strftime('%Y-%m-%d %H:%M:%S'), patron='rompimiento_fallido', tipo=_ta, entrada=round(_e, 2), sl=round(_sl, 2),
+                                tp=round(_e + _sg*2*_R, 2), tp1r=round(_e + _sg*_R, 2), tp3r=round(_e + _sg*3*_R, 2), limit=False, validez_min=15,
+                                riesgo_usd=(50 if _lgf else 100), riesgo=round(_R, 2), push=False, vela=_vela_f,
+                                ctx=dict(nivel=round(_lv, 2), toques=_toq, extremo=round(_ex, 2), velas_fuera=_k, rompio=_Kf[_i], recupero=_Kf[_j],
+                                         cierre=round(_Cf[_j], 2), m5=_m5c))
+                    if not red_hard: fallido_ent = _ent
+                    else: niveles_log.append(_ent)
+                    break
+except Exception as _e_rf:
+    print('↩️ rompimiento fallido: no disponible', _e_rf)
+if fallido_ent:
+    _a = fallido_ent; _cx = fallido_ent['ctx']; _lgf = _a['tipo'] == 'LONG'
+    _linea_f = (f"{'Piso' if _lgf else 'Techo'} {_cx['nivel']:.2f} con {_cx['toques']} toques (15m). Rompió a las {_col_t(_cx['rompio'])} COL hasta {_cx['extremo']:.2f} "
+                f"(barrió los SL) y a las {_col_t(_cx['recupero'])} COL volvió a cerrar {'arriba' if _lgf else 'abajo'} en {_cx['cierre']:.2f}\n"
+                f"Entrada {_a['entrada']:.2f} (a mercado) | SL {_a['sl']:.2f} (${_a['riesgo']:.1f}, $1 {'debajo' if _lgf else 'encima'} de la barrida)\n"
+                f"T1 {_a['tp1r']:.2f} (1:1) | T2 {_a['tp']:.2f} (2R) | T3 {_a['tp3r']:.2f} (3R) | "
+                + (f"Lotes {max(0.01, round(50/(_a['riesgo']*100), 2))} — ⚠️ MITAD DE LOTE (~$50): LONG con menos probabilidad en el historial, trabájalo con precaución\n" if _lgf else
+                   f"Lotes {max(0.01, round(100/(_a['riesgo']*100), 2))} (~$100)\n")
+                + ("Backtest abr–dic (datos limpios): SHORT 125 casos, 42% a 2R (+0.25R) | 1ª −0.11R, 2ª +0.54R" if not _lgf else
+                   "Backtest abr–dic (datos limpios): LONG 182 casos, 25% a 2R (−0.26R) — ⚠️ en prueba por pedido de Ale, el marcador decide"))
+    _fuerte_f = push_needed and ('ENTRAR' in push_title or push_title[:1] in ('🔑', '🧹', '👤', '🚩', '🔺', '🔝', '🔻', '🌏', '🔄'))
+    _dir_f = ('SHORT' if ('SHORT' in push_title or '🔴' in push_title) else 'LONG' if ('LONG' in push_title or '🟢' in push_title) else None) if push_needed else None
+    if _fuerte_f and _dir_f == _a['tipo']:
+        push_message += "\n↩️ ROMPIMIENTO FALLIDO: " + _linea_f; niveles_log.append(dict(_a, push=False, nota='confirmó otra entrada del mismo push'))
+    else:
+        if _fuerte_f: niveles_log.append(dict(_a, push=False, nota='push tenía entrada contraria', reemplazo=push_title[:60]))
+        push_needed = True
+        push_title = f"↩️ {'🟢' if _lgf else '🔴'} ROMPIMIENTO FALLIDO {_a['tipo']} XAUUSD — en prueba"
+        push_message = f"{hora_col} COL | El precio rompió un {'piso' if _lgf else 'techo'} de varios toques, barrió los SL y volvió\n" + _linea_f
+
 if doble and not red_hard:
     _d = doble; _cx = _d['ctx']; _star = ' ⭐' if _cx.get('barrida') else ''
     _vh = (now_utc + timedelta(minutes=240) - timedelta(hours=5)).strftime('%H:%M')
@@ -1936,6 +2003,8 @@ def _registrar_bloqueo(regla):
                 if _x.get('vela') == figura.get('t') and _x.get('patron') == figura['patron']: _x['push'] = False; _x['bloqueada'] = regla
         elif _t.startswith('🔝') and doble:
             _e = {k: v for k, v in doble.items() if k in ('patron', 'tipo', 'entrada', 'sl', 'tp', 'tp1r', 'tp3r', 'limit', 'validez_min')}
+        elif _t.startswith('↩️') and fallido_ent:
+            _e = {k: v for k, v in fallido_ent.items() if k in ('patron', 'tipo', 'entrada', 'sl', 'tp', 'tp1r', 'tp3r', 'limit', 'validez_min')}
         elif _t.startswith('🔄') and rango_ent:
             _e = {k: v for k, v in rango_ent.items() if k in ('patron', 'tipo', 'entrada', 'sl', 'tp', 'tp1r', 'tp3r', 'limit', 'validez_min')}
         elif _t.startswith('🌏') and asia_ent:
@@ -1951,7 +2020,7 @@ def _registrar_bloqueo(regla):
         print('registrar bloqueo:', _e_rb)
 
 def _prio(tt):
-    if tt.startswith('🔻') or tt.startswith('🔝') or tt.startswith('🔑') or 'ENTRAR' in tt or tt.startswith('🧹') or tt.startswith('👤') or tt.startswith('🚩') or tt.startswith('🔺') or tt.startswith('🌏') or tt.startswith('🔄 🟢') or tt.startswith('🔄 🔴'): return 3
+    if tt.startswith('🔻') or tt.startswith('🔝') or tt.startswith('🔑') or 'ENTRAR' in tt or tt.startswith('🧹') or tt.startswith('👤') or tt.startswith('🚩') or tt.startswith('🔺') or tt.startswith('🌏') or tt.startswith('🔄 🟢') or tt.startswith('🔄 🔴') or tt.startswith('↩️'): return 3
     if tt.startswith('🪤') and 'CANCELA' not in tt: return 2
     if tt.startswith('👀') or 'ZONA_ALCANZADA' in tt or tt.startswith('🧲') or tt.startswith('🎯'): return 1
     return 0
@@ -1962,6 +2031,7 @@ def _ancla():
     if push_title.startswith('🧹') and barrida: return barrida['entrada']
     if push_title.startswith('🌏') and asia_ent: return asia_ent['entrada']
     if push_title.startswith('🔄') and rango_ent: return rango_ent['entrada']
+    if push_title.startswith('↩️') and fallido_ent: return fallido_ent['entrada']
     if push_title.startswith('🎯') and acercamiento: return acercamiento['lo'] if acercamiento['tipo'] == 'SHORT' else acercamiento['hi']
     if (push_title.startswith('👤') or push_title.startswith('🚩') or push_title.startswith('🔺')) and figura: return figura['entrada']
     if best_signal and ('ENTRAR' in push_title or 'ZONA_ALCANZADA' in push_title): return best_signal['entrada']
@@ -2000,7 +2070,7 @@ if push_needed:
 # a favor 93 casos +0.45R (+0.73/+0.19); sin desplazamiento 150 casos +0.24R. → las de contra quedan en registro con 'bloqueada'.
 # EXCEPCIÓN 🧹 barrida profunda: es un patrón de giro (siempre va contra el desplazamiento previo): contra 24 señales +0.33R/señal
 # vs a favor 11 señales +0.27R → bloquearla quitaría entradas que ganan.
-if push_needed and _prio(push_title) >= 2 and desp_info and not push_title.startswith('🧹') and not push_title.startswith('🌏'):   # 🌏 trae su propio filtro de dirección (v17.54)
+if push_needed and _prio(push_title) >= 2 and desp_info and not push_title.startswith('🧹') and not push_title.startswith('🌏') and not push_title.startswith('↩️'):   # 🌏 trae su propio filtro; ↩️ es de giro (v17.59) de dirección (v17.54)
     _dd = _dir_de(push_title)
     if _dd and _dd != desp_info['tipo']:
         print('v17.52: entrada contra la dirección 15m →', push_title)
@@ -2098,6 +2168,8 @@ if push_needed:
             senal_log = dict(ts=_ts, patron=nivel_clave.get('patron', _k), tipo=nivel_clave['tipo'], entrada=nivel_clave['entrada'], sl=nivel_clave['sl'],
                              tp=nivel_clave['t1'], tp2r=nivel_clave['t2'], tp3r=nivel_clave['t3'], nivel_lo=nivel_clave['lo'], limit=False, validez_min=15, riesgo_usd=_p.get('riesgo_usd',50))
             if nivel_clave.get('ubicacion'): senal_log['ubicacion'] = nivel_clave['ubicacion']; senal_log['riesgo_usd'] = 25
+        elif _k == 'rompimiento_fallido' and fallido_ent:
+            senal_log = {k: v for k, v in fallido_ent.items() if k != 'push'}; senal_log['ts'] = _ts
         elif _k == 'barrida_rango' and rango_ent:
             senal_log = {k: v for k, v in rango_ent.items() if k != 'push'}; senal_log['ts'] = _ts
         elif _k == 'barrida_asia' and asia_ent:
@@ -2166,8 +2238,8 @@ try:
                                 f"Tu {a['tipo']} desde {a['entrada']:.2f} (SL {a['sl']:.2f}) sigue abierto, precio {price_now:.2f}. No hace falta entrar de nuevo.")
         elif _contra:
             a = _contra[-1]; trade_abierto = dict(a, relacion='contraria')
-            if push_title.startswith('🔄') and rango_ent:   # v17.55: SWITCH — la dirección cambió contra el trade abierto
-                _nt = rango_ent['tipo']
+            if (push_title.startswith('🔄') and rango_ent) or (push_title.startswith('↩️') and fallido_ent):   # v17.55/59: SWITCH — la dirección cambió contra el trade abierto
+                _nt = (rango_ent if push_title.startswith('🔄') else fallido_ent)['tipo']
                 push_title = f"🔄 CIERRA tu {a['tipo']} — entrada {_nt} XAUUSD"
                 push_message = (f"🔄 CIERRA tu {a['tipo']} de las {_col_t(a['ts'])} COL ({a['entrada']:.2f}, va {a['r']:+.1f}R): el precio tomó liquidez y la dirección es {_nt}.\n"
                                 + push_message)
