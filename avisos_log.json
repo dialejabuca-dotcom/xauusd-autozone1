@@ -962,5 +962,12 @@
 "ancla": 3527.96,
 "titulo": "👀 🔴 ZONA_ALCANZADA SHORT — Monitorear",
 "silencioso": true
+},
+{
+"ts": "2026-12-30 23:45:18",
+"dir": "SHORT",
+"prio": 3,
+"ancla": 3526.12,
+"titulo": "⚡ 🔴 SHORT XAUUSD — ENTRAR"
 }
 ]
