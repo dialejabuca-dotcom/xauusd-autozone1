@@ -11677,5 +11677,92 @@
 "riesgo_atr": 0.65,
 "d_entrada": 0.0
 }
+},
+{
+"patron": "nivel_clave",
+"tipo": "SHORT",
+"entrada": 3557.25,
+"sl": 3574.04,
+"tp": 3523.66,
+"tp1r": 3540.46,
+"tp3r": 3506.87,
+"limit": false,
+"validez_min": 15,
+"ts": "2026-12-30 08:45:14",
+"push": false,
+"bloqueada": "contra la dirección 15m (LONG desde 00:00 COL)",
+"riesgo_usd": 50,
+"titulo": "🔑 🔴 NIVEL CLAVE SHORT XAUUSD — en prueba",
+"vela": "bloq|nivel_clave|SHORT|3557|2026-12-30 08",
+"foto": {
+"hora_col": "03:45",
+"dia": "mié",
+"sesion": "Londres",
+"kz": "London",
+"precio": 3557.25,
+"sesgo_h1": "ALCISTA",
+"sesgo_h4": "ALCISTA",
+"sesgo_semanal": "BAJISTA",
+"tend_diaria": "BAJISTA",
+"tend_semanal": "BAJISTA",
+"dir_15m": "LONG",
+"estructura_1h": "HH+LL",
+"d_pdh": -66.07,
+"d_pdl": 19.81,
+"d_asia_hi": -14.69,
+"d_asia_lo": 24.21,
+"rango8h": 38.9,
+"pos8h": 0.62,
+"zona_precio": "NEUTRO",
+"lateral": false,
+"atr_h4": 25.01,
+"nivel4h": {
+"lo": 3565.1,
+"hi": 3591.1,
+"papel": "DENTRO",
+"prob_rechazo": 0.61,
+"toques": 7,
+"rechazos": 4,
+"cambio_a_techo": true,
+"cambio_a_piso": true,
+"dist": 7.85
+},
+"eql": 14,
+"eqh": 12,
+"compresion": 2.2,
+"judas": false,
+"barrida_reciente": [],
+"liq_alerta": null,
+"noticia": {
+"cat": "FOMC",
+"min": 615
+},
+"red_hard": false,
+"warn": false,
+"velas15": [
+{
+"t": "2026-12-30 08:00:00",
+"h": 3568.12,
+"l": 3559.61,
+"c": 3560.4
+},
+{
+"t": "2026-12-30 08:15:00",
+"h": 3560.49,
+"l": 3557.98,
+"c": 3558.05
+},
+{
+"t": "2026-12-30 08:30:00",
+"h": 3558.23,
+"l": 3555.76,
+"c": 3557.25
+}
+],
+"trade_abierto": null,
+"riesgo": 16.79,
+"riesgo_atr": 0.67,
+"d_entrada": 0.0
+}
 }
 ]
