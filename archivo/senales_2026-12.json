@@ -12871,5 +12871,92 @@
 "riesgo_atr": 0.37,
 "d_entrada": -1.08
 }
+},
+{
+"patron": "rompimiento_fallido",
+"tipo": "LONG",
+"entrada": 3524.16,
+"sl": 3518.93,
+"tp": 3534.62,
+"tp1r": 3529.39,
+"tp3r": 3539.85,
+"limit": false,
+"validez_min": 15,
+"ts": "2026-12-30 21:15:16",
+"push": false,
+"bloqueada": "coordinador: misma zona avisada hace 45 min",
+"riesgo_usd": 50,
+"titulo": "↩️ 🟢 ROMPIMIENTO FALLIDO LONG XAUUSD — en prueba",
+"vela": "bloq|rompimiento_fallido|LONG|3524|2026-12-30 21",
+"foto": {
+"hora_col": "16:15",
+"dia": "mié",
+"sesion": "cierre/reapertura",
+"kz": "ACUM",
+"precio": 3524.16,
+"sesgo_h1": "BAJISTA",
+"sesgo_h4": "BAJISTA",
+"sesgo_semanal": "BAJISTA",
+"tend_diaria": "BAJISTA",
+"tend_semanal": "BAJISTA",
+"dir_15m": null,
+"estructura_1h": "LH+LL",
+"d_pdh": -47.78,
+"d_pdl": 10.33,
+"d_asia_hi": -47.78,
+"d_asia_lo": -8.88,
+"rango8h": 44.8,
+"pos8h": 0.23,
+"zona_precio": "NEUTRO",
+"lateral": false,
+"atr_h4": 24.39,
+"nivel4h": {
+"lo": 3565.17,
+"hi": 3591.04,
+"papel": "RESISTENCIA",
+"prob_rechazo": 0.76,
+"toques": 7,
+"rechazos": 4,
+"cambio_a_techo": true,
+"cambio_a_piso": true,
+"dist": 41.01
+},
+"eql": 15,
+"eqh": 0,
+"compresion": 3.3,
+"judas": false,
+"barrida_reciente": [],
+"liq_alerta": null,
+"noticia": {
+"cat": "DESEMPLEO",
+"min": 975
+},
+"red_hard": false,
+"warn": false,
+"velas15": [
+{
+"t": "2026-12-30 20:30:00",
+"h": 3530.21,
+"l": 3524.35,
+"c": 3528.57
+},
+{
+"t": "2026-12-30 20:45:00",
+"h": 3528.78,
+"l": 3520.9,
+"c": 3521.07
+},
+{
+"t": "2026-12-30 21:00:00",
+"h": 3524.33,
+"l": 3519.93,
+"c": 3524.16
+}
+],
+"trade_abierto": null,
+"riesgo": 5.23,
+"riesgo_atr": 0.21,
+"d_entrada": 0.0
+}
 }
 ]
