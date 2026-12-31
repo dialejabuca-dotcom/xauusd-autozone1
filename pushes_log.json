@@ -748,5 +748,10 @@
 "ts": "2026-12-31T21:02:38Z",
 "title": "🔝 🔴 DOBLE TECHO SHORT XAUUSD — LIMIT en retest del cuello",
 "message": "16:00 COL | Doble techo en 15m después de una subida\nTechos 3581.92 (12:00 y 15:15 COL) | cuello 3570.66 roto con cierre 3570.13\nContexto: venía subiendo antes de los techos ✅ | nivel 4H ✅ | barrida del extremo — | tendencia 4H a favor\nLIMIT 3570.66 (retest del cuello) | SL 3582.92 ($12.3)\nT1 3558.41 (1:1) | T2 3546.15 (2R) | T3 3533.90 (3R)\n⏰ LIMIT válida hasta 20:00 COL (4 h) | Lotes 0.04 (~$50, en prueba)\nBacktest abr–dic (datos limpios): venía subiendo 110 casos, 48% a 2R (+0.45R) | 1ª +0.29R, 2ª +0.61R ✅\n🧭 Dirección: libre (sin desplazamiento 15m vigente en 4 h)\n🕯 15m: 15:15 ▲ cuerpo 47% cierre medio, mecha↑42% | 15:30 ▼ cuerpo 58% cierre abajo | 15:45 ▼ cuerpo 92% cierre abajo"
+},
+{
+"ts": "2026-12-31T21:16:44Z",
+"title": "✅ SE LLENÓ tu LIMIT doble_retest SHORT 3570.66",
+"message": "🛑 PISO AGUANTANDO 3569.96–3573.46 (3 toques desde las 15:30 COL) | tu SHORT de las 16:00 COL desde 3570.66 va -0.48R (precio 3576.57, SL 3582.92) — el precio no logra bajar más: considera asegurar o cerrar\n——\n16:15 COL\n✅ SE LLENÓ tu LIMIT doble_retest SHORT 3570.66 (16:00 COL) | SL 3582.92 | 1R 3558.40 | 2R 3546.14 | precio ahora 3576.57\nYa estás adentro: no la vuelvas a poner.\n🧭 Dirección: libre (sin desplazamiento 15m vigente en 4 h)\n🕯 15m: 15:15 ▲ cuerpo 47% cierre medio, mecha↑42% | 15:30 ▼ cuerpo 58% cierre abajo | 15:45 ▼ cuerpo 63% cierre medio\n🛑 Ojo: piso aguantando 3569.96–3573.46 (3 toques desde las 15:30 COL) a $6.6 — esta entrada va contra un piso que no se ha roto"
 }
 ]
