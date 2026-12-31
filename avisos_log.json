@@ -1067,5 +1067,12 @@
 "ancla": 3565.36,
 "titulo": "👀 🟢 ZONA_ALCANZADA LONG — Monitorear",
 "silencioso": true
+},
+{
+"ts": "2026-12-31 16:00:17",
+"dir": "LONG",
+"prio": 3,
+"ancla": 3565.36,
+"titulo": "⚡ 🟢 LONG XAUUSD — ENTRAR"
 }
 ]
