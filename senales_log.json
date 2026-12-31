@@ -15416,5 +15416,90 @@
 "riesgo_atr": 0.78,
 "d_entrada": -7.39
 }
+},
+{
+"patron": "zona_choch",
+"tipo": "LONG",
+"entrada": 3556.23,
+"sl": 3533.0,
+"tp": 3602.69,
+"limit": true,
+"validez_min": 120,
+"ts": "2026-12-31 08:00:13",
+"push": false,
+"bloqueada": "coordinador: misma zona avisada hace 45 min",
+"riesgo_usd": 50,
+"titulo": "⚡ 🟢 LONG XAUUSD — ENTRAR",
+"vela": "bloq|zona_choch|LONG|3556|2026-12-31 08",
+"foto": {
+"hora_col": "03:00",
+"dia": "jue",
+"sesion": "Londres",
+"kz": "London",
+"precio": 3560.16,
+"sesgo_h1": "ALCISTA",
+"sesgo_h4": "ALCISTA",
+"sesgo_semanal": "BAJISTA",
+"tend_diaria": "BAJISTA",
+"tend_semanal": "BAJISTA",
+"dir_15m": null,
+"estructura_1h": "HH+HL",
+"d_pdh": -11.78,
+"d_pdl": 46.33,
+"d_asia_hi": -18.17,
+"d_asia_lo": 50.9,
+"rango8h": 69.1,
+"pos8h": 0.74,
+"zona_precio": "NEUTRO",
+"lateral": false,
+"atr_h4": 29.89,
+"nivel4h": {
+"lo": 3564.62,
+"hi": 3591.59,
+"papel": "DENTRO",
+"prob_rechazo": 0.61,
+"toques": 7,
+"rechazos": 4,
+"cambio_a_techo": true,
+"cambio_a_piso": true,
+"dist": 4.46
+},
+"eql": 13,
+"eqh": 11,
+"compresion": 3.0,
+"judas": false,
+"barrida_reciente": [],
+"liq_alerta": null,
+"noticia": {
+"cat": "DESEMPLEO",
+"min": 330
+},
+"red_hard": false,
+"warn": false,
+"velas15": [
+{
+"t": "2026-12-31 07:15:00",
+"h": 3567.35,
+"l": 3562.39,
+"c": 3562.65
+},
+{
+"t": "2026-12-31 07:30:00",
+"h": 3566.26,
+"l": 3560.37,
+"c": 3561.1
+},
+{
+"t": "2026-12-31 07:45:00",
+"h": 3562.27,
+"l": 3559.7,
+"c": 3560.16
+}
+],
+"trade_abierto": null,
+"riesgo": 23.23,
+"riesgo_atr": 0.78,
+"d_entrada": -3.93
+}
 }
 ]
