@@ -708,5 +708,10 @@
 "ts": "2026-12-31T01:30:18Z",
 "title": "🔄 CIERRA tu SHORT — entrada LONG XAUUSD",
 "message": "🔁 CAMBIO DE DIRECCIÓN 15m → LONG (20:15 COL, +11.0p) | tu SHORT de las 18:45 COL desde 3526.12 va -0.06R (precio 3526.58, SL 3534.12) — revisa si lo cierras o lo proteges\n——\n🔄 CIERRA tu SHORT de las 18:45 COL (3526.12, va -0.1R): el precio tomó liquidez y la dirección es LONG.\n⚠️ SE LLENÓ EN CONTRA tu LIMIT ⚡ SHORT 3526.12 (20:25 COL): la dirección 15m ya giró a LONG — NO la tomes; si ya está puesta, ciérrala o cancélala | SL 3534.12 | 1R 3518.12 | 2R 3510.12 | precio ahora 3526.58\n——\n⚠️ CAMBIO DE DIRECCIÓN: hace 15 min el sistema avisó SHORT en esta zona; ahora ve LONG.\n20:30 COL | El precio rompió un piso de varios toques, barrió los SL y volvió\nPiso 3520.90 con 9 toques (15m). Rompió a las 20:00 COL hasta 3509.26 (barrió los SL) y a las 20:15 COL volvió a cerrar arriba en 3526.58\nEntrada 3526.58 (a mercado) | SL 3508.26 ($18.3, $1 debajo de la barrida)\nT1 3544.89 (1:1) | T2 3563.20 (2R) | T3 3581.52 (3R) | Lotes 0.03 — ⚠️ MITAD DE LOTE (~$50): LONG con menos probabilidad en el historial, trabájalo con precaución\nBacktest abr–dic (datos limpios): LONG 182 casos, 25% a 2R (−0.26R) — ⚠️ en prueba por pedido de Ale, el marcador decide\n📘 Patrón: ↩️ Rompimiento fallido de piso/techo (v17.59, 30-dic) — en_prueba | backtest limpio abr–dic (banda de toques): SHORT 125 casos 42% a 2R +0.25R (−0.11/+0.54); LONG 182 casos 25% −0.26R (−0.20/−0.31)\n🧭 Dirección: LONG — desplazamiento 15m 20:15 COL (+11.0p), vigente mientras no cierre bajo 3515.54\n🕯 15m: 19:45 ▼ cuerpo 66% cierre abajo | 20:00 ▼ cuerpo 39% cierre medio | 20:15 ▲ cuerpo 78% cierre arriba"
+},
+{
+"ts": "2026-12-31T04:30:20Z",
+"title": "🛑 TECHO AGUANTANDO 3574.70–3578.20 (3 toques desde las 22:30 COL) — asegura tu trade",
+"message": "23:30 COL | 🛑 TECHO AGUANTANDO 3574.70–3578.20 (3 toques desde las 22:30 COL) | tu LONG de las 20:30 COL desde 3526.58 va +2.55R (precio 3573.30, SL 3508.26) — el precio no logra subir más: considera asegurar o cerrar"
 }
 ]
