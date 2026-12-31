@@ -718,5 +718,10 @@
 "ts": "2026-12-31T05:45:17Z",
 "title": "🔝 🔴 DOBLE TECHO SHORT XAUUSD ⭐ — LIMIT en retest del cuello",
 "message": "⚠️ Tienes un LONG abierto desde las 20:30 COL (3526.58, +2.0R): esta señal va en contra.\n00:45 COL | Doble techo en 15m después de una subida\nTechos 3578.33 (mié 30 23:00 y 00:00 COL) | cuello 3564.33 roto con cierre 3563.41\nContexto: venía subiendo antes de los techos ✅ | nivel 4H ✅ | barrida del extremo ✅ | tendencia 4H a favor\nLIMIT 3564.33 (retest del cuello) | SL 3579.33 ($15.0)\nT1 3549.33 (1:1) | T2 3534.33 (2R) | T3 3519.33 (3R)\n⏰ LIMIT válida hasta 04:45 COL (4 h) | Lotes 0.03 (~$50, en prueba)\nBacktest abr–dic (datos limpios): venía subiendo 110 casos, 48% a 2R (+0.45R) | 1ª +0.29R, 2ª +0.61R ✅ | con barrida: 25 casos, 48% a 2R (+0.44R)\n🧭 Dirección: libre (sin desplazamiento 15m vigente en 4 h)\n🕯 15m: 00:00 ▼ cuerpo 64% cierre abajo | 00:15 ▼ cuerpo 81% cierre abajo | 00:30 ▼ cuerpo 39% cierre medio, mecha↓61%"
+},
+{
+"ts": "2026-12-31T06:00:25Z",
+"title": "➕ CONFIRMA tu SHORT de las 00:45 COL (va -0.4R)",
+"message": "01:00 COL | Nueva señal ⚡ 🔴 SHORT en la misma dirección.\nTu SHORT desde 3564.33 (SL 3579.33) sigue abierto, precio 3570.07. No hace falta entrar de nuevo."
 }
 ]
