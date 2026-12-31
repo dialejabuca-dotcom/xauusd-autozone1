@@ -1851,7 +1851,7 @@ if fallido_ent:
                 f"T1 {_a['tp1r']:.2f} (1:1) | T2 {_a['tp']:.2f} (2R) | T3 {_a['tp3r']:.2f} (3R) | "
                 + (f"Lotes {max(0.01, round(50/(_a['riesgo']*100), 2))} — ⚠️ MITAD DE LOTE (~$50): LONG con menos probabilidad en el historial, trabájalo con precaución\n" if _lgf else
                    f"Lotes {max(0.01, round(100/(_a['riesgo']*100), 2))} (~$100)\n")
-                + ("Backtest abr–dic (datos limpios): SHORT 125 casos, 42% a 2R (+0.25R) | 1ª −0.11R, 2ª +0.54R" if not _lgf else
+                + ("Backtest ago–dic (velas de 5 min limpias): SHORT 73 casos, 52% a 2R (+0.56R) | 1ª +0.74R, 2ª +0.30R | a 3R +0.81R ✅" if not _lgf else
                    "Backtest abr–dic (datos limpios): LONG 182 casos, 25% a 2R (−0.26R) — ⚠️ en prueba por pedido de Ale, el marcador decide"))
     _fuerte_f = push_needed and ('ENTRAR' in push_title or push_title[:1] in ('🔑', '🧹', '👤', '🚩', '🔺', '🔝', '🔻', '🌏', '🔄'))
     _dir_f = ('SHORT' if ('SHORT' in push_title or '🔴' in push_title) else 'LONG' if ('LONG' in push_title or '🟢' in push_title) else None) if push_needed else None
@@ -2060,6 +2060,17 @@ if push_needed:
         for _y in reversed(_av[-60:]):
             _age = (now_utc.replace(tzinfo=None) - datetime.strptime(_y['ts'], '%Y-%m-%d %H:%M:%S')).total_seconds()
             if _age > 2*3600: break
+            # v17.62 (Ale 31-dic): NO CAMBIAR DE IDEA CADA HORA. 30-dic 15:30→20:30 COL salieron LONG, SHORT, LONG, SHORT, LONG en la misma
+            # zona (4 de 5 a SL). Una entrada contraria a un aviso de entrada de las últimas 2 h (a <= $20) solo sale si (a) es un SWITCH
+            # 🔄/↩️ (el precio tomó liquidez y volvió), o (b) la entrada del aviso anterior ya tocó su SL.
+            if _p >= 2 and _y.get('dir') and _y.get('dir') != _d and _y.get('prio', 0) >= 2 and abs(_y.get('ancla', 0) - _x) <= 20:
+                if push_title.startswith('🔄') or push_title.startswith('↩️') or _sl_ya_tocado(_y['ts'], _y['dir']):
+                    push_message = (f"⚠️ CAMBIO DE DIRECCIÓN: hace {int(_age//60)} min el sistema avisó {_y['dir']} en esta zona; ahora ve {_d}.\n") + push_message
+                else:
+                    print('v17.62 coordinador: aviso contrario', _y['dir'], 'hace', int(_age//60), 'min sigue vigente →', push_title)
+                    _registrar_bloqueo(f"no cambiar de idea: aviso {_y['dir']} hace {int(_age//60)} min sigue vigente")
+                    push_needed = False
+                break
             if abs(_y.get('ancla', 0) - _x) > 10: continue        # otra zona ($10 de precio)
             if _y.get('dir') == _d and _y.get('prio', 0) >= _p:
                 # v17.48 (Ale 27-dic): si la entrada de ese aviso YA TOCÓ SL, la nueva entrada en la misma dirección SÍ sale (reentrada).
@@ -2086,6 +2097,27 @@ if push_needed and _prio(push_title) >= 2 and desp_info and not push_title.start
     if _dd and _dd != desp_info['tipo']:
         print('v17.52: entrada contra la dirección 15m →', push_title)
         _registrar_bloqueo(f"contra la dirección 15m ({desp_info['tipo']} desde {_col_t(desp_info['t'])} COL)")
+        push_needed = False
+# ── v17.62: FILTRO DE CALIDAD (aprobado por Ale 31-dic: "prefiero 1 o 2 entradas al día que se vayan a take profit") ──
+# Solo mandan push los patrones con ventaja medida en datos limpios abr–dic a 2R: >= +0.25R por trade y AMBAS mitades positivas
+# (o resultado real fuerte). El resto se guarda en registro con 'bloqueada' = 'filtro de calidad' y el diario muestra qué habría pasado,
+# así ninguna oportunidad se pierde de vista y el detector del domingo propone reactivar lo que gane en vivo.
+CALIDAD = {
+    ('nivel_clave', 'SHORT'): '🔑 SHORT 163 casos 50% a 2R +0.25R (+0.27/+0.22); 🔑 desde adentro real 3/3 TP',
+    ('barrida_rango', 'SHORT'): '🔄 SHORT 23 casos 70% a 2R +1.09R (+1.10/+1.08)',
+    ('hch', 'SHORT'): '👤 HCH SHORT 29 casos 55% a 2R +0.76R (+1.10/+0.58)',
+    ('bandera', 'LONG'): '🚩 bandera LONG 45 casos 51% a 2R +0.53R (+0.57/+0.50)',
+    ('doble_retest', 'SHORT'): '🔝 doble techo venía subiendo 110 casos 48% a 2R +0.45R (+0.29/+0.61)',
+    ('barrida_asia', 'LONG'): '🌏 Asia LONG con confluencia 30 casos 50% a 2R +0.50R (+0.40/+0.60)',
+    ('barrida_profunda', 'LONG'): '🧹 barrida profunda 35 señales +0.31R/señal (LONG 18 +0.39R)',
+    ('barrida_profunda', 'SHORT'): '🧹 barrida profunda 35 señales +0.31R/señal',
+    ('rompimiento_fallido', 'SHORT'): '↩️ SHORT velas M5 limpias ago–dic: 73 casos 52% a 2R +0.56R (+0.74/+0.30), a 3R +0.81R',
+}
+if push_needed and _prio(push_title) >= 2:
+    _kc = (_clave_patron(push_title), _dir_de(push_title))
+    if _kc not in CALIDAD:
+        print('v17.62 filtro de calidad: sin ventaja medida →', _kc, push_title)
+        _registrar_bloqueo(f"filtro de calidad ({_kc[0]} {_kc[1]} sin ventaja medida)")
         push_needed = False
 aviso_silencioso = None
 if push_needed and _prio(push_title) == 1:
@@ -2251,7 +2283,8 @@ try:
             a = _contra[-1]; trade_abierto = dict(a, relacion='contraria')
             if (push_title.startswith('🔄') and rango_ent) or (push_title.startswith('↩️') and fallido_ent):   # v17.55/59: SWITCH — la dirección cambió contra el trade abierto
                 _nt = (rango_ent if push_title.startswith('🔄') else fallido_ent)['tipo']
-                push_title = f"🔄 CIERRA tu {a['tipo']} — entrada {_nt} XAUUSD"
+                _en = (rango_ent if push_title.startswith('🔄') else fallido_ent)
+                push_title = f"🔄 ENTRADA {_nt} {_en['entrada']:.2f} (SL {_en['sl']:.2f}) — CIERRA tu {a['tipo']}"
                 push_message = (f"🔄 CIERRA tu {a['tipo']} de las {_col_t(a['ts'])} COL ({a['entrada']:.2f}, va {a['r']:+.1f}R): el precio tomó liquidez y la dirección es {_nt}.\n"
                                 + push_message)
             else:
