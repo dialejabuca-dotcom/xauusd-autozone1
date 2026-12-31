@@ -13517,5 +13517,190 @@
 "riesgo_atr": 0.32,
 "d_entrada": 3.39
 }
+},
+{
+"ts": "2026-12-31 00:45:21",
+"patron": "rompimiento_fallido",
+"tipo": "LONG",
+"entrada": 3524.75,
+"sl": 3516.53,
+"tp": 3541.19,
+"tp1r": 3532.97,
+"tp3r": 3549.41,
+"limit": false,
+"validez_min": 15,
+"riesgo_usd": 50,
+"riesgo": 8.22,
+"vela": "fallido|LONG|2026-12-31 00:30:00",
+"ctx": {
+"nivel": 3520.9,
+"toques": 9,
+"extremo": 3517.53,
+"velas_fuera": 2,
+"rompio": "2026-12-31 00:00:00",
+"recupero": "2026-12-31 00:30:00",
+"cierre": 3524.75,
+"m5": [
+{
+"datetime": "2026-12-31 00:40:00",
+"open": "3523.23275",
+"high": "3524.85019",
+"low": "3522.73928",
+"close": "3524.75402"
+},
+{
+"datetime": "2026-12-31 00:35:00",
+"open": "3520.23061",
+"high": "3523.51536",
+"low": "3520.07828",
+"close": "3523.42221"
+},
+{
+"datetime": "2026-12-31 00:30:00",
+"open": "3520.33548",
+"high": "3521.31343",
+"low": "3519.86839",
+"close": "3521.02461"
+},
+{
+"datetime": "2026-12-31 00:25:00",
+"open": "3520.02499",
+"high": "3520.57617",
+"low": "3518.77265",
+"close": "3520.50019"
+},
+{
+"datetime": "2026-12-31 00:20:00",
+"open": "3519.20661",
+"high": "3520.75485",
+"low": "3518.7169",
+"close": "3519.49046"
+},
+{
+"datetime": "2026-12-31 00:15:00",
+"open": "3520.18824",
+"high": "3520.18824",
+"low": "3517.53491",
+"close": "3519.31527"
+},
+{
+"datetime": "2026-12-31 00:10:00",
+"open": "3519.03765",
+"high": "3521.87082",
+"low": "3519.03765",
+"close": "3519.58701"
+},
+{
+"datetime": "2026-12-31 00:05:00",
+"open": "3517.8287",
+"high": "3520.34119",
+"low": "3517.8287",
+"close": "3519.10684"
+},
+{
+"datetime": "2026-12-31 00:00:00",
+"open": "3522.41529",
+"high": "3522.41529",
+"low": "3517.53491",
+"close": "3517.67336"
+},
+{
+"datetime": "2026-12-30 23:55:00",
+"open": "3517.56719",
+"high": "3523.10634",
+"low": "3517.56719",
+"close": "3521.78974"
+},
+{
+"datetime": "2026-12-30 23:50:00",
+"open": "3520.4338",
+"high": "3520.88382",
+"low": "3516.54206",
+"close": "3516.82659"
+},
+{
+"datetime": "2026-12-30 23:45:00",
+"open": "3521.54275",
+"high": "3521.54275",
+"low": "3520.06589",
+"close": "3520.20268"
+}
+]
+},
+"im": {
+"eurusd": "neutro",
+"eurusd_pct": 0.036,
+"tip": "contra"
+},
+"foto": {
+"hora_col": "19:45",
+"dia": "mié",
+"sesion": "Asia",
+"kz": "ACUM",
+"precio": 3524.75,
+"sesgo_h1": "NEUTRO",
+"sesgo_h4": "ALCISTA",
+"sesgo_semanal": "BAJISTA",
+"tend_diaria": "BAJISTA",
+"tend_semanal": "BAJISTA",
+"dir_15m": null,
+"estructura_1h": "LH+LL",
+"d_pdh": -47.19,
+"d_pdl": 10.92,
+"d_asia_hi": 2.33,
+"d_asia_lo": 7.22,
+"rango8h": 32.2,
+"pos8h": 0.34,
+"zona_precio": "NEUTRO",
+"lateral": false,
+"atr_h4": 25.34,
+"nivel4h": {
+"lo": 3565.07,
+"hi": 3591.14,
+"papel": "RESISTENCIA",
+"prob_rechazo": 0.76,
+"toques": 7,
+"rechazos": 4,
+"cambio_a_techo": true,
+"cambio_a_piso": true,
+"dist": 40.32
+},
+"eql": 14,
+"eqh": 0,
+"compresion": 2.4,
+"judas": false,
+"barrida_reciente": [],
+"liq_alerta": null,
+"noticia": {
+"cat": "DESEMPLEO",
+"min": 765
+},
+"red_hard": false,
+"warn": false,
+"velas15": [
+{
+"t": "2026-12-31 00:00:00",
+"h": 3522.42,
+"l": 3517.53,
+"c": 3519.59
+},
+{
+"t": "2026-12-31 00:15:00",
+"h": 3520.75,
+"l": 3517.53,
+"c": 3520.5
+},
+{
+"t": "2026-12-31 00:30:00",
+"h": 3524.85,
+"l": 3519.87,
+"c": 3524.75
+}
+],
+"trade_abierto": null,
+"riesgo": 8.22,
+"riesgo_atr": 0.32,
+"d_entrada": -0.0
+}
 }
 ]

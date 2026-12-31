@@ -969,5 +969,12 @@
 "prio": 3,
 "ancla": 3526.12,
 "titulo": "⚡ 🔴 SHORT XAUUSD — ENTRAR"
+},
+{
+"ts": "2026-12-31 00:45:21",
+"dir": "LONG",
+"prio": 3,
+"ancla": 3524.75,
+"titulo": "↩️ 🟢 ROMPIMIENTO FALLIDO LONG XAUUSD — en prueba"
 }
 ]
