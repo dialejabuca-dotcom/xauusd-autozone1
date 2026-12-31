@@ -743,5 +743,10 @@
 "ts": "2026-12-31T16:00:21Z",
 "title": "⚡ 🟢 LONG XAUUSD — ENTRAR",
 "message": "11:00 COL | Score 86/75 | CHoCH❌ 📐🔄FLIP r0 EQL×6 COMP5.4p\nZona: 3558–3565 | H1:ALCISTA 📈BUY_MODEL | Sem:BAJISTA\nEntrada: 3565.36 | SL: 3554.18 | T1: 3587.72\n⏰ Precio 3571.29: si no estás adentro, LIMIT en 3565.36 válida hasta 13:00 COL\nRR: 2.0x | Lotes: 0.09 (~$101) | KZ: ACUM⏳\n1:1 3576.54 | T2 3593.63 | T3 3593.63\nPotencial 2.5R — contra H4: solo T1/T2, sin runner\n📊 Rango 8h 3549–3594 (45p) | tercio MEDIO\nVela 15m: cierre en contra ⚠️ | mecha en contra 27% | 🔄Upthrust ⚠️contra\n⚡ Triple Suelo H1|Doble Suelo H1|EstrelaFugaz M5|BearHammer H1\n🏛 Macro: Semanal BAJISTA | Diaria BAJISTA | 📍 Entrada DENTRO del nivel 3565–3592 (7 toques)\n📘 Patrón: ⚡ Zona + CHoCH (señal principal ENTRAR) — activo | replay 18 d con macro: 20 trades, 55% TP, +0.65R/trade | real: 2 trades, 100% TP\n🧭 Dirección: libre (sin desplazamiento 15m vigente en 4 h)\n🕯 15m: 10:15 ▲ cuerpo 15% cierre arriba, mecha↓70% | 10:30 ▼ cuerpo 51% cierre medio | 10:45 ▼ cuerpo 70% cierre abajo"
+},
+{
+"ts": "2026-12-31T21:02:38Z",
+"title": "🔝 🔴 DOBLE TECHO SHORT XAUUSD — LIMIT en retest del cuello",
+"message": "16:00 COL | Doble techo en 15m después de una subida\nTechos 3581.92 (12:00 y 15:15 COL) | cuello 3570.66 roto con cierre 3570.13\nContexto: venía subiendo antes de los techos ✅ | nivel 4H ✅ | barrida del extremo — | tendencia 4H a favor\nLIMIT 3570.66 (retest del cuello) | SL 3582.92 ($12.3)\nT1 3558.41 (1:1) | T2 3546.15 (2R) | T3 3533.90 (3R)\n⏰ LIMIT válida hasta 20:00 COL (4 h) | Lotes 0.04 (~$50, en prueba)\nBacktest abr–dic (datos limpios): venía subiendo 110 casos, 48% a 2R (+0.45R) | 1ª +0.29R, 2ª +0.61R ✅\n🧭 Dirección: libre (sin desplazamiento 15m vigente en 4 h)\n🕯 15m: 15:15 ▲ cuerpo 47% cierre medio, mecha↑42% | 15:30 ▼ cuerpo 58% cierre abajo | 15:45 ▼ cuerpo 92% cierre abajo"
 }
 ]
