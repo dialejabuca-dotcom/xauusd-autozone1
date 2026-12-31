@@ -976,5 +976,13 @@
 "prio": 3,
 "ancla": 3524.75,
 "titulo": "↩️ 🟢 ROMPIMIENTO FALLIDO LONG XAUUSD — en prueba"
+},
+{
+"ts": "2026-12-31 01:00:20",
+"dir": "SHORT",
+"prio": 1,
+"ancla": 3526.12,
+"titulo": "👀 🔴 ZONA_ALCANZADA SHORT — Monitorear",
+"silencioso": true
 }
 ]
