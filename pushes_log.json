@@ -733,5 +733,10 @@
 "ts": "2026-12-31T07:45:17Z",
 "title": "🛑 PISO AGUANTANDO 3557.71–3561.21 (3 toques desde las 00:30 COL) — asegura tu trade",
 "message": "02:45 COL | 🛑 PISO AGUANTANDO 3557.71–3561.21 (3 toques desde las 00:30 COL) | tu SHORT de las 00:45 COL desde 3564.33 va +0.26R (precio 3560.49, SL 3579.33) — el precio no logra bajar más: considera asegurar o cerrar"
+},
+{
+"ts": "2026-12-31T09:15:18Z",
+"title": "🔁 CAMBIO DE DIRECCIÓN 15m → LONG (04:00 COL, +10.0p) — tu trade va en contra",
+"message": "04:15 COL | 🔁 CAMBIO DE DIRECCIÓN 15m → LONG (04:00 COL, +10.0p) | tu SHORT de las 00:45 COL desde 3564.33 va -0.26R (precio 3568.17, SL 3579.33) — revisa si lo cierras o lo proteges\n🛑 Ojo: techo aguantando 3569.59–3573.09 (3 toques desde las 01:30 COL) a $4.9 — esta entrada va contra un techo que no se ha roto"
 }
 ]
