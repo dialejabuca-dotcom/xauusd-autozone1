@@ -1,5 +1,5 @@
 {
- "actualizado": "2027-01-01T03:45:12Z",
+ "actualizado": "2027-01-01T08:00:15Z",
  "precio": 3575.87,
  "atr_h4": 30.83,
  "tendencia_semanal": "BAJISTA",
@@ -620,11 +620,6 @@
    "ultimo": "2026-10-21 00:00:00",
    "toques": [
     {
-     "t": "2026-08-04 17:00:00",
-     "desde": "abajo",
-     "resultado": "ruptura"
-    },
-    {
      "t": "2026-09-28 13:00:00",
      "desde": "arriba",
      "resultado": "rechazo"
@@ -664,16 +659,14 @@
     "2026-10-07 04:00:00",
     "2026-10-14 12:00:00"
    ],
-   "roto_hacia_arriba": [
-    "2026-08-04 17:00:00"
-   ],
+   "roto_hacia_arriba": [],
    "cambio_a_techo": true,
-   "cambio_a_piso": true,
-   "historia": "techo 04-Aug ROTO → piso 28-Sep → piso 02-Oct → piso 07-Oct ROTO → piso 14-Oct ROTO → piso 20-Oct → techo 05-Nov → techo 09-Nov",
+   "cambio_a_piso": false,
+   "historia": "piso 28-Sep → piso 02-Oct → piso 07-Oct ROTO → piso 14-Oct ROTO → piso 20-Oct → techo 05-Nov → techo 09-Nov",
    "reaccion_desde": 4094.55,
    "papel": "RESISTENCIA",
    "prob_rechazo": 0.76,
-   "toques_medidos": 8,
+   "toques_medidos": 7,
    "rechazos": 5,
    "a_favor_semanal": true,
    "a_favor_diaria": true,
@@ -7043,5 +7036,5 @@
    "banda": "3564-3592"
   }
  ],
- "corridas": 81
+ "corridas": 82
 }
