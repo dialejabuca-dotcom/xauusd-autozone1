@@ -1,6 +1,6 @@
 {
- "actualizado": "2026-12-31T23:30:32Z",
- "precio": 3575.88,
+ "actualizado": "2027-01-01T03:45:12Z",
+ "precio": 3575.87,
  "atr_h4": 30.83,
  "tendencia_semanal": "BAJISTA",
  "tendencia_diaria": "BAJISTA",
@@ -90,7 +90,7 @@
    "a_favor_semanal": false,
    "a_favor_diaria": false,
    "en_contra_diaria": false,
-   "dist": 11.36
+   "dist": 11.35
   },
   {
    "lo": 3603.38,
@@ -164,7 +164,7 @@
    "a_favor_semanal": true,
    "a_favor_diaria": true,
    "en_contra_diaria": false,
-   "dist": 27.5
+   "dist": 27.51
   },
   {
    "lo": 3639.51,
@@ -242,7 +242,7 @@
    "a_favor_semanal": true,
    "a_favor_diaria": true,
    "en_contra_diaria": false,
-   "dist": 63.63
+   "dist": 63.64
   },
   {
    "lo": 3674.2,
@@ -307,7 +307,7 @@
    "a_favor_semanal": true,
    "a_favor_diaria": true,
    "en_contra_diaria": false,
-   "dist": 98.32
+   "dist": 98.33
   },
   {
    "lo": 3716.8,
@@ -373,7 +373,7 @@
    "a_favor_semanal": true,
    "a_favor_diaria": true,
    "en_contra_diaria": false,
-   "dist": 140.92
+   "dist": 140.93
   },
   {
    "lo": 3773.07,
@@ -413,7 +413,7 @@
    "a_favor_semanal": true,
    "a_favor_diaria": true,
    "en_contra_diaria": false,
-   "dist": 197.19
+   "dist": 197.2
   },
   {
    "lo": 3820.56,
@@ -456,7 +456,7 @@
    "a_favor_semanal": true,
    "a_favor_diaria": true,
    "en_contra_diaria": false,
-   "dist": 244.68
+   "dist": 244.69
   },
   {
    "lo": 3868.1,
@@ -489,7 +489,7 @@
    "a_favor_semanal": true,
    "a_favor_diaria": true,
    "en_contra_diaria": false,
-   "dist": 292.22
+   "dist": 292.23
   },
   {
    "lo": 3966.9,
@@ -547,7 +547,7 @@
    "a_favor_semanal": true,
    "a_favor_diaria": true,
    "en_contra_diaria": false,
-   "dist": 391.02
+   "dist": 391.03
   },
   {
    "lo": 4058.65,
@@ -610,7 +610,7 @@
    "a_favor_semanal": true,
    "a_favor_diaria": true,
    "en_contra_diaria": false,
-   "dist": 482.77
+   "dist": 482.78
   },
   {
    "lo": 4103.8,
@@ -678,7 +678,7 @@
    "a_favor_semanal": true,
    "a_favor_diaria": true,
    "en_contra_diaria": false,
-   "dist": 527.92
+   "dist": 527.93
   },
   {
    "lo": 4139.59,
@@ -738,7 +738,7 @@
    "a_favor_semanal": true,
    "a_favor_diaria": true,
    "en_contra_diaria": false,
-   "dist": 563.71
+   "dist": 563.72
   }
  ],
  "historial": [
@@ -7043,5 +7043,5 @@
    "banda": "3564-3592"
   }
  ],
- "corridas": 80
+ "corridas": 81
 }
